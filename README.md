@@ -1,12 +1,12 @@
-![Live status](assets/status-20261128-1909.svg)
+![Live status](assets/status-20261129-0253.svg)
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "24°C",
+    "temperature": "18°C",
     "condition": "Clear",
     "icon": "moon"
   },
@@ -30,11 +30,10 @@
     "last_commit_message": "3-finger pinch toggles fullscreen; cascade windows at 1200x700",
     "last_commit_branch": "main",
     "last_commit_sha": "f2e9d39",
-    "current_streak": 8,
+    "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 407,
     "daily_contributions_30d": [
-      2,
       11,
       0,
       0,
@@ -63,7 +62,8 @@
       5,
       2,
       1,
-      1
+      1,
+      0
     ],
     "commits_last_7_days": 16,
     "open_issues": 0,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-11-28 19:09 IST"
+  "updated": "2026-11-29 02:53 IST"
 }
 ```
 -->
