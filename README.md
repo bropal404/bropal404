@@ -1,14 +1,14 @@
-![Live status](assets/status-20261129-0809.svg)
+![Live status](assets/status-20261129-1631.svg)
 
 <!--
 ```json
 {
-  "status": "at the gym",
+  "status": "debugging arc",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "18°C",
-    "condition": "Sunny",
-    "icon": "sun"
+    "temperature": "27°C",
+    "condition": "Cloudy",
+    "icon": "cloud"
   },
   "github": {
     "top_languages": [
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-11-29 08:09 IST"
+  "updated": "2026-11-29 16:31 IST"
 }
 ```
 -->
