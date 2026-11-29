@@ -1,14 +1,14 @@
-![Live status](assets/status-20261129-1631.svg)
+![Live status](assets/status-20261130-0103.svg)
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "having a chai without sugar",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "27°C",
-    "condition": "Cloudy",
-    "icon": "cloud"
+    "temperature": "17°C",
+    "condition": "Smoky haze",
+    "icon": "fog"
   },
   "github": {
     "top_languages": [
@@ -34,7 +34,6 @@
     "longest_streak": 12,
     "contributions_1y": 407,
     "daily_contributions_30d": [
-      11,
       0,
       0,
       3,
@@ -63,6 +62,7 @@
       2,
       1,
       1,
+      0,
       0
     ],
     "commits_last_7_days": 13,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-11-29 16:31 IST"
+  "updated": "2026-11-30 01:03 IST"
 }
 ```
 -->
