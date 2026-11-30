@@ -1,9 +1,9 @@
-![Live status](assets/status-20261130-0103.svg)
+![Live status](assets/status-20261130-0708.svg)
 
 <!--
 ```json
 {
-  "status": "having a chai without sugar",
+  "status": "at the gym",
   "weather": {
     "location": "Hyderabad",
     "temperature": "17°C",
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-11-30 01:03 IST"
+  "updated": "2026-11-30 07:08 IST"
 }
 ```
 -->
