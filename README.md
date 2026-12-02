@@ -1,4 +1,4 @@
-![Live status](assets/status-20261201-1746.svg)
+![Live status](assets/status-20261202-1651.svg)
 
 <!--
 ```json
@@ -6,8 +6,8 @@
   "status": "debugging arc",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "25°C",
-    "condition": "Cloudy",
+    "temperature": "27°C",
+    "condition": "Overcast",
     "icon": "cloud"
   },
   "github": {
@@ -26,15 +26,14 @@
       "JavaScript": 0.6
     },
     "latest_active_repo": "dotfiles",
-    "last_commit": "2026-11-27T15:48:48Z",
-    "last_commit_message": "3-finger pinch toggles fullscreen; cascade windows at 1200x700",
+    "last_commit": "2026-12-01T08:31:44Z",
+    "last_commit_message": "Minimal lock screen, simpler exit screen, panel morphs, animations on battery",
     "last_commit_branch": "main",
-    "last_commit_sha": "f2e9d39",
-    "current_streak": 1,
+    "last_commit_sha": "6c410aa",
+    "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 420,
     "daily_contributions_30d": [
-      0,
       3,
       15,
       0,
@@ -63,9 +62,10 @@
       1,
       0,
       0,
-      8
+      8,
+      0
     ],
-    "commits_last_7_days": 24,
+    "commits_last_7_days": 19,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-01 17:46 IST"
+  "updated": "2026-12-02 16:51 IST"
 }
 ```
 -->
