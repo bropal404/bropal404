@@ -1,13 +1,13 @@
-![Live status](assets/status-20261203-1922.svg)
+![Live status](assets/status-20261204-1356.svg)
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "biriyani time",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "26°C",
-    "condition": "Partly Cloudy",
+    "temperature": "28°C",
+    "condition": "Cloudy",
     "icon": "cloud"
   },
   "github": {
@@ -19,22 +19,21 @@
       "JavaScript"
     ],
     "language_share": {
-      "Jupyter Notebook": 88.4,
-      "Python": 7.0,
+      "Jupyter Notebook": 88.2,
+      "Python": 6.9,
       "C": 1.2,
-      "QML": 0.8,
+      "QML": 0.9,
       "JavaScript": 0.5
     },
-    "latest_active_repo": "dotfiles",
-    "last_commit": "2026-12-01T07:54:10Z",
-    "last_commit_message": "Add Quickshell readme",
+    "latest_active_repo": "dip-project",
+    "last_commit": "2026-12-02T17:51:53Z",
+    "last_commit_message": "add demo.py",
     "last_commit_branch": "main",
-    "last_commit_sha": "e716c97",
-    "current_streak": 0,
+    "last_commit_sha": "5bf4463",
+    "current_streak": 1,
     "longest_streak": 12,
-    "contributions_1y": 425,
+    "contributions_1y": 426,
     "daily_contributions_30d": [
-      15,
       0,
       2,
       0,
@@ -63,9 +62,10 @@
       0,
       8,
       5,
-      0
+      0,
+      1
     ],
-    "commits_last_7_days": 18,
+    "commits_last_7_days": 15,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-03 19:22 IST"
+  "updated": "2026-12-04 13:56 IST"
 }
 ```
 -->
