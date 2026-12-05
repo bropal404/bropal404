@@ -1,12 +1,12 @@
-![Live status](assets/status-20261204-2257.svg)
+![Live status](assets/status-20261205-0542.svg)
 
 <!--
 ```json
 {
-  "status": "struggling with a deadline",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "23°C",
+    "temperature": "19°C",
     "condition": "Partly Cloudy",
     "icon": "cloud"
   },
@@ -30,11 +30,10 @@
     "last_commit_message": "add demo.py",
     "last_commit_branch": "main",
     "last_commit_sha": "5bf4463",
-    "current_streak": 1,
+    "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 426,
     "daily_contributions_30d": [
-      0,
       2,
       0,
       12,
@@ -63,9 +62,10 @@
       8,
       5,
       0,
-      1
+      1,
+      0
     ],
-    "commits_last_7_days": 15,
+    "commits_last_7_days": 14,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-04 22:57 IST"
+  "updated": "2026-12-05 05:42 IST"
 }
 ```
 -->
