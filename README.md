@@ -1,14 +1,14 @@
-![Live status](assets/status-20261205-0542.svg)
+![Live status](assets/status-20261205-1359.svg)
 
 <!--
 ```json
 {
-  "status": "am I dreaming",
+  "status": "biriyani time",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "19°C",
-    "condition": "Partly Cloudy",
-    "icon": "cloud"
+    "temperature": "29°C",
+    "condition": "Sunny",
+    "icon": "sun"
   },
   "github": {
     "top_languages": [
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-05 05:42 IST"
+  "updated": "2026-12-05 13:59 IST"
 }
 ```
 -->
