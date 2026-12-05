@@ -1,12 +1,12 @@
-![Live status](assets/status-20261205-2301.svg)
+![Live status](assets/status-20261206-0458.svg)
 
 <!--
 ```json
 {
-  "status": "struggling with a deadline",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "21°C",
+    "temperature": "19°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -25,16 +25,15 @@
       "QML": 0.9,
       "JavaScript": 0.5
     },
-    "latest_active_repo": "dip-project",
-    "last_commit": "2026-12-02T17:51:53Z",
-    "last_commit_message": "add demo.py",
+    "latest_active_repo": "dotfiles",
+    "last_commit": "2026-12-03T22:32:38Z",
+    "last_commit_message": "Split Hyprland config into conf/ modules, display OSD, float-mode cascade rotation, blur xray on (fixes iGPU heat), README",
     "last_commit_branch": "main",
-    "last_commit_sha": "5bf4463",
+    "last_commit_sha": "da81464",
     "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 426,
     "daily_contributions_30d": [
-      2,
       0,
       12,
       10,
@@ -63,6 +62,7 @@
       5,
       0,
       1,
+      0,
       0
     ],
     "commits_last_7_days": 14,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-05 23:01 IST"
+  "updated": "2026-12-06 04:58 IST"
 }
 ```
 -->
