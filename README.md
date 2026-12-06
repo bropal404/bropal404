@@ -1,14 +1,14 @@
-![Live status](assets/status-20261206-1928.svg)
+![Live status](assets/status-20261207-0308.svg)
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "24°C",
-    "condition": "Clear",
-    "icon": "moon"
+    "temperature": "19°C",
+    "condition": "Smoky haze",
+    "icon": "fog"
   },
   "github": {
     "top_languages": [
@@ -32,9 +32,8 @@
     "last_commit_sha": "da81464",
     "current_streak": 0,
     "longest_streak": 12,
-    "contributions_1y": 426,
+    "contributions_1y": 424,
     "daily_contributions_30d": [
-      0,
       12,
       10,
       0,
@@ -63,6 +62,7 @@
       0,
       1,
       0,
+      0,
       0
     ],
     "commits_last_7_days": 13,
@@ -72,11 +72,11 @@
     "total_repos": 49,
     "total_stars": 9,
     "most_starred_repo": {
-      "name": "bropal404",
+      "name": "lma-sae-rag-proj",
       "stars": 1
     }
   },
-  "updated": "2026-12-06 19:28 IST"
+  "updated": "2026-12-07 03:08 IST"
 }
 ```
 -->
