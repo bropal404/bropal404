@@ -1,12 +1,12 @@
-![Live status](assets/status-20261206-0458.svg)
+![Live status](assets/status-20261206-0948.svg)
 
 <!--
 ```json
 {
-  "status": "am I dreaming",
+  "status": "good morning, time to ship",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "19°C",
+    "temperature": "23°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -65,7 +65,7 @@
       0,
       0
     ],
-    "commits_last_7_days": 14,
+    "commits_last_7_days": 13,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-06 04:58 IST"
+  "updated": "2026-12-06 09:48 IST"
 }
 ```
 -->
