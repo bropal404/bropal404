@@ -1,14 +1,14 @@
-![Live status](assets/status-20261207-0308.svg)
+![Live status](assets/status-20261207-0824.svg)
 
 <!--
 ```json
 {
-  "status": "am I dreaming",
+  "status": "at the gym",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "19°C",
-    "condition": "Smoky haze",
-    "icon": "fog"
+    "temperature": null,
+    "condition": "unavailable",
+    "icon": "cloud"
   },
   "github": {
     "top_languages": [
@@ -72,11 +72,11 @@
     "total_repos": 49,
     "total_stars": 9,
     "most_starred_repo": {
-      "name": "lma-sae-rag-proj",
+      "name": "bropal404",
       "stars": 1
     }
   },
-  "updated": "2026-12-07 03:08 IST"
+  "updated": "2026-12-07 08:24 IST"
 }
 ```
 -->
