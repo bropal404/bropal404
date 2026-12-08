@@ -1,12 +1,12 @@
-![Live status](assets/status-20261208-0807.svg)
+![Live status](assets/status-20261208-1912.svg)
 
 <!--
 ```json
 {
-  "status": "at the gym",
+  "status": "debugging arc",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "18°C",
+    "temperature": "24°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-08 08:07 IST"
+  "updated": "2026-12-08 19:12 IST"
 }
 ```
 -->
