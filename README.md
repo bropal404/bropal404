@@ -1,12 +1,12 @@
-![Live status](assets/status-20261208-1912.svg)
+![Live status](assets/status-20261209-0550.svg)
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "24°C",
+    "temperature": "18°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -34,7 +34,6 @@
     "longest_streak": 12,
     "contributions_1y": 424,
     "daily_contributions_30d": [
-      10,
       0,
       4,
       0,
@@ -63,9 +62,10 @@
       0,
       0,
       0,
+      0,
       0
     ],
-    "commits_last_7_days": 13,
+    "commits_last_7_days": 6,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-08 19:12 IST"
+  "updated": "2026-12-09 05:50 IST"
 }
 ```
 -->
