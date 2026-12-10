@@ -1,9 +1,9 @@
-![Live status](assets/status-20261210-0913.svg)
+![Live status](assets/status-20261211-0027.svg)
 
 <!--
 ```json
 {
-  "status": "good morning, time to ship",
+  "status": "having a chai without sugar",
   "weather": {
     "location": "Hyderabad",
     "temperature": "21°C",
@@ -19,10 +19,10 @@
       "JavaScript"
     ],
     "language_share": {
-      "Jupyter Notebook": 88.2,
+      "Jupyter Notebook": 88.1,
       "Python": 6.9,
       "C": 1.2,
-      "QML": 0.9,
+      "QML": 1.0,
       "JavaScript": 0.5
     },
     "latest_active_repo": "dotfiles",
@@ -32,9 +32,8 @@
     "last_commit_sha": "da81464",
     "current_streak": 0,
     "longest_streak": 12,
-    "contributions_1y": 427,
+    "contributions_1y": 430,
     "daily_contributions_30d": [
-      4,
       0,
       0,
       2,
@@ -63,9 +62,10 @@
       0,
       0,
       2,
+      3,
       0
     ],
-    "commits_last_7_days": 4,
+    "commits_last_7_days": 7,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -76,7 +76,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-10 09:13 IST"
+  "updated": "2026-12-11 00:27 IST"
 }
 ```
 -->
