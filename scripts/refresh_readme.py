@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# Refresh README.md with a live status card (assets/status-*.svg).
+# Refresh README.md with a live status card (assets/card-*.svg).
 
-# Quiet, Apple-style layout: a typed "now" headline, the latest push, five
-# readouts, and a Screen-Time-like activity panel whose bars are coloured by
-# intensity (blue, green, yellow, red as a day nears the 30-day peak).
-# Motion: an iOS-style spinner hands off to content that blurs into focus, the
-# headline types itself with a soft blinking caret, and the activity panel is
-# frosted "liquid glass" over a slowly drifting Google-coloured glow.
+# Editorial layout: a name and a short intro, pinned work beside it, two numbers
+# that mean something, a quiet 30-day strip and a one-line footer with the latest
+# push. One accent colour; the background matches GitHub's own page colour so the
+# card reads as part of the profile rather than a widget sitting on top of it.
+# The card is a few linked images, so the website, each pinned repo, the PR count
+# and the latest commit can all be clicked. The JSON block in README.md keeps
+# every field the website reads.
 # Run with --test to render sample data into ./test-out/ without a token.
 
-
-
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -24,6 +24,24 @@ from urllib.request import Request, urlopen
 
 USERNAME = "bropal404"
 TOKEN = os.environ.get("GH_PAT", "")
+
+# Who you are, in your own words. Edit freely; the intro wraps to three lines at most.
+NAME = "Gopal Kataria"
+INTRO = (
+    "ECE student at IIIT Hyderabad. I work on sequential change-point detection, "
+    "interpretability with sparse autoencoders, and signal processing."
+)
+
+# Where each piece of the card links to.
+SITE = "https://researchweb.iiit.ac.in/~gopal.kataria"
+MERGED_URL = f"https://github.com/search?q=author%3A{USERNAME}+is%3Apr+is%3Amerged&type=pullrequests"
+
+# The single accent colour (light mode, dark mode). Used only by the 30-day strip.
+ACCENT = ("#b45309", "#f59e0b")
+
+# The language line on the card, hardcoded on purpose: GitHub's byte counts are
+# skewed by notebooks. The JSON block still carries the measured languages.
+LANGS = ["C/C++", "Python", "TypeScript", "Rust"]
 
 # The profile repo (README refreshes etc.) never counts as "latest push" or toward commit totals.
 EXCLUDED_REPO = "bropal404"
@@ -72,77 +90,15 @@ BOLD_W = [
     0.3589, 0.4546, 0.6729,
 ]
 
-CAP_HEIGHT = 0.73  # Inter cap height (em), sizes the typing cursor
-MONO_ADV = 0.6     # JetBrains Mono: every glyph is 0.6 em wide
-
 
 # ---- layout (px) ---------------------------------------------------------------
-W, H = 960, 596
-LEFT, RIGHT = 48, 912          # content edges
-PUSH_X = 600                   # left edge of the "latest push" column
-BASE = 176                     # baseline of the typed headline
-TYPE_MAX_W = 500               # widest the headline may be
-TRACK = -1.6                   # headline letter-spacing (px)
-STAT_Y = 264                   # top of the stats row
-PANEL = (48, 356, 864, 212)    # x, y, w, h of the activity panel
-PLOT_X0, PLOT_X1 = 72, 860     # bar area inside the panel
-BAR_BASE, BAR_H = 520, 84      # baseline and max bar height
-
-LOAD = 1.3                     # seconds the loading spinner shows before content arrives
-
-# Bars are coloured by intensity (share of the 30-day peak), cool to hot.
-LEVELS = ((0.25, "blue"), (0.5, "green"), (0.75, "yellow"), (1.0, "red"))
-
-
-# ---- icons (24px grid, stroked) ------------------------------------------------
-def _sun():
-    """Disc with eight rays."""
-    rays = ""
-    for i in range(8):
-        a = i * math.pi / 4
-        s, c = math.sin(a), math.cos(a)
-        rays += f"M{12 + 7 * s:.2f},{12 - 7 * c:.2f}L{12 + 9.5 * s:.2f},{12 - 9.5 * c:.2f}"
-    return "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" + rays
-
-
-ICONS = {
-    "commit": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 12h7M15 12h7",
-    "calendar": "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"
-                "M4 10h16M8 2v4M16 2v4",
-    "flame": "M12 22a7 7 0 0 0 7-7c0-4.5-3-6.5-4.5-10-1 2.2-2 3.2-3.5 3.6"
-             "C11 6.5 10.5 4.5 9 2c0 4.5-4 7-4 13a7 7 0 0 0 7 7z",
-    "trophy": "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4.5M17 6h3a3 3 0 0 1-3 4.5"
-              "M12 14v4M8 21h8M9.5 18h5",
-    "merge": "M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
-             "M18 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 8v8M6 8c0 4 4 7 10 8",
-    "branch": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
-              "M18 9a9 9 0 0 1-9 9",
-    "sun": _sun(),
-    "moon": "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z",
-    "cloud": "M7 19h10a4.5 4.5 0 0 0 .5-9A6 6 0 0 0 6 11a4 4 0 0 0 1 8z",
-    "fog": "M3 8h18M5 12h14M3 16h18M7 20h10",
-    "rain": "M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM8 18l-1 3M12 18l-1 3M16 18l-1 3",
-}
-
-
-def icon(name, x, y, size):
-    """A grey stroked icon at (x, y), `size` px square."""
-    return (
-        f'<g transform="translate({x:.1f} {y:.1f}) scale({size / 24:.4f})">'
-        f'<path d="{ICONS[name]}" class="ic" vector-effect="non-scaling-stroke"/></g>'
-    )
-
-
-def weather_icon(condition, hour):
-    """Pick a weather glyph from wttr.in's description and the local hour."""
-    text = condition.lower()
-    if any(w in text for w in ("rain", "drizzle", "shower", "thunder")):
-        return "rain"
-    if any(w in text for w in ("mist", "fog", "haze", "smoke", "dust")):
-        return "fog"
-    if "cloud" in text or "overcast" in text:
-        return "cloud"
-    return "moon" if hour >= 19 or hour < 6 else "sun"
+# The card is cut into separate images so each part can link somewhere: GitHub
+# lets a whole <img> be a link, never a region inside one. Pieces have no side
+# padding; the README column supplies it, so every piece shares one left edge.
+W = 960                  # width of the full-width pieces
+TILE_W = W // 3          # one pinned repo; three side by side span W
+PIN_COUNT = 3            # GitHub's own pinned grid below the README shows the rest
+STRIP_X, GAP = 440, 3    # 30-day strip: left edge, gap between cells
 
 
 # ---- text measuring ---------------------------------------------------------------
@@ -151,11 +107,6 @@ def text_width(text, size, bold=False, track=0.0):
     table = BOLD_W if bold else SANS_W
     em = sum(table[ord(ch) - 32] if 32 <= ord(ch) < 127 else 0.6 for ch in text)
     return em * size + track * len(text)
-
-
-def mono_width(text, size, spacing_em):
-    """Rendered width in px of `text` in JetBrains Mono with letter-spacing."""
-    return len(text) * size * (MONO_ADV + spacing_em)
 
 
 def fit_line(line, size, max_w, bold=False, track=0.0):
@@ -186,12 +137,11 @@ def wrap_px(text, size, max_w, max_lines=2):
     return [fit_line(line, size, max_w) for line in lines] or [""]
 
 
-def font_face_css():
-    faces = [
-        ("Inter", "400", FONT_B64["sans"]),
-        ("Inter", "600", FONT_B64["sans_bold"]),
-        ("JetBrains Mono", "100 800", FONT_B64["mono"]),
-    ]
+def font_face_css(mono=False):
+    """@font-face rules for Inter, plus JetBrains Mono only when a piece uses it."""
+    faces = [("Inter", "400", FONT_B64["sans"]), ("Inter", "600", FONT_B64["sans_bold"])]
+    if mono:
+        faces.append(("JetBrains Mono", "100 800", FONT_B64["mono"]))
     return "\n".join(
         f"@font-face {{ font-family:'{fam}'; font-weight:{weight}; "
         f"src:url(data:font/woff2;base64,{data}) format('woff2'); }}"
@@ -248,6 +198,18 @@ def get_status(hour):
     return next(text for lo, hi, text in STATUSES if lo <= hour < hi)
 
 
+def weather_icon(condition, hour):
+    """Pick a weather glyph name from wttr.in's description (the website uses it)."""
+    text = condition.lower()
+    if any(w in text for w in ("rain", "drizzle", "shower", "thunder")):
+        return "rain"
+    if any(w in text for w in ("mist", "fog", "haze", "smoke", "dust")):
+        return "fog"
+    if "cloud" in text or "overcast" in text:
+        return "cloud"
+    return "moon" if hour >= 19 or hour < 6 else "sun"
+
+
 def get_weather(hour):
     try:
         req = Request(
@@ -290,6 +252,57 @@ def get_languages(repos):
             print(f"Could not read languages for {repo['name']}: {e}")
     total = sum(totals.values()) or 1
     return [(lang, round(100 * size / total, 1)) for lang, size in totals.most_common(5)]
+
+
+def get_pinned(repos):
+    """Up to three repos pinned on the profile; falls back to the most-starred ones."""
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        pinnedItems(first: 3, types: REPOSITORY) {
+          nodes { ... on Repository {
+            name description stargazerCount url
+            owner { login } primaryLanguage { name }
+          } }
+        }
+      }
+    }
+    """
+    try:
+        nodes = github_graphql(query, {"login": USERNAME})["user"]["pinnedItems"]["nodes"]
+        pinned = [
+            {
+                "name": node["name"],
+                "owner": node["owner"]["login"],
+                "description": node["description"],
+                "language": (node["primaryLanguage"] or {}).get("name"),
+                "stars": node["stargazerCount"],
+                "url": node["url"],
+            }
+            for node in nodes
+        ]
+    except SOFT_ERRORS as e:
+        print(f"Could not read pinned repos: {e}")
+        pinned = []
+    if pinned:
+        return pinned
+
+    ranked = sorted(
+        (repo for repo in repos if not is_excluded(repo["name"])),
+        key=lambda repo: (repo.get("stargazers_count", 0), repo.get("pushed_at") or ""),
+        reverse=True,
+    )
+    return [
+        {
+            "name": repo["name"],
+            "owner": USERNAME,
+            "description": repo.get("description"),
+            "language": repo.get("language"),
+            "stars": repo.get("stargazers_count", 0),
+            "url": repo.get("html_url"),
+        }
+        for repo in ranked[:3]
+    ]
 
 
 def find_commit(full_name, sha=None, branch=None):
@@ -340,7 +353,7 @@ def get_latest_push(repos):
     if push is None:
         candidates = [repo for repo in repos if not is_excluded(repo["name"])]
         if not candidates:
-            return {"repo": None, "date": None, "message": None, "branch": None, "sha": None}
+            return {"repo": None, "date": None, "message": None, "branch": None, "sha": None, "url": None}
         latest = max(candidates, key=lambda repo: repo.get("pushed_at") or "")
         push = {
             "repo": latest["full_name"],
@@ -351,7 +364,9 @@ def get_latest_push(repos):
 
     commit = find_commit(push["repo"], push["sha"], push["branch"])
     message = None
+    push["url"] = f"https://github.com/{push['repo']}"
     if commit:
+        push["url"] = commit.get("html_url") or push["url"]
         lines = (commit["commit"].get("message") or "").strip().splitlines()
         message = lines[0].strip() if lines else None
         push["sha"] = commit.get("sha")
@@ -405,7 +420,7 @@ def get_activity():
 
 
 def get_contribution_stats():
-    """Streaks, last-year total, and the last 30 days of daily counts.
+    """Streaks, rolling 12-month total, and the last 30 days of daily counts.
 
     The contribution calendar can't be filtered per repo, so these include
     every repo GitHub credits to the account.
@@ -470,442 +485,299 @@ def fmt(value, suffix=""):
 
 # ---- SVG style ------------------------------------------------------------------
 # Plain string (not an f-string) so the CSS braces stay readable; @@TOKENS@@ are
-# filled in by render_svg(). Quiet greys throughout; colour lives in the bars.
+# filled in by svg_doc(). Greys follow GitHub's own palette; colour lives only in
+# the 30-day strip.
 STYLE = """<style>
 @@FONTS@@
-:root { --bg:#ffffff; --ink:#1d1d1f; --mute:#6e6e73; --faint:#aeaeb2; --grid:rgba(60,60,67,.12);
-        --glass:rgba(250,250,252,.62); --glow:.5; --load:@@LOAD@@s;
-        --blue:#4285f4; --red:#ea4335; --yellow:#fbbc04; --green:#34a853; }
+:root { --bg:#ffffff; --ink:#1f2328; --mute:#59636e; --faint:#818b98; --line:#d1d9e0;
+        --empty:#eff2f5; --accent:@@ACCENT@@; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#000000; --ink:#f5f5f7; --mute:#98989d; --faint:#636366; --grid:rgba(235,235,245,.1);
-          --glass:rgba(28,28,30,.58); --glow:.55;
-          --blue:#8ab4f8; --red:#f28b82; --yellow:#fdd663; --green:#81c995; }
-  .r0 { stop-opacity:.28; } .r1 { stop-opacity:.03; } .r2 { stop-opacity:.12; }
+  :root { --bg:#0d1117; --ink:#f0f6fc; --mute:#9198a1; --faint:#656c76; --line:#30363d;
+          --empty:#161b22; --accent:@@ACCENT_DARK@@; }
 }
-text   { fill:var(--ink); font-family:'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, Arial, sans-serif; }
+text   { fill:var(--ink); font-family:'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
 .bg    { fill:var(--bg); }
-.glass { fill:var(--glass); }
-.r0, .r1, .r2 { stop-color:#ffffff; }
-.r0 { stop-opacity:.95; } .r1 { stop-opacity:.2; } .r2 { stop-opacity:.7; }
-.glow  { opacity:0; animation: glowin 1.6s ease-out var(--load) forwards; }
-.spoke { fill:var(--mute); }
-.cover { fill:var(--bg); }
-.grid  { stroke:var(--grid); stroke-width:1; }
-.avg   { stroke:var(--mute); stroke-width:1.2; stroke-dasharray:3 3; opacity:.7; }
-.nil   { fill:var(--grid); }
-.val   { font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
-.name  { font-size:17px; font-weight:600; letter-spacing:-.3px; }
-.label { font-size:13px; font-weight:600; fill:var(--mute); letter-spacing:-.1px; }
-.sub   { font-size:15px; fill:var(--mute); letter-spacing:-.2px; }
-.small { font-size:12px; fill:var(--mute); }
-.tiny  { font-size:11px; fill:var(--faint); }
-.head  { font-size:@@SIZE@@px; font-weight:600; letter-spacing:-1.6px; }
-.repo  { font-weight:600; letter-spacing:-.5px; }
-.msg   { font-size:14px; fill:var(--mute); letter-spacing:-.1px; }
-.num   { font-size:34px; font-weight:600; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
-.unit  { font-size:15px; font-weight:400; fill:var(--mute); letter-spacing:-.2px; }
-.title { font-size:17px; font-weight:600; letter-spacing:-.3px; }
-.mono  { font:400 12px 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace; fill:var(--mute); }
-.ic    { fill:none; stroke:var(--mute); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-.live  { fill:var(--green); }
-.caret { fill:var(--blue); filter: drop-shadow(0 0 5px var(--blue)); }
-.blue { fill:var(--blue); } .red { fill:var(--red); }
-.yellow { fill:var(--yellow); } .green { fill:var(--green); }
+.rule  { stroke:var(--line); stroke-width:1; }
+.arrow { fill:none; stroke:var(--faint); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.name  { font-size:36px; font-weight:600; letter-spacing:-1.2px; }
+.line  { font-size:14px; fill:var(--mute); }
+.intro { font-size:17px; letter-spacing:-.2px; }
+.langs { font-size:13px; fill:var(--mute); }
+.kick  { font:500 11px 'JetBrains Mono', ui-monospace, Menlo, monospace; letter-spacing:.9px; fill:var(--mute); }
+.repo  { font-size:15px; font-weight:600; letter-spacing:-.2px; }
+.desc  { font-size:13px; fill:var(--mute); }
+.meta  { font-size:12px; fill:var(--faint); }
+.push  { font-weight:600; fill:var(--mute); }
+.num   { font-size:30px; font-weight:600; letter-spacing:-.8px; font-variant-numeric:tabular-nums; }
+.cap   { font-size:13px; fill:var(--mute); }
+.accent { fill:var(--accent); }
+.l0 { fill:var(--empty); }
+.l1, .l2, .l3, .l4 { fill:var(--accent); }
+.l1 { fill-opacity:.3; } .l2 { fill-opacity:.5; } .l3 { fill-opacity:.75; }
 
-/* ---- motion: spinner, then content blurs in; ambient glow, pulse, caret ---- */
-.in     { animation: in .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0s) + var(--load)); }
-.bar    { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .9s cubic-bezier(.34,1.35,.64,1) both;
-          animation-delay: calc(var(--d, 0s) + var(--load)); }
-.loader { transform-box: fill-box; transform-origin: center; animation: loadout .45s ease-in calc(var(--load) - .35s) both; }
-.spoke  { animation: fade 1s linear infinite; }
-.drift  { animation: drift var(--t, 14s) ease-in-out infinite alternate; }
-.pulse  { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
-.cover  { transform-origin: @@ORIGIN@@px 0px; animation: reveal @@DUR@@s linear @@DELAY@@s both; }
-.cursor { animation: slide @@DUR@@s linear @@DELAY@@s both, blink 1.2s ease-in-out @@AFTER@@s infinite; }
-
-@keyframes in     { from { opacity:0; filter: blur(8px); transform: translateY(6px) } to { opacity:1; filter: blur(0); transform: none } }
-@keyframes loadout { to { opacity:0; transform: scale(.6) } }
-@keyframes fade   { from { opacity:1 } to { opacity:.15 } }
-@keyframes glowin { to { opacity:var(--glow) } }
-@keyframes drift  { to { transform: translate(var(--dx), var(--dy)) } }
-@keyframes grow   { from { transform: scaleY(0) } to { transform: scaleY(1) } }
-@keyframes pulse  { from { transform: scale(1); opacity:.5 } to { transform: scale(3); opacity:0 } }
-@keyframes blink  { 0%, 35% { opacity:1 } 50%, 85% { opacity:0 } 100% { opacity:1 } }
-@keyframes reveal {
-@@REVEAL@@}
-@keyframes slide  {
-@@SLIDE@@}
-
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
-  .cover, .cursor, .pulse, .loader { display:none; }
-  .glow { opacity:var(--glow); }
-}
+/* ---- motion: one soft fade-in, cells arrive left to right ---- */
+.in   { animation: in .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
+.cell { animation: fade .4s ease-out both; animation-delay: var(--d, 0s); }
+@keyframes in   { from { opacity:0; transform: translateY(4px) } to { opacity:1; transform:none } }
+@keyframes fade { from { opacity:0 } to { opacity:1 } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>"""
 
 
-# ---- SVG pieces -------------------------------------------------------------------
-def system_state(gh):
-    """Status-page style line, driven by last week's commits."""
-    commits = gh.get("commits_last_7_days")
-    if commits is None:
-        return "Telemetry degraded"
-    if commits == 0:
-        return "Scheduled maintenance"
-    return "All systems operational"
+# ---- SVG helpers -----------------------------------------------------------------
+def svg_doc(width, height, body, label, mono=False):
+    """Wrap one piece in a standalone SVG with its own fonts and colours."""
+    style = (
+        STYLE.replace("@@FONTS@@", font_face_css(mono))
+        .replace("@@ACCENT@@", ACCENT[0])
+        .replace("@@ACCENT_DARK@@", ACCENT[1])
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}">\n'
+        f'{style}\n<rect width="{width}" height="{height}" class="bg"/>{body}\n</svg>\n'
+    )
+
+
+def rule(width):
+    """Hairline along the top edge of a piece."""
+    return f'<line x1="0" y1="0.5" x2="{width}" y2="0.5" class="rule"/>'
+
+
+def arrow(x, y):
+    """Small north-east arrow marking a piece as a link; (x, y) is its bottom-left."""
+    return f'<path d="M{x:.1f},{y}l7,-7m-5,0h5v5" class="arrow"/>'
+
+
+def kicker(label, x, y):
+    """Small monospaced caps label, like a section heading in print."""
+    return f'<text x="{x}" y="{y}" class="kick">{escape(label.upper())}</text>'
 
 
 def level(count, peak):
-    """Colour class for a day's bar, by its share of the peak."""
-    share = count / (peak or 1)
-    return next(hue for cap, hue in LEVELS if share <= cap)
+    """0 for an empty day, else 1..4. Square-root scale, so one huge day
+    doesn't wash every ordinary day out to the palest shade."""
+    return math.ceil(4 * math.sqrt(count / peak)) if count else 0
 
 
-def glass(x, y, w, h, r, shadow=True):
-    """A Liquid-Glass-style surface: frosted fill, specular rim, soft drop shadow."""
-    lift = ' filter="url(#lift)"' if shadow else ""
-    return (
-        f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{r}" class="glass"{lift}/>'
-        f'<rect x="{x + 0.5:.1f}" y="{y + 0.5}" width="{w - 1:.1f}" height="{h - 1}" rx="{r - 0.5}" '
-        'fill="none" stroke="url(#rim)" stroke-width="1"/>'
-    )
+def repo_label(item):
+    """'name', or 'owner/name' for work that lives in someone else's account."""
+    owner = item.get("owner") or USERNAME
+    return item["name"] if owner.lower() == USERNAME.lower() else f"{owner}/{item['name']}"
 
 
-def render_glow():
-    """Soft Google-coloured light drifting behind the activity panel."""
-    x, y, w, h = PANEL
-    blobs = [  # (hue, cx, cy, r, drift x, drift y, seconds)
-        ("blue", x + 150, y + 150, 120, 60, -18, 13),
-        ("green", x + 380, y + 185, 105, -50, -14, 17),
-        ("yellow", x + 600, y + 140, 110, 45, 16, 15),
-        ("red", x + 790, y + 180, 95, -40, -20, 19),
-    ]
-    dots = "".join(
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" class="{hue} drift" '
-        f'style="--dx:{dx}px;--dy:{dy}px;--t:{t}s"/>'
-        for hue, cx, cy, r, dx, dy, t in blobs
-    )
-    return f'<g clip-path="url(#card)"><g class="glow" filter="url(#soft)">{dots}</g></g>'
-
-
-def render_loader():
-    """iOS-style activity indicator, shown while the card 'syncs'."""
-    cx, cy = W / 2, H / 2 - 10
-    spokes = "".join(
-        f'<rect x="-1.4" y="-13" width="2.8" height="8" rx="1.4" class="spoke" '
-        f'transform="rotate({i * 30})" style="animation-delay:{(i - 12) / 12:.3f}s"/>'
-        for i in range(12)
-    )
-    return (
-        f'<g transform="translate({cx} {cy})"><g class="loader">{spokes}'
-        '<text y="34" class="tiny" text-anchor="middle">Syncing telemetry</text></g></g>'
-    )
-
-
-def render_header(gh):
-    """Handle on the left, a live status line on the right."""
-    state = system_state(gh)
-    tx = RIGHT - 14
-    sx = tx - text_width(state, 13)
-    pill = glass(sx - 30, 36, RIGHT - sx + 30, 30, 15, shadow=False)
-    return (
-        '<g class="in" style="--d:.05s">'
-        f'<text x="{LEFT}" y="56" class="name">{escape(USERNAME)}</text>'
-        + pill
-        + f'<circle cx="{sx - 14:.1f}" cy="51" r="3.5" class="live"/>'
-        f'<circle cx="{sx - 14:.1f}" cy="51" r="3.5" class="live pulse"/>'
-        f'<text x="{tx}" y="55.5" class="label" text-anchor="end" style="font-weight:400">{escape(state)}</text>'
-        "</g>"
-    )
-
-
-def render_status(status_raw):
-    """Headline typed in letter by letter, then a blinking cursor (style tokens)."""
-    status = status_raw[0].upper() + status_raw[1:].lower()
-    size = 60
-    while size > 32 and text_width(status, size, True, TRACK) > TYPE_MAX_W:
-        size -= 1
-    status = fit_line(status, size, TYPE_MAX_W, True, TRACK)
-    n = len(status)
-
-    # Cumulative x after each letter, so the cursor and the reveal edge land
-    # exactly on letter boundaries (letters are not equal width).
-    cum = [0.0]
-    for ch in status:
-        cum.append(cum[-1] + text_width(ch, size, True) + TRACK)
-    cover_w = round(cum[-1] - TRACK + 4)
-
-    delay, dur = round(LOAD + 0.5, 2), round(n * 0.06, 2)
-    after = round(delay + dur, 2)
-
-    def frames(fn):
-        return "".join(
-            f"{i / n * 100:.3f}% {{ transform: {fn(i)}; animation-timing-function: step-end }}\n"
-            for i in range(n + 1)
-        )
-
-    x = LEFT - 3
+# ---- pieces ----------------------------------------------------------------------
+def head_piece(data, pinned):
+    """Name, a quiet line of context, the intro and languages. Links to the website."""
+    width = 600
+    line = fit_line(f"@{USERNAME} · {data['weather']['location']} · now: {data['status']}", 14, width)
     body = (
-        f'<text x="{x}" y="{BASE}" class="head">{escape(status)}</text>'
-        f'<rect class="cover" x="{x}" y="{BASE - size}" width="{cover_w}" height="{round(size * 1.3)}"/>'
-        # The caret fades in with the card, then rides the typing and blinks.
-        '<g class="in" style="--d:.2s">'
-        f'<rect class="caret cursor" x="{x + 2}" y="{round(BASE - CAP_HEIGHT * size - 4)}" '
-        f'width="3" height="{round(CAP_HEIGHT * size + 10)}" rx="1.5"/></g>'
+        '<g class="in">'
+        f'<text x="0" y="44" class="name">{escape(NAME)}</text>'
+        f'<text x="{W - 16}" y="40" class="meta" text-anchor="end">Website</text>'
+        + arrow(W - 9, 40)
+        + f'<text x="0" y="72" class="line">{escape(line)}</text>'
     )
-    tokens = {
-        "SIZE": str(size),
-        "ORIGIN": str(x + cover_w),
-        "DUR": str(dur),
-        "DELAY": str(delay),
-        "AFTER": str(after),
-        "REVEAL": frames(lambda i: f"scaleX({(cover_w - cum[i]) / cover_w:.4f})"),
-        "SLIDE": frames(lambda i: f"translateX({cum[i]:.1f}px)"),
-    }
-    return body, tokens
+    lines = wrap_px(INTRO, 17, width, max_lines=3)
+    for i, text in enumerate(lines):
+        body += f'<text x="0" y="{118 + i * 27}" class="intro">{escape(text)}</text>'
+    y = 118 + (len(lines) - 1) * 27
+
+    y += 34
+    body += f'<text x="0" y="{y}" class="langs">Mostly {escape(" · ".join(LANGS))}</text>'
+    if pinned:
+        y += 50
+        body += kicker("Pinned", 0, y)
+    return svg_doc(W, y + 14, body + "</g>", f"{NAME}: {INTRO}", mono=True)
 
 
-def render_now(data, typed):
-    """Left column: small label, typed headline, one quiet line of context."""
-    wx = data["weather"]
-    stamp = data["updated"].split(" ", 1)[-1]
-    if wx["temperature"]:
-        line = f"{wx['temperature']} and {wx['condition'].lower()} in {wx['location']} · {stamp}"
-    else:
-        line = f"{wx['location']} · {stamp}"
-    line = fit_line(line, 15, PUSH_X - LEFT - 70)
-    return (
-        '<g class="in" style="--d:.1s">'
-        f'<text x="{LEFT}" y="108" class="label">Status Right Now:</text>'
-        + icon(wx.get("icon") or "cloud", LEFT, 197, 17)
-        + f'<text x="{LEFT + 25}" y="211" class="sub">{escape(line)}</text>'
-        "</g>" + typed
+def tile_piece(item, i):
+    """One pinned repo: name, up to two lines of description, language. Links to the repo."""
+    room = TILE_W - 32
+    name = fit_line(repo_label(item), 15, room - 16, True, -0.2)
+    stars = item.get("stars") or 0
+    meta = " · ".join(
+        v for v in (item.get("language"), f"{stars} star{'' if stars == 1 else 's'}" if stars else None) if v
     )
-
-
-def render_push(gh):
-    """Right column: repo, commit message (or a 'recent push' fallback), branch and hash."""
-    inner = RIGHT - PUSH_X
-    name = gh["latest_active_repo"] or "n/a"
-    size = 22
-    while size > 15 and text_width(name, size, True, -0.5) > inner:
-        size -= 1
-    name = fit_line(name, size, inner, True, -0.5)
-
-    when = ago(gh["last_commit"])
-    message = gh.get("last_commit_message")
-    if message:
-        lines = wrap_px(message, 14, inner, max_lines=2)
-    else:
-        lines = [f"Recent push · {when}" if when else "Recent push"]
-    msg = "".join(
-        f'<text x="{PUSH_X}" y="{164 + i * 20}" class="msg">{escape(line)}</text>'
-        for i, line in enumerate(lines)
+    body = (
+        f'<g class="in" style="--d:{0.1 + i * 0.05:.2f}s">'
+        + rule(TILE_W)
+        + f'<text x="0" y="32" class="repo">{escape(name)}</text>'
+        + arrow(text_width(name, 15, True, -0.2) + 7, 32)
     )
-
-    ref = "  ".join(v for v in (gh.get("last_commit_branch"), gh.get("last_commit_sha")) if v)
-    foot = ""
-    if ref:
-        foot = icon("branch", PUSH_X, 199, 13) + f'<text x="{PUSH_X + 19}" y="210" class="mono">{escape(ref)}</text>'
-    stamp = f'<text x="{RIGHT}" y="108" class="label" text-anchor="end" style="font-weight:400">{when}</text>'
-    return (
-        '<g class="in" style="--d:.2s">'
-        f'<text x="{PUSH_X}" y="108" class="label">Latest push</text>'
-        + (stamp if when else "")
-        + f'<text x="{PUSH_X}" y="138" class="repo" style="font-size:{size}px">{escape(name)}</text>'
-        + msg + foot + "</g>"
-    )
+    for k, text in enumerate(wrap_px(item.get("description") or "No description yet", 13, room)):
+        body += f'<text x="0" y="{54 + k * 18}" class="desc">{escape(text)}</text>'
+    if meta:
+        body += f'<text x="0" y="96" class="meta">{escape(meta)}</text>'
+    return svg_doc(TILE_W, 110, body + "</g>", f"{repo_label(item)}: {item.get('description') or ''}")
 
 
-def render_stats(gh):
-    """One row of five readouts: icon and label, then a big number with a quiet unit."""
-    def days(v):
-        return (fmt(v), "day" if v == 1 else "days") if v is not None else ("–", "")
+def pulse_piece(gh, today):
+    """Two numbers with plain captions, then the last 30 days as one row of cells.
+    Links to the merged pull requests, so the PR count can be checked."""
+    kick_y, num_y, cap_y = 38, 70, 94
+    body = '<g class="in" style="--d:.25s">' + rule(W)
 
+    x = 0
     stats = [
-        ("commit", "Commits this week", (fmt(gh.get("commits_last_7_days")), "")),
-        ("calendar", "Yearly contributions", (fmt(gh.get("contributions_1y")), "")),
-        ("flame", "Current streak", days(gh.get("current_streak"))),
-        ("trophy", "Longest streak", days(gh.get("longest_streak"))),
-        ("merge", "PRs merged", (fmt(gh.get("merged_prs")), "")),
+        (gh.get("contributions_1y"), "contributions, last 12 months"),
+        (gh.get("merged_prs"), "pull requests merged"),
     ]
-    col = (RIGHT - LEFT) / len(stats)
-    out = ""
-    for i, (name, label, (value, unit)) in enumerate(stats):
-        x = LEFT + i * col
-        out += (
-            f'<g class="in" style="--d:{0.35 + i * 0.06:.2f}s">'
-            + icon(name, x, STAT_Y - 11, 14)
-            + f'<text x="{x + 20}" y="{STAT_Y}" class="label" style="font-weight:500">{label}</text>'
-            f'<text x="{x - 1}" y="{STAT_Y + 44}" class="num">{escape(value)}'
-            + (f'<tspan class="unit" dx="5">{unit}</tspan>' if unit else "")
-            + "</text></g>"
+    for value, caption in stats:
+        num = fmt(value)
+        body += (
+            f'<text x="{x - 1}" y="{num_y}" class="num">{escape(num)}</text>'
+            f'<text x="{x}" y="{cap_y}" class="cap">{caption}</text>'
         )
-    return out
+        end = x + text_width(caption, 13)
+        x += max(text_width(num, 30, True, -0.8), text_width(caption, 13)) + 44
+    body += arrow(end + 6, cap_y)  # the link goes to the PR list
 
-
-def bar_path(x, w, h, base):
-    """A bar with rounded top corners sitting flat on the baseline."""
-    r = min(4.0, w / 2, h)
-    top = base - h
-    return (
-        f"M{x:.1f},{base}V{top + r:.1f}a{r:.1f},{r:.1f} 0 0 1 {r:.1f},{-r:.1f}"
-        f"h{w - 2 * r:.1f}a{r:.1f},{r:.1f} 0 0 1 {r:.1f},{r:.1f}V{base}z"
-    )
-
-
-def render_chart(daily, today):
-    """Activity panel: 30 days of contributions, bars coloured by intensity."""
-    x, y, w, h = PANEL
-    daily = list(daily)[-30:]
-    out = (
-        '<g class="in" style="--d:.6s">'
-        + glass(x, y, w, h, 22)
-        + f'<text x="{x + 24}" y="{y + 36}" class="title">Activity</text>'
-    )
+    daily = list(gh.get("daily_contributions_30d") or [])[-30:]
+    body += kicker("Last 30 days", STRIP_X, kick_y)
     if not daily:
-        return out + f'<text x="{x + 24}" y="{y + 58}" class="small">No data right now</text></g>'
+        body += f'<text x="{W}" y="{kick_y}" class="meta" text-anchor="end">No data right now</text></g>'
+        return svg_doc(W, 110, body, "Contribution summary", mono=True)
 
     n, peak = len(daily), max(daily)
-    active = sum(1 for c in daily if c > 0)
-    out += (
-        f'<text x="{x + 24}" y="{y + 58}" class="small">'
-        f"{sum(daily)} contributions in the last {n} days, active on {active}</text>"
+    active = sum(1 for count in daily if count)
+    start = today - timedelta(days=n - 1)
+    body += (
+        f'<text x="{W}" y="{kick_y}" class="meta" text-anchor="end">'
+        f"{sum(daily)} contributions · active {active} of {n} days</text>"
+        f'<text x="{STRIP_X}" y="{cap_y}" class="meta">{start:%b} {start.day}</text>'
+        f'<text x="{W}" y="{cap_y}" class="meta accent" text-anchor="end">Today</text></g>'
     )
-
-    # Legend: Less ▪▪▪▪ More, right-aligned with the title.
-    lx = x + w - 24 - text_width("More", 11)
-    out += f'<text x="{lx:.1f}" y="{y + 36}" class="tiny">More</text>'
-    for _, hue in reversed(LEVELS):
-        lx -= 16
-        out += f'<rect x="{lx:.1f}" y="{y + 27}" width="11" height="11" rx="3" class="{hue}"/>'
-    out += f'<text x="{lx - 6:.1f}" y="{y + 36}" class="tiny" text-anchor="end">Less</text>'
-
-    # Peak and zero gridlines, plus a dashed average line, like Screen Time.
-    for frac in (1, 0):
-        gy = BAR_BASE - BAR_H * frac
-        out += (
-            f'<line x1="{PLOT_X0}" y1="{gy:.1f}" x2="{PLOT_X1}" y2="{gy:.1f}" class="grid"/>'
-            f'<text x="{PLOT_X1 + 10}" y="{gy + 4:.1f}" class="tiny">{round(peak * frac)}</text>'
-        )
-    avg = sum(daily) / n
-    ay = BAR_BASE - BAR_H * avg / (peak or 1)
-    if avg:
-        out += f'<line x1="{PLOT_X0}" y1="{ay:.1f}" x2="{PLOT_X1}" y2="{ay:.1f}" class="avg"/>'
-        if BAR_BASE - BAR_H + 12 < ay < BAR_BASE - 12:  # keep clear of the peak and zero labels
-            out += f'<text x="{PLOT_X1 + 10}" y="{ay + 4:.1f}" class="tiny">avg</text>'
-
-    # Weekly date labels counted back from today.
-    slot = (PLOT_X1 - PLOT_X0) / n
-    for i in range(n - 1, -1, -7):
-        day = today - timedelta(days=n - 1 - i)
-        label = "Today" if i == n - 1 else f"{day:%b} {day.day}"
-        out += (
-            f'<text x="{PLOT_X0 + (i + 0.5) * slot:.1f}" y="{BAR_BASE + 22}" class="tiny" '
-            f'text-anchor="middle">{label}</text>'
-        )
-    out += "</g>"
-
-    bw = slot * 0.5
+    slot = (W - STRIP_X + GAP) / n  # the last cell ends flush with the right edge
+    size = slot - GAP
     for i, count in enumerate(daily):
-        bx = PLOT_X0 + i * slot + (slot - bw) / 2
-        if not count:  # empty day: a small dot on the baseline
-            out += f'<circle cx="{bx + bw / 2:.1f}" cy="{BAR_BASE - 2}" r="1.6" class="nil"/>'
-            continue
-        bh = max(6, BAR_H * count / (peak or 1))
-        out += (
-            f'<path d="{bar_path(bx, bw, bh, BAR_BASE)}" fill="url(#g-{level(count, peak)})" '
-            f'class="bar" style="--d:{0.8 + i * 0.03:.2f}s"/>'
+        body += (
+            f'<rect x="{STRIP_X + i * slot:.1f}" y="{num_y - size:.1f}" width="{size:.1f}" '
+            f'height="{size:.1f}" rx="2.5" class="cell l{level(count, peak)}" '
+            f'style="--d:{0.35 + i * 0.015:.3f}s"/>'
         )
+    label = f"{fmt(gh.get('contributions_1y'))} contributions in the last 12 months, {sum(daily)} in the last 30 days"
+    return svg_doc(W, 110, body, label, mono=True)
 
-    # Today's value in a small glass bubble above its bar, like a selected bar in Health.
-    last = daily[-1]
-    cx = PLOT_X0 + (n - 0.5) * slot
-    top = BAR_BASE - (max(6, BAR_H * last / (peak or 1)) if last else 4)
-    label = str(last)
-    bw2 = text_width(label, 12, True) + 18
-    by = top - 30
-    out += (
-        f'<g class="in" style="--d:{0.8 + n * 0.03 + 0.4:.2f}s">'
-        + glass(cx - bw2 / 2, round(by), bw2, 22, 11, shadow=False)
-        + f'<text x="{cx:.1f}" y="{round(by) + 15}" class="val" text-anchor="middle">{label}</text></g>'
+
+def push_piece(gh, stamp):
+    """One quiet line: the latest push on the left, freshness on the right. Links to the commit."""
+    repo = gh["latest_active_repo"]
+    right = " · ".join(v for v in (ago(gh.get("last_commit")), f"updated {stamp}") if v)
+    head = "Last push  "
+    x = text_width(head, 12) + text_width(repo, 12, True) + 6
+    body = (
+        '<g class="in" style="--d:.35s">'
+        + rule(W)
+        + f'<text x="{W}" y="30" class="meta" text-anchor="end">{escape(right)}</text>'
+        f'<text x="0" y="30" class="meta" xml:space="preserve">{head}'
+        f'<tspan class="push">{escape(repo)}</tspan></text>'
+        + arrow(x, 29)
     )
-    return out
+    msg = gh.get("last_commit_message")
+    room = W - text_width(right, 12) - 40 - (x + 16)
+    if msg and room > 40:
+        body += f'<text x="{x + 16:.1f}" y="30" class="meta">{escape(fit_line(msg, 12, room))}</text>'
+    return svg_doc(W, 46, body + "</g>", f"Last push to {repo}: {msg or ''}")
 
 
-def render_svg(data):
+# ---- assembling the README ----------------------------------------------------------
+def render_card(data):
+    """The card as rows of (link, svg, kind, alt) pieces, top to bottom."""
     gh = data["github"]
     try:
         today = datetime.strptime(data["updated"][:10], "%Y-%m-%d")
     except ValueError:
         today = datetime.now(IST)
+    stamp = data["updated"].split(" ", 1)[-1]
+    pins = (gh.get("pinned") or [])[:PIN_COUNT]
 
-    typed, tokens = render_status(data["status"].strip())
-    tokens.update({"FONTS": font_face_css(), "LOAD": str(LOAD)})
-    style = STYLE
-    for key, value in tokens.items():
-        style = style.replace(f"@@{key}@@", value)
+    rows = [[(SITE, head_piece(data, bool(pins)), "head", f"{NAME}: {INTRO}")]]
+    if pins:
+        rows.append([
+            (pin.get("url") or f"https://github.com/{pin.get('owner') or USERNAME}/{pin['name']}",
+             tile_piece(pin, i), f"pin{i}", repo_label(pin))
+            for i, pin in enumerate(pins)
+        ])
+    rows.append([(MERGED_URL, pulse_piece(gh, today), "pulse", "Contribution summary")])
+    if gh.get("latest_active_repo"):
+        url = gh.get("last_commit_url") or f"https://github.com/{USERNAME}"
+        rows.append([(url, push_piece(gh, stamp), "push", f"Last push: {gh['latest_active_repo']}")])
+    return rows
 
-    defs = (
-        "<defs>"
-        '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>'
-        '<filter id="lift" x="-10%" y="-20%" width="120%" height="150%">'
-        '<feDropShadow dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".08"/></filter>'
-        '<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" class="r0"/><stop offset=".5" class="r1"/><stop offset="1" class="r2"/></linearGradient>'
-        + "".join(  # vertical fade per bar colour, solid at the top like Apple Health
-            f'<linearGradient id="g-{hue}" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" style="stop-color:var(--{hue})"/>'
-            f'<stop offset="1" style="stop-color:var(--{hue});stop-opacity:.62"/></linearGradient>'
-            for _, hue in LEVELS
-        )
-        + f'<clipPath id="card"><rect width="{W}" height="{H}" rx="24"/></clipPath>'
-        "</defs>"
-    )
-    body = (
-        f'<rect width="{W}" height="{H}" rx="24" class="bg"/>'
-        + render_glow()
-        + render_loader()
-        + render_header(gh)
-        + render_now(data, typed)
-        + render_push(gh)
-        + render_stats(gh)
-        + render_chart(gh.get("daily_contributions_30d") or [], today)
-    )
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Live status for {escape(USERNAME)}: {escape(data["status"])}">\n'
-        f"{style}\n{defs}\n{body}\n</svg>\n"
-    )
+
+def write_card(rows, folder, base):
+    """Save each piece under a content-hashed name and return the HTML that links them.
+
+    GitHub's image proxy caches by URL, so a changed piece needs a new name, and an
+    unchanged piece keeps its old one (no churn in git). Links are relative to `base`.
+    """
+    folder.mkdir(exist_ok=True)
+    for old in [*folder.glob("status*.svg"), *folder.glob("card-*.svg")]:
+        old.unlink()
+
+    lines = []
+    for row in rows:
+        width = f' width="{100 / len(row):.1f}%"' if len(row) > 1 else ""
+        cells = []
+        for href, svg, kind, alt in row:
+            digest = hashlib.sha1(svg.encode()).hexdigest()[:10]
+            path = folder / f"card-{kind}-{digest}.svg"
+            path.write_text(svg, encoding="utf-8")
+            src = path.relative_to(base).as_posix()
+            cells.append(f'<a href="{escape(href)}"><img src="{src}" alt="{escape(alt)}"{width}></a>')
+        lines.append("".join(cells))  # no whitespace, so tiles sit flush
+    return "<p>\n" + "<br>\n".join(lines) + "\n</p>\n"
+
+
+# A bare page shaped like GitHub's README column, for checking --test output.
+PREVIEW = """<!doctype html><meta charset="utf-8"><title>Card preview</title>
+<style>body { margin:0; background:#fff; } main { max-width:830px; margin:32px auto; padding:0 24px; }
+img { max-width:100%; } @media (prefers-color-scheme: dark) { body { background:#0d1117; } }</style>
+<main>@@CARD@@</main>
+"""
 
 
 SAMPLE = {
     "status": "biriyani time",
     "weather": {"location": "Hyderabad", "temperature": "31°C", "condition": "Clear", "icon": "sun"},
     "github": {
-        "top_languages": ["Python", "C", "TypeScript", "Go", "Shell"],
-        "language_share": {"Python": 54.2, "C": 21.0, "TypeScript": 14.6, "Go": 6.1, "Shell": 2.3},
-        "latest_active_repo": "green-customer-insights-platform",
-        "last_commit": "2026-11-25T05:42:58Z",
-        "last_commit_message": "tokenizer: handle Nepali conjuncts without splitting graphemes",
+        "top_languages": ["Jupyter Notebook", "Python", "C", "QML", "JavaScript"],
+        "language_share": {"Jupyter Notebook": 88.1, "Python": 6.9, "C": 1.2, "QML": 1.0, "JavaScript": 0.5},
+        "pinned": [
+            {"name": "forgetting-harry-potter", "owner": "bropal404", "language": "Python", "stars": 0,
+             "url": "https://github.com/bropal404/forgetting-harry-potter",
+             "description": "Knowledge unlearning in language models using sparse autoencoders."},
+            {"name": "indic-lm", "owner": "bropal404", "language": "Jupyter Notebook", "stars": 0,
+             "url": "https://github.com/bropal404/indic-lm",
+             "description": "A small Hindi and Nepali language model trained from scratch in PyTorch, "
+                            "covering data extraction, transformer training, and fine-tuning."},
+            {"name": "Landrop-clone", "owner": "bropal404", "language": "C", "stars": 0,
+             "url": "https://github.com/bropal404/Landrop-clone",
+             "description": "A simple LAN file transfer utility for Linux, written in C."},
+        ],
+        "latest_active_repo": "dotfiles",
+        "last_commit": "2026-12-03T22:32:38Z",
+        "last_commit_message": "Split Hyprland config into conf/ modules, display OSD, float-mode cascade rotation",
         "last_commit_branch": "main",
-        "last_commit_sha": "a91f3c2",
-        "current_streak": 3,
-        "commits_last_7_days": 14,
-        "open_issues": 3,
-        "open_prs": 1,
-        "merged_prs": 37,
-        "contributions_1y": 1284,
+        "last_commit_sha": "da81464",
+        "last_commit_url": "https://github.com/bropal404/dotfiles/commit/da81464",
+        "current_streak": 0,
+        "commits_last_7_days": 7,
+        "open_issues": 0,
+        "open_prs": 4,
+        "merged_prs": 51,
+        "contributions_1y": 430,
         "longest_streak": 12,
-        "total_repos": 47,
-        "total_stars": 8,
+        "total_repos": 49,
+        "total_stars": 9,
         "most_starred_repo": {"name": "bropal404", "stars": 1},
         "daily_contributions_30d": [
-            0, 2, 5, 1, 0, 0, 3, 6, 4, 2, 0, 1, 7, 9, 3,
-            0, 0, 2, 4, 8, 5, 1, 0, 3, 6, 2, 0, 4, 5, 3,
+            0, 0, 2, 25, 4, 2, 2, 0, 0, 3, 1, 1, 5, 7, 5,
+            1, 1, 0, 0, 8, 5, 1, 1, 0, 0, 0, 0, 2, 3, 0,
         ],
     },
-    "updated": "2026-11-25 14:18 IST",
+    "updated": "2026-12-11 14:18 IST",
 }
 
 
@@ -933,17 +805,19 @@ def collect():
         "commits_last_7_days": None, "open_issues": None, "open_prs": None, "merged_prs": None,
     }, "activity")
 
-    return now, {
+    return {
         "status": get_status(now.hour),
         "weather": get_weather(now.hour),
         "github": {
             "top_languages": [lang for lang, _ in langs],
             "language_share": dict(langs),
+            "pinned": get_pinned(repos),
             "latest_active_repo": push["repo"],
             "last_commit": push["date"],
             "last_commit_message": push["message"],
             "last_commit_branch": push["branch"],
             "last_commit_sha": push["sha"],
+            "last_commit_url": push["url"],
             **calendar,
             **activity,
             **get_repo_stats(repos),
@@ -953,7 +827,7 @@ def collect():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Refresh README.md and assets/status-*.svg")
+    parser = argparse.ArgumentParser(description="Refresh README.md and the card pieces in assets/")
     parser.add_argument(
         "--test",
         action="store_true",
@@ -963,25 +837,18 @@ def main():
 
     if args.test:
         out = Path("test-out")
-        out.mkdir(exist_ok=True)
-        (out / "status.svg").write_text(render_svg(SAMPLE), encoding="utf-8")
-        print(f"Wrote {out / 'status.svg'}")
+        card = write_card(render_card(SAMPLE), out, out)
+        (out / "preview.html").write_text(PREVIEW.replace("@@CARD@@", card), encoding="utf-8")
+        print(f"Wrote {out / 'preview.html'}")
         return
 
     if not TOKEN:
         raise SystemExit("GH_PAT is not set (use --test to try it with sample data)")
 
-    now, output = collect()
-
-    # GitHub's image proxy caches by URL, so each refresh gets a new file name.
-    ASSETS.mkdir(exist_ok=True)
-    for old in ASSETS.glob("status*.svg"):
-        old.unlink()
-    svg_path = ASSETS / f"status-{now.strftime('%Y%m%d-%H%M')}.svg"
-    svg_path.write_text(render_svg(output), encoding="utf-8")
-
+    output = collect()
+    card = write_card(render_card(output), ASSETS, Path("."))
     with open(README, "w", encoding="utf-8") as f:
-        f.write(f"![Live status]({svg_path.as_posix()})\n\n")
+        f.write(card + "\n")
         # Hidden from the rendered page; the website reads this block.
         f.write("<!--\n```json\n")
         json.dump(output, f, indent=2, ensure_ascii=False)
