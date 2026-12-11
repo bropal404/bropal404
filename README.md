@@ -1,8 +1,8 @@
 <p>
-<a href="https://researchweb.iiit.ac.in/~gopal.kataria"><img src="assets/card-head-2d9f47395f.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
-<a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-29cbb1b12f.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-fc4873ec18.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/Landrop-clone"><img src="assets/card-pin2-3581f1b411.svg" alt="Landrop-clone" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-f441eaff25.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-d307da8986.svg" alt="Last push: dotfiles"></a>
+<a href="https://researchweb.iiit.ac.in/~gopal.kataria"><img src="assets/card-head-95ec293748.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/Landrop-clone"><img src="assets/card-pin2-45d262f9e7.svg" alt="Landrop-clone" width="33.3%"></a><br>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-e9a4aba9de.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-908b0360e1.svg" alt="Last push: dotfiles"></a>
 </p>
 
 <!--
@@ -64,7 +64,7 @@
     "last_commit_url": "https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20",
     "current_streak": 3,
     "longest_streak": 12,
-    "contributions_1y": 431,
+    "contributions_1y": 432,
     "daily_contributions_30d": [
       0,
       0,
@@ -95,7 +95,7 @@
       0,
       2,
       3,
-      1
+      2
     ],
     "commits_last_7_days": 6,
     "open_issues": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-11 14:25 IST"
+  "updated": "2026-12-11 14:32 IST"
 }
 ```
 -->
