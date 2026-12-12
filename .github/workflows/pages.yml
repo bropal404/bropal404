@@ -3,9 +3,10 @@ name: Deploy site to bropal404.github.io
 # Builds the Astro site and publishes it to the user-site repo
 # bropal404/bropal404.github.io (served at https://bropal404.github.io/).
 #
-# One-time setup: add a repository secret named PAGES_DEPLOY_TOKEN to THIS repo.
-# It must be a fine-grained personal access token with "Contents: Read and
-# write" on bropal404/bropal404.github.io only.
+# Uses the repository secret GH_PAT (the same token the README refresh uses).
+# It needs write access to the contents of bropal404/bropal404.github.io:
+# "repo" scope for a classic token, or "Contents: Read and write" on that repo
+# for a fine-grained one.
 
 on:
   push:
@@ -48,10 +49,10 @@ jobs:
 
       - name: Publish to ${{ env.TARGET_REPO }}
         env:
-          TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          TOKEN: ${{ secrets.GH_PAT }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::error::Secret PAGES_DEPLOY_TOKEN is not set. See the comment at the top of this workflow."
+            echo "::error::Secret GH_PAT is not set. See the comment at the top of this workflow."
             exit 1
           fi
           git clone --depth 1 --branch "$TARGET_BRANCH" \
