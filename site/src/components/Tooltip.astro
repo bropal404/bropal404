@@ -1,0 +1,11 @@
+---
+// Commit tooltip, shown on node hover/focus (CSS). Referenced via aria-describedby.
+interface Props {
+  id: string;
+  hash: string;
+  msg: string;
+}
+const { id, hash, msg } = Astro.props;
+---
+
+<span class="tip" role="tooltip" id={id}><code>{hash}</code>&nbsp; {msg}</span>

@@ -1,0 +1,91 @@
+---
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import '../styles/site.css';
+import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import Icon from '../components/Icon.astro';
+import ViewToggle from '../components/ViewToggle.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import { site } from '../data/timeline';
+import { contactLinks } from '../lib/contact';
+import { url } from '../lib/url';
+
+interface Props {
+  page: 'timeline' | 'classic';
+  title: string;
+}
+const { page, title } = Astro.props;
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230B0B0C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-weight='800' font-size='28' text-anchor='middle' fill='%23E6E6E6'%3EGK%3C/text%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="en" data-page={page} data-view={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <link rel="icon" href={favicon} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Before first paint: enable motion styles, and pick the view so the
+      // timeline doesn't flash when Classic was asked for or remembered.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        if (d.dataset.page !== 'timeline') return;
+        var v = null;
+        try {
+          v = new URLSearchParams(location.search).get('view') || localStorage.getItem('gk-view');
+        } catch (e) {}
+        if (v === 'classic') d.dataset.view = 'classic';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <a class="gk" href={url()} aria-label="Gopal Kataria, home">GK</a>
+      <div class="head-right">
+        <ViewToggle current={page} />
+        <ul class="icons">
+          {
+            contactLinks().map((l) => (
+              <li>
+                <a href={l.href} title={l.label}>
+                  <Icon name={l.key} />
+                  <span class="sr">{l.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    {
+      page === 'timeline' && (
+        <footer class="site-foot">
+          <p class="closing">{site.closing}</p>
+          <ContactLinks />
+        </footer>
+      )
+    }
+
+    <script>
+      import { initMotion } from '../scripts/motion';
+      import { initView } from '../scripts/view';
+      initMotion();
+      initView();
+    </script>
+  </body>
+</html>

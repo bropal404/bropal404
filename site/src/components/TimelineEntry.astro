@@ -1,0 +1,66 @@
+---
+// One commit in the Timeline: graph slice, focusable node + tooltip, content.
+import { lanes } from '../data/timeline';
+import { laneIndex, type Row } from '../lib/graph';
+import GitGraph from './GitGraph.astro';
+import Art from './Art.astro';
+import Tooltip from './Tooltip.astro';
+
+interface Props {
+  row: Extract<Row, { type: 'entry' }>;
+}
+const { entry, hash, rail } = Astro.props.row;
+const { kind, paper } = entry;
+
+const tipId = `tip-${entry.id}`;
+const shape = paper ? 'paper' : entry.featured ? 'featured' : kind;
+// Merge nodes take the color of the branch they pull in.
+const color = lanes[entry.mergeFrom ?? entry.lane].color;
+---
+
+<li
+  class:list={['row', `is-${shape}`]}
+  style={`--node-y:${rail.nodeY}px;--lane:${laneIndex(entry.lane)};--c:${color}`}
+  data-reveal
+>
+  <GitGraph rail={rail} />
+  <span class="node" tabindex="0" role="img" aria-label={`Commit ${hash}`} aria-describedby={tipId}
+  ></span>
+  <Tooltip id={tipId} hash={hash} msg={entry.commitMsg} />
+
+  <article class="entry">
+    {kind === 'head' && <code class="ref">HEAD -&gt; main</code>}
+    {
+      paper ? (
+        <>
+          <p class="kicker">merged: research → main</p>
+          <h3 class="paper-title">{entry.text}</h3>
+          <p class="authors">{paper.authors.join(', ')}</p>
+        </>
+      ) : entry.featured ? (
+        <>
+          {entry.role && <p class="kicker">{entry.role}</p>}
+          <h3 class="feature-title">{entry.org ?? entry.title}</h3>
+          <p class="text">{entry.text}</p>
+        </>
+      ) : (
+        <p class:list={['text', { note: kind === 'note' }]}>{entry.text}</p>
+      )
+    }
+    {
+      entry.links && (
+        <ul class="links">
+          {entry.links.map((l) => (
+            <li>
+              <a href={l.href}>
+                {l.label}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {entry.art && <Art name={entry.art} />}
+  </article>
+</li>

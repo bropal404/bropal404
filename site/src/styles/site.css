@@ -1,0 +1,686 @@
+/* One stylesheet for both views (the Classic view can be swapped into the
+   Timeline page, so its styles must already be there). */
+
+:root {
+  --bg: #0b0b0c;
+  --surface: #141416;
+  --line: #232326;
+  --text: #d6d6d9;
+  --muted: #8a8a90;
+  --main: #e6e6e6;
+  --research: #bb9af7;
+
+  --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --col: 760px;
+  --pad: 1.25rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* fast out, soft landing */
+  --pop: cubic-bezier(0.3, 1.6, 0.5, 1); /* slight overshoot */
+  --gap: 22px; /* lane spacing */
+  --rail: calc(var(--gap) * 5);
+  --gutter: calc(var(--rail) + 2rem);
+
+  color-scheme: dark;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --gap: 10px;
+    --pad: 1rem;
+    --gutter: calc(var(--rail) + 0.9rem);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  padding: 0 var(--pad);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--main);
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--main);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+code {
+  font-family: var(--mono);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--pad);
+  top: -3rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--surface);
+  font: 0.8125rem var(--mono);
+}
+.skip:focus {
+  top: 0.75rem;
+  z-index: 10;
+}
+
+/* ---------- Header ---------- */
+
+.site-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+}
+
+.gk {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.head-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toggle {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 0.75rem var(--mono);
+}
+.toggle a {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toggle a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--main);
+}
+
+.icons {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons a {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--muted);
+}
+.icons a:hover {
+  color: var(--main);
+}
+
+@media (max-width: 480px) {
+  .head-right {
+    gap: 0.4rem;
+  }
+  .icons a {
+    width: 1.75rem;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding: clamp(4rem, 14vh, 9rem) 0 clamp(3rem, 9vh, 6rem);
+}
+.hero h1 {
+  margin: 0 0 1.5rem;
+  color: var(--main);
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+.hero p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.45;
+}
+
+/* ---------- Timeline ---------- */
+
+.year,
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  padding: 0 0 4.25rem var(--gutter);
+}
+
+/* Graph slice: lines stretch with the row, curves sit above the node. */
+.rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--rail);
+  pointer-events: none;
+}
+.rail svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+.rail line,
+.rail path {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+/* Year tag: a git-tag pill whose dot sits on the main lane. */
+.row.is-tag {
+  padding: 0 0 3rem;
+}
+.tag {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 44px;
+  margin: 0 0 0 calc(var(--gap) / 2 - 11px);
+  padding: 0 1rem 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--main);
+  font: 700 1.375rem/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+.tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--main);
+}
+
+/* Nodes */
+.node {
+  position: absolute;
+  z-index: 2;
+  top: var(--node-y);
+  left: calc(var(--gap) * (var(--lane) + 0.5));
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--c);
+  cursor: help;
+}
+.node::before {
+  /* bigger hit area */
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.node:is(:hover, :focus-visible) {
+  scale: 1.35;
+}
+.node:focus-visible {
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.is-merge .node {
+  width: 11px;
+  height: 11px;
+  background: var(--main);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4.5px var(--c);
+}
+.is-note .node {
+  border: 1.5px solid var(--c);
+  background: var(--bg);
+}
+.is-head .node {
+  width: 11px;
+  height: 11px;
+  background: var(--main);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4.5px var(--main);
+}
+.is-paper .node {
+  width: 14px;
+  height: 14px;
+  background: var(--main);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--c),
+    0 0 0 9px var(--bg),
+    0 0 0 10px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+/* Tooltip: above-right of its node, on hover or focus. */
+.tip {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--node-y) - 2.6rem);
+  left: calc(var(--gap) * (var(--lane) + 0.5) - 0.5rem);
+  width: max-content;
+  max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem));
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: 0.75rem/1.4 var(--mono);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tip code {
+  color: var(--c);
+}
+.node:is(:hover, :focus):not(.tip-off) + .tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Entry content; the first line lines up with the node. */
+.entry {
+  padding-top: calc(var(--node-y) - 14px);
+}
+.entry p {
+  margin: 0;
+}
+.text.note {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.ref {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--main);
+  color: var(--bg);
+  font-size: 0.75rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  font: 0.8125rem var(--mono);
+}
+.links a {
+  color: var(--muted);
+}
+.links a:hover {
+  color: var(--main);
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin-top: 1.5rem;
+  border-radius: 6px;
+  opacity: 0.85;
+}
+.thumb:hover {
+  opacity: 1;
+}
+/* Featured entry (the internship): a step below the paper. */
+.is-featured {
+  padding-bottom: 5.25rem;
+}
+.is-featured .node {
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4.5px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.is-featured .entry {
+  padding-top: calc(var(--node-y) - 9px);
+}
+.is-featured .kicker {
+  color: var(--c);
+}
+.feature-title {
+  margin: 0.2rem 0 0.4rem;
+  color: var(--main);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* The paper: the graph's climax. */
+.is-paper {
+  padding-bottom: 5.75rem;
+}
+.kicker {
+  color: var(--research);
+  font: 0.75rem var(--mono);
+}
+.paper-title {
+  margin: 0.4rem 0 0.6rem;
+  color: var(--main);
+  font-size: clamp(1.6rem, 4.4vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.authors {
+  color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+
+.site-foot {
+  margin-top: 5rem;
+  padding: 3.5rem 0 4rem;
+  border-top: 1px solid var(--line);
+}
+.closing {
+  max-width: 28ch;
+  margin: 0 0 1.75rem;
+  color: var(--main);
+  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 0.875rem var(--mono);
+}
+
+/* ---------- Classic ---------- */
+
+html[data-view='classic'] {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 3rem;
+}
+/* The top of the page is a snap point too, or snapping would pull the
+   first section up and push the header (and view toggle) off screen. */
+html[data-view='classic'] .site-head {
+  scroll-snap-align: start;
+}
+/* Classic requested before first paint: hide the timeline while it loads. */
+html[data-view='classic'] #timeline,
+html[data-view='classic'] .site-foot {
+  display: none;
+}
+
+.c-index {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0.75rem var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  overflow-x: auto;
+}
+.c-index ol {
+  display: flex;
+  gap: 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 0.75rem var(--mono);
+  white-space: nowrap;
+}
+.c-index a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.c-index a.on,
+.c-index a:hover {
+  color: var(--main);
+}
+.c-index .num {
+  margin-right: 0.4rem;
+  opacity: 0.6;
+}
+
+.c-sec {
+  min-height: 60svh;
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--line);
+  scroll-snap-align: start;
+}
+.c-sec:last-child {
+  border-bottom: 0;
+}
+.c-sec h2 {
+  margin: 0 0 2rem;
+  color: var(--main);
+  font-size: clamp(2.75rem, 9vw, 5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.c-sec p {
+  margin: 0 0 1rem;
+}
+.lede {
+  max-width: 36ch;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.45;
+}
+.lede strong {
+  color: var(--main);
+  font-weight: 700;
+}
+
+.c-paper h3 {
+  margin: 0.4rem 0 0.6rem;
+  color: var(--main);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.mono-link {
+  color: var(--muted);
+  font: 0.8125rem var(--mono);
+}
+
+.c-sub {
+  margin: 3rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.c-group:first-of-type .c-sub {
+  margin-top: 0;
+}
+
+.c-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-list li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+.muted {
+  color: var(--muted);
+}
+
+.c-projects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-projects li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.c-projects h4 {
+  margin: 0;
+  color: var(--main);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.c-projects h4 a {
+  text-decoration: none;
+}
+.c-projects p {
+  grid-column: 1;
+  margin: 0;
+  color: var(--muted);
+}
+.c-projects .role {
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, #9ece6a 45%, transparent);
+  border-radius: 999px;
+  color: #9ece6a;
+  font: 0.6875rem/1.5 var(--mono);
+  vertical-align: 0.2em;
+}
+.c-projects li.featured h4 {
+  font-size: 1.5rem;
+}
+.c-projects .lang {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--muted);
+  font: 0.75rem/1.9 var(--mono);
+}
+
+/* ---------- Motion (only when JS runs and motion is welcome) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .thumb {
+    transition: opacity 0.18s var(--ease);
+  }
+  .tip {
+    transition:
+      opacity 0.1s var(--ease),
+      visibility 0.1s;
+  }
+
+  .js [data-reveal] :is(.entry, .tag) {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 0.35s var(--ease),
+      translate 0.35s var(--ease);
+  }
+  .js [data-reveal].in :is(.entry, .tag) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .js [data-reveal] .node {
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.2s var(--ease) 0.06s,
+      scale 0.28s var(--pop) 0.06s;
+  }
+  .js [data-reveal].in .node {
+    opacity: 1;
+    scale: 1;
+  }
+  .js [data-reveal].in .node:is(:hover, :focus-visible) {
+    scale: 1.35;
+    transition: scale 0.14s var(--pop);
+  }
+
+  /* Graph lines draw in (pathLength="1" makes the dash maths unit-free). */
+  .js [data-reveal] .rail :is(line, path) {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s var(--ease);
+  }
+  .js [data-reveal] .rail line[data-after] {
+    transition-delay: 0.1s;
+  }
+  .js [data-reveal].in .rail :is(line, path) {
+    stroke-dashoffset: 0;
+  }
+}

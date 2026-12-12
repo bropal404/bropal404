@@ -33,7 +33,7 @@ INTRO = (
 )
 
 # Where each piece of the card links to.
-SITE = "https://researchweb.iiit.ac.in/~gopal.kataria"
+SITE = "https://bropal404.github.io"
 MERGED_URL = f"https://github.com/search?q=author%3A{USERNAME}+is%3Apr+is%3Amerged&type=pullrequests"
 
 # The single accent colour (light mode, dark mode). Used only by the 30-day strip.

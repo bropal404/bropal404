@@ -1,0 +1,279 @@
+---
+// Small inline SVG illustrations, one per project (16:10, decorative).
+// Shapes only, no <text>, so nothing leaks into text browsers. Google palette.
+import type { ArtKey } from '../data/timeline';
+
+interface Props {
+  name: ArtKey;
+}
+const { name } = Astro.props;
+
+const B = '#4285F4';
+const R = '#EA4335';
+const Y = '#FBBC05';
+const G = '#34A853';
+const ink = '#141416'; // marks drawn on top of colored shapes
+const tile = '#1C1C1F';
+const dim = '#2A2A2E';
+
+// bf: tape cells; dip: 4×4 image blocks; forgetting: SAE feature bars; tts: waveform.
+const cells = [0, 1, 2, 3, 4, 5, 6];
+const blocks = [B, B, dim, Y, B, G, G, dim, dim, G, R, R, Y, dim, R, B];
+const bars = [20, 34, 14, 28, 40, 50, 22, 30, 16];
+const barColor = [B, G, Y, B, G, R, Y, B, G];
+const wave = [10, 22, 34, 18, 40, 26, 12, 30, 20, 8];
+const waveColor = [R, Y, G, B];
+const checker = [
+  [0, 0], [2, 0], [1, 1], [3, 1], [0, 2], [2, 2], [1, 3], [3, 3],
+];
+---
+
+<svg
+  class="thumb art"
+  viewBox="0 0 160 100"
+  width="840"
+  height="525"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="160" height="100" rx="2.4" fill="#141416"></rect>
+
+  {
+    name === 'bouncy' && (
+      <g>
+        <path d="M16 84H144" stroke={dim} stroke-width="1.5" />
+        <path d="M24 84Q44 20 64 84Q84 36 104 84Q118 56 132 84" stroke={Y} stroke-width="1.5" stroke-dasharray="2 4" />
+        <circle cx="24" cy="84" r="2" fill={G} />
+        <circle cx="64" cy="84" r="2" fill={G} />
+        <circle cx="104" cy="84" r="2" fill={G} />
+        <circle cx="84" cy="60" r="7" fill={B} />
+        <rect x="118" y="83" width="28" height="4" rx="2" fill={R} />
+      </g>
+    )
+  }
+
+  {
+    name === 'covid' && (
+      <g>
+        <rect x="14" y="24" width="36" height="52" rx="4" fill={tile} />
+        <rect x="62" y="24" width="36" height="52" rx="4" fill={tile} />
+        <rect x="110" y="24" width="36" height="52" rx="4" fill={tile} />
+        <rect x="18" y="36" width="28" height="28" fill={dim} />
+        {checker.map(([c, r]) => (
+          <rect x={18 + 7 * c} y={36 + 7 * r} width="7" height="7" fill={R} />
+        ))}
+        <circle cx="28.5" cy="46.5" r="2.6" fill={Y} />
+        <circle cx="35.5" cy="60.5" r="2.6" fill={B} />
+        <path d="M80 62C70 54 66 48 66 43C66 38 70 35 74 35C77 35 79 37 80 39C81 37 83 35 86 35C90 35 94 38 94 43C94 48 90 54 80 62Z" fill={R} />
+        <rect x="115" y="42" width="18" height="16" rx="3" fill={G} />
+        <path d="M133 50L141 44V56Z" fill={Y} />
+      </g>
+    )
+  }
+
+  {
+    name === 'bf' && (
+      <g>
+        <path d="M44 20H38V42H44" stroke={R} stroke-width="3" />
+        <path d="M116 20H122V42H116" stroke={G} stroke-width="3" />
+        <path d="M62 31H74M68 25V37" stroke={Y} stroke-width="2.5" />
+        <path d="M88 31H100" stroke={B} stroke-width="2.5" />
+        {cells.map((i) => (
+          <rect
+            x={19 + 18 * i}
+            y="52"
+            width="15"
+            height="15"
+            rx="2"
+            fill={i === 3 ? B : tile}
+            stroke={i === 3 ? B : dim}
+          />
+        ))}
+        <path d="M80.5 72L75.5 79H85.5Z" fill={Y} />
+      </g>
+    )
+  }
+
+  {
+    name === 'gateway' && (
+      <g>
+        <circle cx="18" cy="30" r="3" fill={B} />
+        <circle cx="26" cy="50" r="3" fill={R} />
+        <circle cx="16" cy="70" r="3" fill={Y} />
+        <circle cx="34" cy="38" r="3" fill={G} />
+        <circle cx="36" cy="62" r="3" fill={B} />
+        <circle cx="46" cy="50" r="3" fill={Y} />
+        <path d="M56 26L78 44M56 74L78 56" stroke={dim} stroke-width="2" />
+        <rect x="78" y="42" width="10" height="16" rx="2" fill={Y} />
+        <path d="M92 50H104" stroke={G} stroke-width="2" stroke-dasharray="3 3" />
+        <path d="M110 60H142A8 8 0 0 0 142 44A12 12 0 0 0 120 40A9 9 0 0 0 110 60Z" fill={B} />
+      </g>
+    )
+  }
+
+  {
+    name === 'landrop' && (
+      <g>
+        <path d="M33 38Q80 0 127 38" stroke={Y} stroke-width="1.5" stroke-dasharray="3 4" />
+        <rect x="16" y="40" width="34" height="22" rx="2" fill={tile} stroke={B} stroke-width="1.5" />
+        <path d="M12 64H54L51 68H15Z" fill={dim} />
+        <rect x="110" y="40" width="34" height="22" rx="2" fill={tile} stroke={G} stroke-width="1.5" />
+        <path d="M106 64H148L145 68H109Z" fill={dim} />
+        <rect x="74" y="11" width="12" height="15" rx="1.5" fill={R} />
+        <path d="M77 60V57A3 3 0 0 1 83 57V60" stroke={Y} stroke-width="1.5" />
+        <rect x="75" y="60" width="10" height="8" rx="1.5" fill={Y} />
+      </g>
+    )
+  }
+
+  {
+    name === 'forgetting' && (
+      <g>
+        <path d="M18 80H142" stroke={dim} stroke-width="1.5" />
+        {bars.map((h, i) =>
+          i === 5 ? (
+            <rect x={24 + 13 * i} y={80 - h} width="8" height={h} rx="1.5" stroke={R} stroke-dasharray="2 2" />
+          ) : (
+            <rect x={24 + 13 * i} y={80 - h} width="8" height={h} rx="1.5" fill={barColor[i]} />
+          ),
+        )}
+        <path d="M88 14L98 24M98 14L88 24" stroke={R} stroke-width="2" />
+      </g>
+    )
+  }
+
+  {
+    name === 'tts' && (
+      <g>
+        <path d="M24 30H58A6 6 0 0 1 64 36V54A6 6 0 0 1 58 60H32L24 68V60A6 6 0 0 1 18 54V36A6 6 0 0 1 24 30Z" fill={B} />
+        <circle cx="31" cy="45" r="2.5" fill={ink} />
+        <circle cx="41" cy="45" r="2.5" fill={ink} />
+        <circle cx="51" cy="45" r="2.5" fill={ink} />
+        {wave.map((h, i) => (
+          <rect x={76 + 7 * i} y={50 - h / 2} width="4" height={h} rx="2" fill={waveColor[i % 4]} />
+        ))}
+      </g>
+    )
+  }
+
+  {
+    name === 'green' && (
+      <g>
+        <path d="M16 78H72" stroke={dim} stroke-width="1.5" />
+        <rect x="22" y="62" width="10" height="16" rx="1.5" fill={R} />
+        <rect x="38" y="52" width="10" height="26" rx="1.5" fill={Y} />
+        <rect x="54" y="40" width="10" height="38" rx="1.5" fill={B} />
+        <path d="M90 76C90 44 110 24 142 24C142 56 124 76 90 76Z" fill={G} />
+        <path d="M96 70L132 34" stroke={ink} stroke-width="2" />
+      </g>
+    )
+  }
+
+  {
+    name === 'lm' && (
+      <g>
+        <rect x="16" y="28" width="9" height="9" rx="2" fill={B} />
+        <rect x="16" y="40" width="9" height="9" rx="2" fill={R} />
+        <rect x="16" y="52" width="9" height="9" rx="2" fill={Y} />
+        <rect x="16" y="64" width="9" height="9" rx="2" fill={G} />
+        <path d="M32 50H46M112 50H126" stroke="#3A3A3E" stroke-width="1.5" />
+        {[28, 44, 60].map((y, r) => (
+          <g>
+            <rect x="52" y={y} width="56" height="12" rx="3" fill={tile} stroke={B} stroke-width="1.5" />
+            {[64, 76, 88, 100].map((x, c) => (
+              <circle cx={x - 2} cy={y + 6} r="1.8" fill={[B, R, Y, G][(c + r) % 4]} />
+            ))}
+          </g>
+        ))}
+        <rect x="132" y="44" width="12" height="12" rx="2" fill={G} />
+      </g>
+    )
+  }
+
+  {
+    name === 'codec' && (
+      <g>
+        {blocks.map((c, i) => (
+          <rect x={18 + 12 * (i % 4)} y={26 + 12 * Math.floor(i / 4)} width="10" height="10" rx="1.5" fill={c} />
+        ))}
+        <path d="M72 50H86" stroke="#3A3A3E" stroke-width="1.5" />
+        <rect x="92" y="22" width="56" height="56" rx="3" fill={tile} stroke={B} stroke-width="1.5" />
+        <path d="M99 29H113L99 43V57L127 29H141L99 71H113L141 43V57L127 71H141" stroke={Y} stroke-width="1.5" />
+        <circle cx="99" cy="29" r="2.4" fill={R} />
+        <circle cx="141" cy="71" r="2.4" fill={G} />
+      </g>
+    )
+  }
+
+  {
+    name === 'rag' && (
+      <g>
+        <circle cx="24" cy="50" r="7" fill={B} />
+        <path d="M31 50H44" stroke="#3A3A3E" stroke-width="1.5" />
+        <rect x="44" y="40" width="20" height="20" rx="4" fill={tile} stroke={Y} stroke-width="1.5" />
+        <path d="M50 54V50M54 54V46M58 54V48" stroke={Y} stroke-width="1.5" />
+        <path d="M64 50C84 50 88 24 107 24M64 50H108M64 50C84 50 88 76 107 76" stroke="#3A3A3E" stroke-width="1.5" />
+        <circle cx="118" cy="24" r="9" fill={G} />
+        <path d="M113.5 24L117 27.5L123 21" stroke={ink} stroke-width="2" />
+        <rect x="110" y="40" width="16" height="20" rx="2" fill={B} />
+        <path d="M114 46H122M114 50H122M114 54H119" stroke={ink} stroke-width="1.5" />
+        <circle cx="118" cy="76" r="9" fill={R} />
+        <path d="M114 72L122 80M122 72L114 80" stroke={ink} stroke-width="2" />
+      </g>
+    )
+  }
+
+  {
+    name === 'osdg' && (
+      <g>
+        <rect x="16" y="24" width="70" height="52" rx="4" fill={tile} stroke={dim} />
+        <circle cx="23" cy="31" r="1.8" fill={R} />
+        <circle cx="29" cy="31" r="1.8" fill={Y} />
+        <circle cx="35" cy="31" r="1.8" fill={G} />
+        <path d="M25 46L30 50L25 54" stroke={G} stroke-width="2" />
+        <rect x="35" y="53" width="10" height="2.5" rx="1" fill={B} />
+        <circle cx="108" cy="44" r="6" fill={B} />
+        <path d="M100 66A8 8 0 0 1 116 66Z" fill={B} />
+        <circle cx="126" cy="38" r="7" fill={R} />
+        <path d="M117 64A9 9 0 0 1 135 64Z" fill={R} />
+        <circle cx="144" cy="44" r="6" fill={Y} />
+        <path d="M136 66A8 8 0 0 1 152 66Z" fill={Y} />
+        <path d="M98 74H154" stroke={dim} stroke-width="1.5" />
+      </g>
+    )
+  }
+
+  {
+    name === 'dfl' && (
+      <g>
+        {[22, 42, 62].map((y, i) => (
+          <g>
+            <rect x="36" y={y} width="54" height="15" rx="3" fill={tile} stroke={dim} />
+            <circle cx="45" cy={y + 7.5} r="2.2" fill={i === 2 ? Y : G} />
+            <path d={`M54 ${y + 7.5}H80`} stroke={dim} stroke-width="2" />
+          </g>
+        ))}
+        <path d="M90 50H102" stroke="#3A3A3E" stroke-width="1.5" />
+        <path d="M120 26L138 32V48C138 60 129 68 120 72C111 68 102 60 102 48V32Z" fill={B} />
+        <path d="M112 48L118 54L128 43" stroke={ink} stroke-width="2.5" />
+      </g>
+    )
+  }
+
+  {
+    name === 'ecell' && (
+      <g>
+        <path d="M60 30L48 50M100 30L112 50" stroke={dim} stroke-width="1.5" />
+        <rect x="56" y="22" width="48" height="8" rx="2" fill={Y} />
+        {[46, 60, 74].map((y, r) =>
+          [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <circle cx={30 + 12 * i + (r % 2) * 6 - 3} cy={y + 6} r="3" fill={[B, R, Y, G][(i + r) % 4]} />
+          )),
+        )}
+      </g>
+    )
+  }
+</svg>

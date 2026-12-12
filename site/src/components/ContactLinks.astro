@@ -1,0 +1,17 @@
+---
+// Mono contact links: github ↗  linkedin ↗  email ↗
+import { contactLinks } from '../lib/contact';
+---
+
+<ul class="contact">
+  {
+    contactLinks().map((l) => (
+      <li>
+        <a href={l.href}>
+          {l.key}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

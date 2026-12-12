@@ -1,0 +1,44 @@
+---
+// Timeline view (default): the story as a git log --graph.
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import GitGraph from '../components/GitGraph.astro';
+import TimelineEntry from '../components/TimelineEntry.astro';
+import { site } from '../data/timeline';
+import { layout, type Row } from '../lib/graph';
+
+type YearRow = Extract<Row, { type: 'year' }>;
+type EntryRow = Extract<Row, { type: 'entry' }>;
+
+// Group rows under their year tag: one <section> + <ol> per year.
+const years: { tag: YearRow; rows: EntryRow[] }[] = [];
+for (const row of layout()) {
+  if (row.type === 'year') years.push({ tag: row, rows: [] });
+  else years.at(-1)?.rows.push(row);
+}
+---
+
+<Base page="timeline" title={`${site.name}`}>
+  <div id="timeline">
+    <Hero />
+    <div class="log">
+      {
+        years.map(({ tag, rows }) => (
+          <section class="year" aria-labelledby={`y${tag.year}`}>
+            <div class="row is-tag" style={`--node-y:${tag.rail.nodeY}px`} data-reveal>
+              <GitGraph rail={tag.rail} />
+              <h2 class="tag" id={`y${tag.year}`}>
+                <time datetime={String(tag.year)}>{tag.year}</time>
+              </h2>
+            </div>
+            <ol class="entries">
+              {rows.map((row) => (
+                <TimelineEntry row={row} />
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>

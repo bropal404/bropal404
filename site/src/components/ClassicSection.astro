@@ -1,0 +1,13 @@
+---
+// A full-width Classic block with a big heading. Snaps (proximity) into place.
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<section class="c-sec" id={id} aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`}>{title}</h2>
+  <slot />
+</section>

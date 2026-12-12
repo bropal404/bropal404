@@ -1,0 +1,378 @@
+// All site copy lives here. Edit years, text and links in this one file;
+// the graph layout, Timeline view and Classic view are all derived from it.
+
+export type Lane = 'main' | 'school' | 'build' | 'work' | 'research';
+export type Kind = 'commit' | 'merge' | 'note' | 'head';
+export type Section = 'research' | 'ai-ml' | 'systems' | 'early' | 'experience';
+/** Illustrations drawn in src/components/Art.astro. */
+export type ArtKey =
+  | 'bouncy' | 'covid' | 'bf' | 'gateway' | 'landrop' | 'forgetting'
+  | 'tts' | 'green' | 'lm' | 'codec' | 'rag' | 'osdg' | 'dfl' | 'ecell';
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
+/** A project as listed in the Classic view. */
+export interface Project {
+  name: string;
+  href?: string;
+  lang?: string;
+  summary: string; // one plain, factual line (from the repo README)
+  section: Section;
+}
+
+export interface Entry {
+  id: string; // stable slug, also seeds the fake commit hash
+  year?: number; // shows a year tag on main when it changes
+  lane: Lane;
+  kind: Kind;
+  mergeFrom?: Lane; // for merges
+  text: string;
+  links?: Link[];
+  art?: ArtKey; // SVG illustration shown under the entry
+  commitMsg: string; // e.g. "feat: train a language model from scratch"
+  section?: Section; // where it appears in Classic
+
+  // Optional extras
+  title?: string; // project name, used in Classic
+  lang?: string; // main language, used in Classic
+  summary?: string; // Classic one-liner
+  rank?: number; // order inside a Classic group (lower first)
+  org?: string; // Experience heading, for `work` entries
+  role?: string; // e.g. 'AI Research Intern', shown with the org
+  period?: string; // e.g. 'May – July 2026', shown in Experience
+  featured?: boolean; // highlight: internships and positions of responsibility
+  projects?: Project[]; // when one entry covers several projects
+  paper?: { authors: string[] }; // marks the highlighted paper merge
+}
+
+/** Lanes in gutter order (left to right) with their colors. */
+export const lanes: Record<Lane, { color: string; label: string }> = {
+  main: { color: '#E6E6E6', label: 'main' },
+  school: { color: '#E0AF68', label: 'school' },
+  build: { color: '#7AA2F7', label: 'build' },
+  work: { color: '#9ECE6A', label: 'work' },
+  research: { color: '#BB9AF7', label: 'research' },
+};
+
+export const site = {
+  name: 'Gopal Kataria',
+  description:
+    'Gopal Kataria builds cool things, mostly in AI/ML, Linux and signal processing, at IIIT Hyderabad.',
+  heroText:
+    'I build cool things, mostly in AI/ML, Linux and signal processing.',
+  about: [
+    'B.Tech + MS by Research in Electronics and Communication Engineering at IIIT Hyderabad, 2023 to 2028 (expected).',
+    'Undergraduate researcher at SPCRC, IIIT Hyderabad, since May 2025, working on sequential change-point detection for wireless signals.',
+  ],
+  closing:
+    "I think cool stuff never runs out. So if you've got something cool we can make even cooler, get in touch.",
+  // Contact links. Values still wrapped in {{ }} are treated as unset and not rendered.
+  contact: {
+    github: 'https://github.com/bropal404',
+    linkedin: 'https://www.linkedin.com/in/gopalkataria',
+    email: 'gopal.kataria@research.iiit.ac.in',
+  },
+};
+
+const gh = (repo: string): Link => ({
+  label: `github/${repo}`,
+  href: `https://github.com/bropal404/${repo}`,
+});
+
+export const entries: Entry[] = [
+  {
+    id: 'bouncy-game',
+    year: 2019,
+    lane: 'school',
+    kind: 'commit',
+    text: "My first game, made in 9th grade. Roughly 1,000 lines of code, written because I was bored, before I'd even studied proper high-school physics.",
+    links: [{ label: 'bouncy-game.vercel.app', href: 'https://bouncy-game.vercel.app/' }],
+    commitMsg: 'feat: first game, ~1k lines, zero physics classes',
+    art: 'bouncy',
+    title: 'bouncy-game',
+    lang: 'JavaScript',
+    summary: 'A browser game where you bounce a ball to win.',
+  },
+  {
+    id: 'covid-builds',
+    year: 2020,
+    lane: 'school',
+    kind: 'commit',
+    text: 'Made more stuff during COVID:',
+    links: [gh('Checker-Game'), gh('heart'), gh('Meetina')],
+    commitMsg: 'feat: checkers, a heart printer and a meeting organiser',
+    art: 'covid',
+    title: 'Checker-Game · heart · Meetina',
+    lang: 'JS · Python · TS',
+  },
+  {
+    id: 'join-iiith',
+    year: 2023,
+    lane: 'main',
+    kind: 'merge',
+    mergeFrom: 'school',
+    text: 'Got properly into computers. Joined IIIT Hyderabad.',
+    commitMsg: "merge: branch 'school' into main",
+  },
+  {
+    id: 'bf-interpreter',
+    year: 2024,
+    lane: 'build',
+    kind: 'commit',
+    text: 'Kept building cool stuff, like a Brainf**k interpreter.',
+    links: [gh('brainf--kinterpreter')],
+    commitMsg: 'feat: brainf**k interpreter in C',
+    art: 'bf',
+    title: 'brainf--kinterpreter',
+    lang: 'C',
+    summary: 'A Brainf**k interpreter in C with a 30,000-cell tape.',
+    rank: 2,
+  },
+  {
+    id: 'no-ai-note',
+    lane: 'main',
+    kind: 'note',
+    text: 'Oh, btw: everything above was built without any AI tools.',
+    commitMsg: 'docs: note that everything above is hand-written',
+  },
+  {
+    id: 'third-year',
+    year: 2025,
+    lane: 'main',
+    kind: 'note',
+    text: 'But the actually cool stuff came in third year.',
+    commitMsg: 'docs: third year starts here',
+  },
+  {
+    id: 'osdg',
+    year: 2025,
+    lane: 'work',
+    kind: 'commit',
+    text: "Ran OSDG, IIIT Hyderabad's largest technical club: HackIIIT 2026, Build2Break, and a Linux install fest for 400+ students.",
+    commitMsg: 'feat(osdg): hackathons and a Linux install fest',
+    art: 'osdg',
+    org: 'OSDG, IIIT Hyderabad',
+    role: 'Coordinator',
+    featured: true,
+    period: 'Mar 2025 – Mar 2026',
+    summary:
+      "Led a 25-member team at IIIT Hyderabad's largest technical club, with partners Jane Street, FOSS United and Bhashini. Organised HackIIIT 2026, Build2Break (40+ overnight teams) and a Linux Installation Fest for 400+ students. Before that, on the Tech & Events team (2024–25).",
+  },
+  {
+    id: 'ecell',
+    year: 2025,
+    lane: 'work',
+    kind: 'commit',
+    text: "Headed events and operations at E-Cell, IIIT Hyderabad: a 10-member team running Megathon, Hyderabad's largest student-run hackathon, for 1,200+ participants.",
+    commitMsg: 'feat(ecell): run Megathon for 1,200+ hackers',
+    art: 'ecell',
+    org: 'E-Cell, IIIT Hyderabad',
+    role: 'Head, Events & Operations',
+    featured: true,
+    period: 'Apr 2025 – Mar 2026',
+    summary:
+      'Led a 10-member team handling logistics and financial planning for Megathon (1,200+ participants), and a 6-member operations team for FAIL?25, a TEDx-style event about failure. Before that, on the Content Team (2024–25).',
+  },
+  {
+    id: 'dfl',
+    year: 2025,
+    lane: 'work',
+    kind: 'commit',
+    text: "Built the student portal for IIIT Hyderabad's Division of Flexible Learning: courses, fee payments and student services.",
+    commitMsg: 'feat(dfl): ship the student portal to production',
+    art: 'dfl',
+    org: 'Division of Flexible Learning, IIIT Hyderabad',
+    role: 'Web Developer',
+    period: 'Jun – Dec 2025',
+    summary:
+      'Built and deployed a SvelteKit + PostgreSQL portal where 200+ DFL students manage courses, pay fees and use other student services, on Linux, Docker, Nginx and CI/CD.',
+  },
+  {
+    id: 'felicity-gateway',
+    year: 2025,
+    lane: 'work',
+    kind: 'commit',
+    text: 'Built the registrations gateway for Felicity, our college fest, on Azure.',
+    commitMsg: 'feat(felicity): registrations gateway on Azure',
+    art: 'gateway',
+    section: 'systems',
+    title: 'Felicity registrations platform',
+    lang: 'Azure',
+    summary:
+      'Deployed and scaled the ticketing infrastructure for Felicity 2026 on Azure and a dedicated VPS: 11,000+ registrations through a 1,500% traffic surge, with near-zero disruption.',
+    rank: 4,
+    org: 'Felicity, IIIT Hyderabad',
+    role: 'Tech Head',
+    featured: true,
+    period: 'Jan – Mar 2026',
+  },
+  {
+    id: 'landrop',
+    year: 2025,
+    lane: 'build',
+    kind: 'commit',
+    text: 'A LAN file-transfer CLI in C, a Landrop clone.',
+    links: [gh('Landrop-clone')],
+    commitMsg: 'feat: LAN file transfer over TLS in C',
+    art: 'landrop',
+    section: 'systems',
+    title: 'LANdrop',
+    lang: 'C',
+    summary:
+      'A LAN file-transfer CLI in C: UDP peer discovery, TLS over TCP, trust on first use and SHA-256 checks.',
+    rank: 1,
+  },
+  {
+    id: 'forgetting-hp',
+    year: 2026,
+    lane: 'research',
+    kind: 'commit',
+    text: 'Knowledge unlearning in language models with sparse autoencoders.',
+    links: [gh('forgetting-harry-potter')],
+    commitMsg: 'feat: make Llama forget Harry Potter with SAEs',
+    art: 'forgetting',
+    section: 'ai-ml',
+    title: 'Forgetting Harry Potter',
+    lang: 'Python',
+    summary:
+      'Removes Harry Potter knowledge from Llama-2-7B-chat by ablating sparse autoencoder features at inference time.',
+    rank: 3,
+  },
+  {
+    id: 'ixigo-tts',
+    year: 2026,
+    lane: 'work',
+    kind: 'commit',
+    text: 'Worked at Ixigo, building TTS for the voice agents behind TARA, their in-app booking assistant and customer-care agent.',
+    commitMsg: 'feat(ixigo): TTS for the TARA voice agents',
+    art: 'tts',
+    section: 'experience',
+    title: 'TARA voice',
+    lang: 'TTS',
+    summary:
+      'Built a Hindi/Hinglish speech corpus from call-centre recordings and LoRA fine-tuned an open-source TTS model for the TARA voice agents. Served with vLLM, it streams first audio in about 140 ms.',
+    org: 'Ixigo',
+    role: 'AI Research Intern',
+    period: 'May – July 2026',
+    featured: true,
+  },
+  {
+    id: 'gcip',
+    year: 2026,
+    lane: 'build',
+    kind: 'commit',
+    text: "Came back to college and won runner-up at Hyderabad's largest hackathon.",
+    links: [gh('green-customer-insights-platform')],
+    commitMsg: 'feat: green customer insights, hackathon runner-up',
+    art: 'green',
+    section: 'ai-ml',
+    title: 'Green Customer Insights',
+    lang: 'Python',
+    summary:
+      'Second prize at Megathon 2026: finds retail banking customers suited to green products, explains why, and estimates the carbon and money impact.',
+    rank: 5,
+  },
+  {
+    id: 'indic-lm',
+    year: 2026,
+    lane: 'research',
+    kind: 'commit',
+    text: 'Built my own small language model (Hindi and Nepali) from scratch. Even the data was scraped by me.',
+    links: [gh('indic-lm')],
+    commitMsg: 'feat: train a language model from scratch',
+    art: 'lm',
+    section: 'ai-ml',
+    title: 'Hindi & Nepali language models',
+    lang: 'PyTorch',
+    summary:
+      'Decoder-only Hindi and Nepali language models in PyTorch, from the data crawl and tokenizer to pretraining and fine-tuning.',
+    rank: 1,
+  },
+  {
+    id: 'dip-codec',
+    year: 2026,
+    lane: 'research',
+    kind: 'commit',
+    text: "A new way to save images that beats JPEG while keeping JPEG's natural feel.",
+    links: [gh('dip-project')],
+    commitMsg: 'feat: JPEG-style codec with bi-level text blocks',
+    art: 'codec',
+    section: 'ai-ml',
+    title: 'Adaptive DCT image codec',
+    lang: 'Python',
+    summary:
+      'A from-scratch, JPEG-style DCT codec that codes text blocks as bi-level to save space on screenshots and documents.',
+    rank: 4,
+  },
+  {
+    id: 'sae-rag',
+    year: 2026,
+    lane: 'research',
+    kind: 'commit',
+    text: 'Tried improving RAG with sparse autoencoders.',
+    links: [gh('lma-sae-rag-proj')],
+    commitMsg: 'feat: gate RAG retrieval with SAE features',
+    art: 'rag',
+    section: 'ai-ml',
+    title: 'SAE-gated RAG',
+    lang: 'Python',
+    summary:
+      'Uses sparse autoencoder features from Gemma 3 4B to decide whether to answer, retrieve or abstain before generating.',
+    rank: 2,
+  },
+  {
+    id: 'psk-paper',
+    year: 2026,
+    lane: 'main',
+    kind: 'merge',
+    mergeFrom: 'research',
+    text: 'Sequential Change Point Detection for PSK Modulation Switching',
+    links: [{ label: 'arXiv:2610.14208', href: 'https://arxiv.org/abs/2610.14208' }],
+    commitMsg: "merge: branch 'research' into main",
+    section: 'research',
+    paper: { authors: ['Gopal Kataria', 'Davin Sequeira', 'Arti Yardi'] },
+  },
+  {
+    id: 'head',
+    lane: 'main',
+    kind: 'head',
+    text: "That's it so far. Working on more cool stuff, like my dotfiles.",
+    links: [{ label: 'github/dotfiles', href: 'https://github.com/bropal404/dotfiles/tree/main' }],
+    commitMsg: "merge: branches 'build' and 'work' into main",
+    title: 'dotfiles',
+    lang: 'QML',
+    summary: 'A Hyprland and Quickshell desktop environment themed after Dune.',
+    rank: 3,
+  },
+];
+
+/** Projects shown only in the Classic view (not on the timeline). */
+export const extraProjects: Project[] = [
+  {
+    name: 'Agentic AI platform',
+    href: 'https://github.com/bropal404/agentic-ai-distributed-platform',
+    lang: 'Python',
+    summary:
+      'Agent workflow orchestration: a FastAPI control plane dispatches work to Docker workers that exchange artifacts over Kafka.',
+    section: 'systems',
+  },
+  {
+    name: 'bropesh shell',
+    href: 'https://github.com/bropal404/bropesh',
+    lang: 'C',
+    summary: 'A small Linux shell in C, written for the Operating Systems course.',
+    section: 'systems',
+  },
+];
+
+/** Hackathons and contests, for the Classic view. */
+export const awards: { result: string; event: string; note?: string }[] = [
+  { result: '2nd', event: 'Megathon 2026', note: 'Lloyds problem statement' },
+  { result: '20th', event: 'ANRF AISEHack', note: 'IBM theme, flood detection; 18th in pre-finals' },
+  { result: '337th', event: 'Goldman Sachs India Hackathon', note: 'of 16,000+' },
+  { result: 'Semifinal', event: 'Google Big Code', note: 'top 1,500 coders' },
+  { result: 'Semifinal', event: 'Flipkart GRiD 8.0', note: 'top 1,600 teams' },
+];
