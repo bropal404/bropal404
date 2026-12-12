@@ -22,7 +22,7 @@ const favicon =
 ---
 
 <!doctype html>
-<html lang="en" data-page={page} data-view={page}>
+<html lang="en" data-page={page}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,21 +31,10 @@ const favicon =
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0B0B0C" />
     <link rel="icon" href={favicon} />
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      // Before first paint: enable motion styles, and pick the view so the
-      // timeline doesn't flash when Classic was asked for or remembered.
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        if (d.dataset.page !== 'timeline') return;
-        var v = null;
-        try {
-          v = new URLSearchParams(location.search).get('view') || localStorage.getItem('gk-view');
-        } catch (e) {}
-        if (v === 'classic') d.dataset.view = 'classic';
-      })();
+      document.documentElement.classList.add('js');
     </script>
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -83,9 +72,9 @@ const favicon =
 
     <script>
       import { initMotion } from '../scripts/motion';
-      import { initView } from '../scripts/view';
+      import { trackSections } from '../scripts/view';
       initMotion();
-      initView();
+      trackSections(document);
     </script>
   </body>
 </html>

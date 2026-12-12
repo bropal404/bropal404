@@ -566,19 +566,56 @@ code {
 
 /* ---------- Classic ---------- */
 
-html[data-view='classic'] {
+html[data-page='classic'] {
   scroll-snap-type: y proximity;
   scroll-padding-top: 3rem;
 }
 /* The top of the page is a snap point too, or snapping would pull the
    first section up and push the header (and view toggle) off screen. */
-html[data-view='classic'] .site-head {
+html[data-page='classic'] .site-head {
   scroll-snap-align: start;
 }
-/* Classic requested before first paint: hide the timeline while it loads. */
-html[data-view='classic'] #timeline,
-html[data-view='classic'] .site-foot {
-  display: none;
+
+/* Button that switches to the timeline. */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 24rem;
+  margin-top: 2rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  color: var(--main);
+  font-weight: 650;
+  text-decoration: none;
+}
+.switch-label {
+  display: grid;
+  gap: 0.15rem;
+}
+.switch-kicker {
+  color: var(--research);
+  font: 400 0.75rem var(--mono);
+}
+.switch-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.switch:hover {
+  border-color: var(--muted);
+}
+.switch:hover .switch-arrow {
+  border-color: var(--main);
+  color: var(--main);
 }
 
 .c-index {
@@ -744,6 +781,20 @@ html[data-view='classic'] .site-foot {
     opacity: 0;
   }
 }
+@keyframes pulse {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 4.5px var(--main),
+      0 0 0 4.5px color-mix(in srgb, var(--main) 55%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 4.5px var(--main),
+      0 0 0 14px transparent;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -771,28 +822,100 @@ html[data-view='classic'] .site-foot {
     animation: fade 0.8s var(--ease) 0.3s both;
   }
 
-  /* Entries ease in as they scroll into view; the thumbnail follows a beat later. */
-  .js [data-reveal] .body,
+  /* Entries: the lines of each commit rise in one after another, the node
+     pops, and the thumbnail slides in from the side. The graph lanes
+     themselves are never animated, so the graph is always fully drawn. */
+  .js [data-reveal] .body > * {
+    opacity: 0;
+    translate: 0 18px;
+    transition:
+      opacity 0.6s var(--ease),
+      translate 0.7s var(--ease);
+  }
+  .js [data-reveal] .body > :nth-child(2) {
+    transition-delay: 0.06s;
+  }
+  .js [data-reveal] .body > :nth-child(3) {
+    transition-delay: 0.12s;
+  }
+  .js [data-reveal] .body > :nth-child(4) {
+    transition-delay: 0.18s;
+  }
+  .js [data-reveal] .body > :nth-child(n + 5) {
+    transition-delay: 0.24s;
+  }
   .js [data-reveal] .thumb {
     opacity: 0;
-    translate: 0 12px;
+    translate: 28px 0;
+    scale: 0.94;
     transition:
-      opacity 0.55s var(--ease),
-      translate 0.55s var(--ease);
+      opacity 0.7s var(--ease) 0.15s,
+      translate 0.8s var(--ease) 0.15s,
+      scale 0.8s var(--ease) 0.15s;
   }
-  .js [data-reveal] .thumb {
-    translate: 0 0;
-    scale: 0.97;
+  .js [data-reveal] .node {
+    opacity: 0;
+    scale: 0.2;
     transition:
-      opacity 0.6s var(--ease) 0.08s,
-      scale 0.6s var(--ease) 0.08s,
-      border-color 0.2s var(--ease);
+      opacity 0.3s var(--ease),
+      scale 0.5s var(--pop);
   }
-  .js [data-reveal].in .body,
-  .js [data-reveal].in .thumb {
+  .js [data-reveal].is-tag .tag {
+    opacity: 0;
+    translate: -14px 0;
+    scale: 0.92;
+    transform-origin: left center;
+    transition:
+      opacity 0.5s var(--ease),
+      translate 0.6s var(--ease),
+      scale 0.6s var(--pop);
+  }
+  .js [data-reveal].is-tag::before {
+    scale: 0;
+    transition: scale 0.45s var(--pop);
+  }
+  .js [data-reveal].in .body > *,
+  .js [data-reveal].in .thumb,
+  .js [data-reveal].in .node,
+  .js [data-reveal].is-tag.in .tag {
     opacity: 1;
     translate: 0 0;
     scale: 1;
+  }
+  .js [data-reveal].is-tag.in::before {
+    scale: 1;
+  }
+  .js [data-reveal].in .node:is(:hover, :focus-visible) {
+    scale: 1.35;
+    transition-duration: 0.18s;
+  }
+
+  /* HEAD: a slow, quiet pulse on the newest commit. */
+  .is-head .node {
+    animation: pulse 2.8s ease-out infinite;
+  }
+
+  /* Hover: the entry under the cursor lifts, the others recede a little. */
+  .entry {
+    transition: opacity 0.25s var(--ease);
+  }
+  .entries:hover .row:not(:hover) .entry {
+    opacity: 0.55;
+  }
+  .js [data-reveal].in:hover .thumb {
+    scale: 1.03;
+    translate: 0 -3px;
+  }
+  .row:hover .title {
+    color: var(--c);
+  }
+  .title {
+    transition: color 0.2s var(--ease);
+  }
+
+  /* Switching views crossfades the whole page. */
+  @view-transition {
+    navigation: auto;
   }
 
   /* Opening "Earlier" fades its contents in. */

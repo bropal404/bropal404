@@ -1,6 +1,5 @@
 ---
-// Timeline / Classic switch. Plain links (classic/ is a real page) so it works
-// without JS; view.ts upgrades them to an in-place swap with ?view=classic.
+// Timeline / Classic switch: plain links between two real pages.
 import { url } from '../lib/url';
 
 interface Props {
@@ -8,15 +7,15 @@ interface Props {
 }
 const { current } = Astro.props;
 const views = [
-  { key: 'timeline', label: 'Timeline', href: url() },
-  { key: 'classic', label: 'Classic', href: url('classic/') },
+  { key: 'classic', label: 'Classic', href: url() },
+  { key: 'timeline', label: 'Timeline', href: url('timeline/') },
 ] as const;
 ---
 
 <nav class="toggle" aria-label="View">
   {
     views.map((v) => (
-      <a href={v.href} data-view-link={v.key} aria-current={v.key === current ? 'page' : undefined}>
+      <a href={v.href} aria-current={v.key === current ? 'page' : undefined}>
         {v.label}
       </a>
     ))

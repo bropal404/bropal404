@@ -1,136 +1,19 @@
 ---
-// Classic view: the same data, section by section. A real page so it works
-// without JS; with JS the Timeline page loads #classic from here in place.
-import Base from '../../layouts/Base.astro';
-import ClassicSection from '../../components/ClassicSection.astro';
-import ContactLinks from '../../components/ContactLinks.astro';
-import { awards, site } from '../../data/timeline';
-import { experience, papers, projectGroups, researchWork } from '../../lib/classic';
-
-const sections = [
-  { id: 'c-about', title: 'About' },
-  { id: 'c-research', title: 'Research' },
-  { id: 'c-projects', title: 'Projects' },
-  { id: 'c-experience', title: 'Experience' },
-  { id: 'c-hackathons', title: 'Hackathons' },
-  { id: 'c-contact', title: 'Contact' },
-];
-const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
+// Old address of the Classic view, which is now the home page.
+import { url } from '../../lib/url';
+const to = url();
 ---
 
-<Base page="classic" title={`${site.name} — Classic`}>
-  <div id="classic" class="classic">
-    <nav class="c-index" aria-label="Sections">
-      <ol>
-        {
-          sections.map((s, i) => (
-            <li>
-              <a href={`#${s.id}`}>
-                <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                {s.title}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-    </nav>
-
-    <ClassicSection {...byId['c-about']}>
-      <p class="lede"><strong>{site.name}.</strong> {site.heroText}</p>
-      {site.about.map((line) => <p>{line}</p>)}
-    </ClassicSection>
-
-    <ClassicSection {...byId['c-research']}>
-      {
-        papers.map((p) => (
-          <article class="c-paper">
-            <p class="kicker">paper</p>
-            <h3>{p.text}</h3>
-            <p class="authors">{p.paper.authors.join(', ')}</p>
-            {p.links?.map((l) => (
-              <a class="mono-link" href={l.href}>
-                {l.label}
-                <span aria-hidden="true"> ↗</span>
-              </a>
-            ))}
-          </article>
-        ))
-      }
-      <h3 class="c-sub">On the research branch</h3>
-      <ul class="c-list">
-        {
-          researchWork.map((e) => (
-            <li>
-              <a href={e.links?.[0]?.href}>{e.title}</a>
-              <span class="muted"> — {e.text}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </ClassicSection>
-
-    <ClassicSection {...byId['c-projects']}>
-      {
-        projectGroups.map((g) => (
-          <div class="c-group">
-            <h3 class="c-sub">{g.title}</h3>
-            <ul class="c-projects">
-              {g.items.map((p) => (
-                <li>
-                  <h4>
-                    {p.href ? (
-                      <a href={p.href}>
-                        {p.name}
-                        <span aria-hidden="true"> ↗</span>
-                      </a>
-                    ) : (
-                      p.name
-                    )}
-                  </h4>
-                  <p>{p.summary}</p>
-                  {p.lang && <span class="lang">{p.lang}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </ClassicSection>
-
-    <ClassicSection {...byId['c-experience']}>
-      <ul class="c-projects">
-        {
-          experience.map((e) => (
-            <li class:list={{ featured: e.featured }}>
-              <h4>
-                {e.org}
-                {e.role && <span class="role">{e.role}</span>}
-              </h4>
-              <p>{e.summary}</p>
-              <span class="lang">{e.period ?? e.year}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </ClassicSection>
-
-    <ClassicSection {...byId['c-hackathons']}>
-      <ul class="c-projects">
-        {
-          awards.map((a) => (
-            <li>
-              <h4>{a.event}</h4>
-              {a.note && <p>{a.note}</p>}
-              <span class="lang">{a.result}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </ClassicSection>
-
-    <ClassicSection {...byId['c-contact']}>
-      <p class="lede">{site.closing}</p>
-      <ContactLinks />
-    </ClassicSection>
-  </div>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={to} />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a href={to}>Continue</a>
+  </body>
+</html>

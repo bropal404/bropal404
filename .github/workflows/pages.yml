@@ -1,4 +1,11 @@
-name: Deploy site to GitHub Pages
+name: Deploy site to bropal404.github.io
+
+# Builds the Astro site and publishes it to the user-site repo
+# bropal404/bropal404.github.io (served at https://bropal404.github.io/).
+#
+# One-time setup: add a repository secret named PAGES_DEPLOY_TOKEN to THIS repo.
+# It must be a fine-grained personal access token with "Contents: Read and
+# write" on bropal404/bropal404.github.io only.
 
 on:
   push:
@@ -10,43 +17,55 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  TARGET_REPO: bropal404/bropal404.github.io
+  TARGET_BRANCH: main
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: site
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: npm
           cache-dependency-path: site/package-lock.json
-      - id: pages
-        uses: actions/configure-pages@v5
-      - run: npm ci
-      - run: npm run build
-        env:
-          # e.g. /bropal404/ for a project site, / for a user site
-          BASE_PATH: /
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: /
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Build
+        working-directory: site
+        env:
+          BASE_PATH: / # user site: served from the domain root
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish to ${{ env.TARGET_REPO }}
+        env:
+          TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Secret PAGES_DEPLOY_TOKEN is not set. See the comment at the top of this workflow."
+            exit 1
+          fi
+          git clone --depth 1 --branch "$TARGET_BRANCH" \
+            "https://x-access-token:${TOKEN}@github.com/${TARGET_REPO}.git" out
+          # Replace the published files with the new build (keep .git).
+          rsync -a --delete --exclude '.git' site/dist/ out/
+          touch out/.nojekyll
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed; nothing to publish."
+            exit 0
+          fi
+          git commit -m "Deploy ${GITHUB_SHA::7} from ${GITHUB_REPOSITORY}"
+          git push origin "$TARGET_BRANCH"
