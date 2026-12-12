@@ -175,21 +175,59 @@ code {
 /* ---------- Hero ---------- */
 
 .hero {
-  padding: clamp(4rem, 14vh, 9rem) 0 clamp(3rem, 9vh, 6rem);
+  padding: 3.5rem 0 2.5rem;
 }
 .hero h1 {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   color: var(--main);
-  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-size: clamp(3rem, 7vw, 5rem);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 1;
   letter-spacing: -0.03em;
+}
+@media (min-width: 700px) {
+  .hero h1 {
+    white-space: nowrap;
+  }
 }
 .hero p {
   max-width: 34ch;
   margin: 0;
   font-size: clamp(1.15rem, 2.4vw, 1.4rem);
   line-height: 1.45;
+}
+.hero .affil {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---------- Blog chip (under the hero) ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin: 0 0 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  color: var(--main);
+  font: 0.8125rem var(--mono);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.chip .arrow {
+  color: var(--muted);
+}
+.chip:hover .arrow {
+  color: var(--main);
+}
+.chip:hover {
+  border-color: var(--muted);
 }
 
 /* ---------- Timeline ---------- */
@@ -203,10 +241,10 @@ code {
 
 .row {
   position: relative;
-  padding: 0 0 4.25rem var(--gutter);
+  padding: 0 0 2.5rem var(--gutter);
 }
 
-/* Graph slice: lines stretch with the row, curves sit above the node. */
+/* Graph slice: lanes are divs, curves sit in a box just under the node. */
 .rail {
   position: absolute;
   top: 0;
@@ -215,44 +253,56 @@ code {
   width: var(--rail);
   pointer-events: none;
 }
-.rail svg {
+.ln {
   position: absolute;
-  top: 0;
+  left: calc(var(--gap) * (var(--i) + 0.5) - 0.75px);
+  width: 1.5px;
+  background: var(--lc);
+}
+.rail-curves {
+  position: absolute;
   left: 0;
   overflow: visible;
 }
-.rail line,
-.rail path {
+.rail-curves path {
   fill: none;
   stroke-width: 1.5;
 }
+/* "Earlier" fold: branch lanes run through when open, curve into main when closed. */
+.earlier:not([open]) .when-open,
+.earlier[open] .when-closed {
+  display: none;
+}
 
-/* Year tag: a git-tag pill whose dot sits on the main lane. */
+/* Year tag: a git-tag pill in the content column, its dot on the main lane,
+   so it never covers the branch lanes. */
 .row.is-tag {
   padding: 0 0 3rem;
 }
+.row.is-tag::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--node-y) - 4px);
+  left: calc(var(--gap) / 2 - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--main);
+}
 .tag {
   position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
   height: 44px;
-  margin: 0 0 0 calc(var(--gap) / 2 - 11px);
-  padding: 0 1rem 0 6px;
+  margin: 0 0 0 var(--gutter);
+  padding: 0 1rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg);
   color: var(--main);
   font: 700 1.375rem/1 var(--mono);
   letter-spacing: -0.02em;
-}
-.tag::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--main);
 }
 
 /* Nodes */
@@ -320,7 +370,7 @@ code {
   top: calc(var(--node-y) - 2.6rem);
   left: calc(var(--gap) * (var(--lane) + 0.5) - 0.5rem);
   width: max-content;
-  max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem));
+  max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem - var(--gap) * (var(--lane) + 0.5)));
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -339,21 +389,52 @@ code {
   visibility: visible;
 }
 
-/* Entry content; the first line lines up with the node. */
-.entry {
-  padding-top: calc(var(--node-y) - 14px);
-}
+/* Entry content: hash/type line first, lined up with the node. */
 .entry p {
   margin: 0;
+}
+.entry.has-art {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 700px) {
+  .entry.has-art {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+.body {
+  min-width: 0;
+}
+.meta {
+  margin: 0 0 0.35rem;
+  color: var(--c);
+  font: 0.75rem/1.4 var(--mono);
+}
+.title {
+  margin: 0 0 0.4rem;
+  color: var(--main);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.kicker {
+  margin-bottom: 0.4rem;
+  color: var(--c);
+  font: 0.75rem var(--mono);
 }
 .text.note {
   color: var(--muted);
   font-style: italic;
 }
+.authors {
+  color: var(--muted);
+}
 
 .ref {
   display: inline-block;
-  margin-bottom: 0.5rem;
+  margin-left: 0.5rem;
   padding: 0.05rem 0.45rem;
   border-radius: 3px;
   background: var(--main);
@@ -371,29 +452,35 @@ code {
   font: 0.8125rem var(--mono);
 }
 .links a {
-  color: var(--muted);
+  color: var(--text);
 }
 .links a:hover {
   color: var(--main);
+}
+@media (max-width: 700px) {
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 44px;
+  }
 }
 
 .thumb {
   display: block;
   width: 100%;
-  max-width: 420px;
   height: auto;
   aspect-ratio: 16 / 10;
-  margin-top: 1.5rem;
+  max-height: 160px;
   border-radius: 6px;
-  opacity: 0.85;
 }
-.thumb:hover {
-  opacity: 1;
+@media (min-width: 700px) {
+  .thumb {
+    max-height: none;
+  }
 }
-/* Featured entry (the internship): a step below the paper. */
-.is-featured {
-  padding-bottom: 5.25rem;
-}
+
+/* Featured (internships, positions of responsibility): a softer ring on the node. */
 .is-featured .node {
   width: 12px;
   height: 12px;
@@ -401,40 +488,34 @@ code {
     0 0 0 3px var(--bg),
     0 0 0 4.5px color-mix(in srgb, var(--c) 55%, transparent);
 }
-.is-featured .entry {
-  padding-top: calc(var(--node-y) - 9px);
-}
-.is-featured .kicker {
-  color: var(--c);
-}
-.feature-title {
-  margin: 0.2rem 0 0.4rem;
-  color: var(--main);
-  font-size: clamp(1.5rem, 4vw, 2.1rem);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
 
-/* The paper: the graph's climax. */
-.is-paper {
-  padding-bottom: 5.75rem;
+/* ---------- "Earlier" fold ---------- */
+
+.earlier > summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
 }
-.kicker {
-  color: var(--research);
-  font: 0.75rem var(--mono);
+.earlier > summary::-webkit-details-marker {
+  display: none;
 }
-.paper-title {
-  margin: 0.4rem 0 0.6rem;
-  color: var(--main);
-  font-size: clamp(1.6rem, 4.4vw, 2.5rem);
-  font-weight: 750;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+.earlier > summary:focus-visible {
+  outline: none;
 }
-.authors {
+.earlier > summary:focus-visible .tag {
+  outline: 2px solid var(--main);
+  outline-offset: 3px;
+}
+.is-fold .tag {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.is-fold .tag::after {
+  content: '+';
   color: var(--muted);
+}
+.earlier[open] .is-fold .tag::after {
+  content: '−';
 }
 
 /* ---------- Footer ---------- */
@@ -634,53 +715,38 @@ html[data-view='classic'] .site-foot {
     scroll-behavior: smooth;
   }
 
-  .thumb {
-    transition: opacity 0.18s var(--ease);
-  }
   .tip {
     transition:
       opacity 0.1s var(--ease),
       visibility 0.1s;
   }
+}
 
-  .js [data-reveal] :is(.entry, .tag) {
-    opacity: 0;
-    translate: 0 8px;
-    transition:
-      opacity 0.35s var(--ease),
-      translate 0.35s var(--ease);
-  }
-  .js [data-reveal].in :is(.entry, .tag) {
-    opacity: 1;
-    translate: 0 0;
-  }
+/* ---------- Classic: jump menu on the left (wide screens only) ---------- */
 
-  .js [data-reveal] .node {
-    opacity: 0;
-    scale: 0.4;
-    transition:
-      opacity 0.2s var(--ease) 0.06s,
-      scale 0.28s var(--pop) 0.06s;
+@media (min-width: 1200px) {
+  .c-index {
+    position: fixed;
+    z-index: 5;
+    top: 8rem;
+    left: calc(50% - var(--col) / 2 - var(--pad) - 9.5rem);
+    width: 8.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
   }
-  .js [data-reveal].in .node {
-    opacity: 1;
-    scale: 1;
+  .c-index ol {
+    flex-direction: column;
+    gap: 0.2rem;
   }
-  .js [data-reveal].in .node:is(:hover, :focus-visible) {
-    scale: 1.35;
-    transition: scale 0.14s var(--pop);
+  .c-index a {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.75rem;
+    border-left: 1px solid var(--line);
   }
-
-  /* Graph lines draw in (pathLength="1" makes the dash maths unit-free). */
-  .js [data-reveal] .rail :is(line, path) {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 0.4s var(--ease);
-  }
-  .js [data-reveal] .rail line[data-after] {
-    transition-delay: 0.1s;
-  }
-  .js [data-reveal].in .rail :is(line, path) {
-    stroke-dashoffset: 0;
+  .c-index a.on {
+    border-left-color: var(--main);
   }
 }

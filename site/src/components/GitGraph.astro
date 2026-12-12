@@ -1,60 +1,59 @@
 ---
-// One row's slice of the git graph (decorative). Straight lines use % for x
-// and stretch to the row height; fork/merge curves sit in a fixed-height box
-// above the node. Lane spacing comes from CSS (--gap), so the same markup
-// compresses on mobile.
+// One row's slice of the git graph (decorative). Straight lanes are plain
+// absolutely positioned divs (so calc() works for their ends); fork/merge
+// curves sit in a fixed-height box at the bottom of the row. Lane spacing
+// comes from CSS (--gap), so the same markup compresses on mobile.
 import { lanes } from '../data/timeline';
-import { laneIndex, laneOrder, type Rail } from '../lib/graph';
+import { CURVE_H, laneIndex, laneOrder, type Rail } from '../lib/graph';
 
 interface Props {
   rail: Rail;
 }
 const { rail } = Astro.props;
-const { nodeY, segments } = rail;
+const { nodeY, curveTop, segments } = rail;
 const n = laneOrder.length;
+const H = CURVE_H;
 
-const pct = (lane: (typeof laneOrder)[number]) => `${((laneIndex(lane) + 0.5) / n) * 100}%`;
 const ux = (lane: (typeof laneOrder)[number]) => laneIndex(lane) + 0.5; // curve box units
-const curve = (x1: number, x2: number) =>
-  `M${x1} 0C${x1} ${nodeY * 0.6} ${x2} ${nodeY * 0.4} ${x2} ${nodeY}`;
+const curve = (x1: number, x2: number) => `M${x1} 0C${x1} ${H * 0.6} ${x2} ${H * 0.4} ${x2} ${H}`;
+const when = (w?: string) => (w ? `when-${w}` : undefined);
 
 const lines = segments.flatMap((s) => (s.type === 'line' ? [s] : []));
 const curves = segments.flatMap((s) =>
-  s.type === 'fork'
-    ? [{ d: curve(ux('main'), ux(s.lane)), color: lanes[s.lane].color }]
-    : s.type === 'merge'
-      ? [{ d: curve(ux(s.lane), ux('main')), color: lanes[s.lane].color }]
+  s.type === 'split'
+    ? [{ d: curve(ux('main'), ux(s.lane)), color: lanes[s.lane].color, when: s.when }]
+    : s.type === 'join'
+      ? [{ d: curve(ux(s.lane), ux('main')), color: lanes[s.lane].color, when: s.when }]
       : [],
 );
+const top = (f: 'top' | 'node' | 'curveEnd') =>
+  f === 'top' ? '0' : f === 'node' ? `${nodeY}px` : `${curveTop + H}px`;
+const bottom = (t: 'node' | 'curve' | 'bottom') =>
+  t === 'bottom' ? '0' : t === 'curve' ? `calc(100% - ${curveTop}px)` : `calc(100% - ${nodeY}px)`;
 ---
 
 <div class="rail" aria-hidden="true">
-  <svg class="rail-lines" width="100%" height="100%">
-    {
-      lines.map((s) => (
-        <line
-          x1={pct(s.lane)}
-          x2={pct(s.lane)}
-          y1={s.from === 'top' ? 0 : nodeY}
-          y2={s.to === 'bottom' ? '100%' : nodeY}
-          stroke={lanes[s.lane].color}
-          pathLength="1"
-          data-after={s.from === 'node' ? '' : undefined}
-        />
-      ))
-    }
-  </svg>
+  {
+    lines.map((s) => (
+      <div
+        class:list={['ln', when(s.when)]}
+        style={`--i:${laneIndex(s.lane)};--lc:${lanes[s.lane].color};top:${top(s.from)};bottom:${bottom(s.to)}`}
+        data-after={s.from === 'node' ? '' : undefined}
+      />
+    ))
+  }
   {
     curves.length > 0 && (
       <svg
         class="rail-curves"
         width="100%"
-        height={nodeY}
-        viewBox={`0 0 ${n} ${nodeY}`}
+        height={H}
+        style={`top:${curveTop}px`}
+        viewBox={`0 0 ${n} ${H}`}
         preserveAspectRatio="none"
       >
         {curves.map((c) => (
-          <path d={c.d} stroke={c.color} pathLength="1" vector-effect="non-scaling-stroke" />
+          <path class={when(c.when)} d={c.d} stroke={c.color} pathLength="1" vector-effect="non-scaling-stroke" />
         ))}
       </svg>
     )

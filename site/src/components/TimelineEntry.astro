@@ -8,14 +8,19 @@ import Tooltip from './Tooltip.astro';
 
 interface Props {
   row: Extract<Row, { type: 'entry' }>;
+  thumbs?: boolean;
 }
-const { entry, hash, rail } = Astro.props.row;
+const { row, thumbs = true } = Astro.props;
+const { entry, hash, kind: type, rail } = row;
 const { kind, paper } = entry;
 
 const tipId = `tip-${entry.id}`;
 const shape = paper ? 'paper' : entry.featured ? 'featured' : kind;
 // Merge nodes take the color of the branch they pull in.
 const color = lanes[entry.mergeFrom ?? entry.lane].color;
+const title = entry.heading ?? (entry.featured ? (entry.org ?? entry.title) : paper ? entry.text : entry.title);
+const kicker = paper ? 'merged: research → main' : entry.featured ? entry.role : undefined;
+const showArt = thumbs && !!entry.art;
 ---
 
 <li
@@ -28,39 +33,37 @@ const color = lanes[entry.mergeFrom ?? entry.lane].color;
   ></span>
   <Tooltip id={tipId} hash={hash} msg={entry.commitMsg} />
 
-  <article class="entry">
-    {kind === 'head' && <code class="ref">HEAD -&gt; main</code>}
-    {
-      paper ? (
-        <>
-          <p class="kicker">merged: research → main</p>
-          <h3 class="paper-title">{entry.text}</h3>
+  <article class:list={['entry', { 'has-art': showArt }]}>
+    <div class="body">
+      <p class="meta">
+        <code>{hash}</code>{' '}{type}
+        {kind === 'head' && <code class="ref">HEAD -&gt; main</code>}
+      </p>
+      {title && <h3 class="title">{title}</h3>}
+      {kicker && <p class="kicker">{kicker}</p>}
+      {
+        paper ? (
           <p class="authors">{paper.authors.join(', ')}</p>
-        </>
-      ) : entry.featured ? (
-        <>
-          {entry.role && <p class="kicker">{entry.role}</p>}
-          <h3 class="feature-title">{entry.org ?? entry.title}</h3>
-          <p class="text">{entry.text}</p>
-        </>
-      ) : (
-        <p class:list={['text', { note: kind === 'note' }]}>{entry.text}</p>
-      )
-    }
-    {
-      entry.links && (
-        <ul class="links">
-          {entry.links.map((l) => (
-            <li>
-              <a href={l.href}>
-                {l.label}
-                <span aria-hidden="true"> ↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    {entry.art && <Art name={entry.art} />}
+        ) : (
+          <p class:list={['text', { note: kind === 'note' }]}>{entry.text}</p>
+        )
+      }
+      {
+        entry.links && (
+          <ul class="links">
+            {entry.links.map((l) => (
+              <li>
+                <a href={l.href}>
+                  {l.kind ?? l.label}
+                  {l.kind && <span class="sr"> ({l.label})</span>}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    {showArt && <Art name={entry.art!} accent={color} />}
   </article>
 </li>

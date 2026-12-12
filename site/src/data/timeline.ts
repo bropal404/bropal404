@@ -10,8 +10,9 @@ export type ArtKey =
   | 'tts' | 'green' | 'lm' | 'codec' | 'rag' | 'osdg' | 'dfl' | 'ecell';
 
 export interface Link {
-  label: string;
+  label: string; // repo path or host, used as accessible context
   href: string;
+  kind?: 'Code' | 'Demo' | 'Paper'; // visible label on the timeline
 }
 
 /** A project as listed in the Classic view. */
@@ -36,6 +37,7 @@ export interface Entry {
   section?: Section; // where it appears in Classic
 
   // Optional extras
+  heading?: string; // short title shown on the timeline
   title?: string; // project name, used in Classic
   lang?: string; // main language, used in Classic
   summary?: string; // Classic one-liner
@@ -80,6 +82,7 @@ export const site = {
 const gh = (repo: string): Link => ({
   label: `github/${repo}`,
   href: `https://github.com/bropal404/${repo}`,
+  kind: 'Code',
 });
 
 export const entries: Entry[] = [
@@ -89,7 +92,7 @@ export const entries: Entry[] = [
     lane: 'school',
     kind: 'commit',
     text: "My first game, made in 9th grade. Roughly 1,000 lines of code, written because I was bored, before I'd even studied proper high-school physics.",
-    links: [{ label: 'bouncy-game.vercel.app', href: 'https://bouncy-game.vercel.app/' }],
+    links: [{ label: 'bouncy-game.vercel.app', href: 'https://bouncy-game.vercel.app/', kind: 'Demo' }],
     commitMsg: 'feat: first game, ~1k lines, zero physics classes',
     art: 'bouncy',
     title: 'bouncy-game',
@@ -178,6 +181,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'dfl',
+    heading: 'Flexible Learning portal',
     year: 2025,
     lane: 'work',
     kind: 'commit',
@@ -211,6 +215,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'landrop',
+    heading: 'LAN file transfer',
     year: 2025,
     lane: 'build',
     kind: 'commit',
@@ -227,6 +232,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'forgetting-hp',
+    heading: 'SAE unlearning',
     year: 2026,
     lane: 'research',
     kind: 'commit',
@@ -261,6 +267,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'gcip',
+    heading: 'Green customer insights',
     year: 2026,
     lane: 'build',
     kind: 'commit',
@@ -277,6 +284,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'indic-lm',
+    heading: 'Indic language model',
     year: 2026,
     lane: 'research',
     kind: 'commit',
@@ -293,6 +301,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'dip-codec',
+    heading: 'Image codec',
     year: 2026,
     lane: 'research',
     kind: 'commit',
@@ -309,6 +318,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'sae-rag',
+    heading: 'SAE-gated RAG',
     year: 2026,
     lane: 'research',
     kind: 'commit',
@@ -330,7 +340,7 @@ export const entries: Entry[] = [
     kind: 'merge',
     mergeFrom: 'research',
     text: 'Sequential Change Point Detection for PSK Modulation Switching',
-    links: [{ label: 'arXiv:2610.14208', href: 'https://arxiv.org/abs/2610.14208' }],
+    links: [{ label: 'arXiv:2610.14208', href: 'https://arxiv.org/abs/2610.14208', kind: 'Paper' }],
     commitMsg: "merge: branch 'research' into main",
     section: 'research',
     paper: { authors: ['Gopal Kataria', 'Davin Sequeira', 'Arti Yardi'] },
@@ -340,7 +350,7 @@ export const entries: Entry[] = [
     lane: 'main',
     kind: 'head',
     text: "That's it so far. Working on more cool stuff, like my dotfiles.",
-    links: [{ label: 'github/dotfiles', href: 'https://github.com/bropal404/dotfiles/tree/main' }],
+    links: [{ label: 'github/dotfiles', href: 'https://github.com/bropal404/dotfiles/tree/main', kind: 'Code' }],
     commitMsg: "merge: branches 'build' and 'work' into main",
     title: 'dotfiles',
     lang: 'QML',

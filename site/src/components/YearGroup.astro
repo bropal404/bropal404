@@ -1,0 +1,25 @@
+---
+// One year: its tag row plus the commits under it.
+import GitGraph from './GitGraph.astro';
+import TimelineEntry from './TimelineEntry.astro';
+import type { Row } from '../lib/graph';
+
+interface Props {
+  tag: Extract<Row, { type: 'year' }>;
+  rows: Extract<Row, { type: 'entry' }>[];
+  thumbs?: boolean;
+}
+const { tag, rows, thumbs = true } = Astro.props;
+---
+
+<section class="year" aria-labelledby={`y${tag.year}`}>
+  <div class="row is-tag" style={`--node-y:${tag.rail.nodeY}px`} data-reveal>
+    <GitGraph rail={tag.rail} />
+    <h2 class="tag" id={`y${tag.year}`}>
+      <time datetime={String(tag.year)}>{tag.year}</time>
+    </h2>
+  </div>
+  <ol class="entries">
+    {rows.map((row) => <TimelineEntry row={row} thumbs={thumbs} />)}
+  </ol>
+</section>

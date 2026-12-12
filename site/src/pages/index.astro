@@ -1,43 +1,52 @@
 ---
-// Timeline view (default): the story as a git log --graph.
+// Timeline view (default): the story as a git log --graph, newest first.
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import GitGraph from '../components/GitGraph.astro';
-import TimelineEntry from '../components/TimelineEntry.astro';
+import YearGroup from '../components/YearGroup.astro';
 import { site } from '../data/timeline';
 import { layout, type Row } from '../lib/graph';
+import { url } from '../lib/url';
 
 type YearRow = Extract<Row, { type: 'year' }>;
 type EntryRow = Extract<Row, { type: 'entry' }>;
+type FoldRow = Extract<Row, { type: 'fold' }>;
+type Group = { tag: YearRow; rows: EntryRow[] };
 
-// Group rows under their year tag: one <section> + <ol> per year.
-const years: { tag: YearRow; rows: EntryRow[] }[] = [];
+// Group rows under their year tag; everything after the fold row is "earlier".
+const recent: Group[] = [];
+const earlier: Group[] = [];
+let fold: FoldRow | undefined;
+let current = recent;
 for (const row of layout()) {
-  if (row.type === 'year') years.push({ tag: row, rows: [] });
-  else years.at(-1)?.rows.push(row);
+  if (row.type === 'fold') {
+    fold = row;
+    current = earlier;
+  } else if (row.type === 'year') current.push({ tag: row, rows: [] });
+  else current.at(-1)?.rows.push(row);
 }
 ---
 
 <Base page="timeline" title={`${site.name}`}>
   <div id="timeline">
     <Hero />
+    <a class="chip" href={url('blog/latest')}>
+      Latest blog<span class="arrow" aria-hidden="true">→</span>
+    </a>
     <div class="log">
+      {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {
-        years.map(({ tag, rows }) => (
-          <section class="year" aria-labelledby={`y${tag.year}`}>
-            <div class="row is-tag" style={`--node-y:${tag.rail.nodeY}px`} data-reveal>
-              <GitGraph rail={tag.rail} />
-              <h2 class="tag" id={`y${tag.year}`}>
-                <time datetime={String(tag.year)}>{tag.year}</time>
-              </h2>
-            </div>
-            <ol class="entries">
-              {rows.map((row) => (
-                <TimelineEntry row={row} />
-              ))}
-            </ol>
-          </section>
-        ))
+        fold && (
+          <details class="earlier">
+            <summary class="row is-tag is-fold" style={`--node-y:${fold.rail.nodeY}px`} data-reveal>
+              <GitGraph rail={fold.rail} />
+              <span class="tag">{fold.label}</span>
+            </summary>
+            {earlier.map((g) => (
+              <YearGroup tag={g.tag} rows={g.rows} thumbs={false} />
+            ))}
+          </details>
+        )
       }
     </div>
   </div>
