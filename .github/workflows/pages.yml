@@ -36,7 +36,7 @@ jobs:
       - run: npm run build
         env:
           # e.g. /bropal404/ for a project site, / for a user site
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          BASE_PATH: /
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
