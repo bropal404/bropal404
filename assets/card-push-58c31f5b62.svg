@@ -35,5 +35,5 @@ text   { fill:var(--ink); font-family:'Inter', -apple-system, 'Segoe UI', Roboto
 @keyframes fade { from { opacity:0 } to { opacity:1 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
-<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">2d ago · updated 19:33 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">dotfiles</tspan></text><path d="M111.4,29l7,-7m-5,0h5v5" class="arrow"/><text x="127.4" y="30" class="meta">Stage Manager mode (Super+Ctrl+Space) with strip overlay, finder on Alt+Space, fewer sounds, shell service…</text></g>
+<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">2d ago · updated 19:47 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">dotfiles</tspan></text><path d="M111.4,29l7,-7m-5,0h5v5" class="arrow"/><text x="127.4" y="30" class="meta">Stage Manager mode (Super+Ctrl+Space) with strip overlay, finder on Alt+Space, fewer sounds, shell service…</text></g>
 </svg>
