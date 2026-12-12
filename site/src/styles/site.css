@@ -13,13 +13,13 @@
   --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --col: 760px;
+  --col: 800px;
   --pad: 1.25rem;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* fast out, soft landing */
   --pop: cubic-bezier(0.3, 1.6, 0.5, 1); /* slight overshoot */
-  --gap: 22px; /* lane spacing */
+  --gap: 24px; /* lane spacing */
   --rail: calc(var(--gap) * 5);
-  --gutter: calc(var(--rail) + 2rem);
+  --gutter: calc(var(--rail) + 2.5rem);
 
   color-scheme: dark;
 }
@@ -202,6 +202,20 @@ code {
   font-size: 0.875rem;
   line-height: 1.5;
 }
+.hero .guide {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.hero .guide a {
+  color: var(--main);
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+}
+.hero .guide a:hover {
+  text-decoration-color: currentColor;
+}
 
 /* ---------- Blog chip (under the hero) ---------- */
 
@@ -241,7 +255,7 @@ code {
 
 .row {
   position: relative;
-  padding: 0 0 2.5rem var(--gutter);
+  padding: 0 0 3.75rem var(--gutter);
 }
 
 /* Graph slice: lanes are divs, curves sit in a box just under the node. */
@@ -277,7 +291,7 @@ code {
 /* Year tag: a git-tag pill in the content column, its dot on the main lane,
    so it never covers the branch lanes. */
 .row.is-tag {
-  padding: 0 0 3rem;
+  padding: 0 0 3.5rem;
 }
 .row.is-tag::before {
   content: '';
@@ -393,6 +407,9 @@ code {
 .entry p {
   margin: 0;
 }
+.entry .text {
+  line-height: 1.65;
+}
 .entry.has-art {
   display: grid;
   gap: 1rem;
@@ -400,7 +417,7 @@ code {
 @media (min-width: 700px) {
   .entry.has-art {
     grid-template-columns: minmax(0, 1fr) 200px;
-    gap: 1.5rem;
+    gap: 2rem;
     align-items: start;
   }
 }
@@ -408,12 +425,12 @@ code {
   min-width: 0;
 }
 .meta {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.5rem;
   color: var(--c);
   font: 0.75rem/1.4 var(--mono);
 }
 .title {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.55rem;
   color: var(--main);
   font-size: 1.25rem;
   font-weight: 700;
@@ -446,7 +463,7 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
-  margin: 0.85rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
   font: 0.8125rem var(--mono);
@@ -457,11 +474,14 @@ code {
 .links a:hover {
   color: var(--main);
 }
+.links .ext {
+  display: inline-block;
+  margin-left: 0.35em;
+}
 @media (max-width: 700px) {
   .links a {
     display: inline-flex;
     align-items: center;
-    gap: 0.35em;
     min-height: 44px;
   }
 }
@@ -698,8 +718,9 @@ html[data-view='classic'] .site-foot {
   font: 0.6875rem/1.5 var(--mono);
   vertical-align: 0.2em;
 }
-.c-projects li.featured h4 {
-  font-size: 1.5rem;
+/* Experience: every title the same size, featured or not. */
+#c-experience .c-projects h4 {
+  font-size: 1.25rem;
 }
 .c-projects .lang {
   grid-column: 2;
@@ -708,17 +729,121 @@ html[data-view='classic'] .site-foot {
   font: 0.75rem/1.9 var(--mono);
 }
 
-/* ---------- Motion (only when JS runs and motion is welcome) ---------- */
+/* ---------- Motion (only when motion is welcome) ----------
+   The git graph itself never animates: it is always fully drawn, so it can't
+   look broken mid-way. Content and interactions carry the motion instead. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 
+  /* Hero: a short staggered entrance on load. */
+  .hero > *,
+  .chip {
+    animation: rise 0.7s var(--ease) both;
+  }
+  .hero > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .hero > :nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .hero > :nth-child(4) {
+    animation-delay: 0.2s;
+  }
+  .chip {
+    animation-delay: 0.26s;
+  }
+  .log {
+    animation: fade 0.8s var(--ease) 0.3s both;
+  }
+
+  /* Entries ease in as they scroll into view; the thumbnail follows a beat later. */
+  .js [data-reveal] .body,
+  .js [data-reveal] .thumb {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 0.55s var(--ease),
+      translate 0.55s var(--ease);
+  }
+  .js [data-reveal] .thumb {
+    translate: 0 0;
+    scale: 0.97;
+    transition:
+      opacity 0.6s var(--ease) 0.08s,
+      scale 0.6s var(--ease) 0.08s,
+      border-color 0.2s var(--ease);
+  }
+  .js [data-reveal].in .body,
+  .js [data-reveal].in .thumb {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  /* Opening "Earlier" fades its contents in. */
+  .earlier[open] > .year {
+    animation: rise 0.45s var(--ease) both;
+  }
+
+  /* Micro-interactions */
+  .chip,
+  .links a,
+  .toggle a,
+  .icons a,
+  .c-index a,
+  .tag,
+  a {
+    transition:
+      color 0.18s var(--ease),
+      border-color 0.18s var(--ease),
+      background-color 0.18s var(--ease),
+      text-decoration-color 0.18s var(--ease);
+  }
+  .chip .arrow {
+    display: inline-block;
+    transition:
+      translate 0.22s var(--pop),
+      color 0.18s var(--ease);
+  }
+  .chip:hover .arrow {
+    translate: 4px 0;
+  }
+  .links .ext {
+    transition: translate 0.22s var(--pop);
+  }
+  .links a:hover .ext {
+    translate: 2px -2px;
+  }
+  .node {
+    transition: scale 0.18s var(--pop);
+  }
+  .earlier > summary:hover .tag {
+    border-color: var(--muted);
+  }
   .tip {
     transition:
-      opacity 0.1s var(--ease),
-      visibility 0.1s;
+      opacity 0.14s var(--ease),
+      translate 0.14s var(--ease),
+      visibility 0.14s;
+    translate: 0 4px;
+  }
+  .node:is(:hover, :focus):not(.tip-off) + .tip {
+    translate: 0 0;
   }
 }
 

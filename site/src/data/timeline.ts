@@ -65,12 +65,18 @@ export const site = {
     'Gopal Kataria builds cool things, mostly in AI/ML, Linux and signal processing, at IIIT Hyderabad.',
   heroText:
     'I build cool things, mostly in AI/ML, Linux and signal processing.',
+  // Second hero line, timeline only; `link` opens the Classic view.
+  heroGuide: {
+    before: "Here's a scrollable timeline of things I've done and built. Rather view it ",
+    link: 'section-wise',
+    after: '?',
+  },
   about: [
     'B.Tech + MS by Research in Electronics and Communication Engineering at IIIT Hyderabad, 2023 to 2028 (expected).',
     'Undergraduate researcher at SPCRC, IIIT Hyderabad, since May 2025, working on sequential change-point detection for wireless signals.',
   ],
   closing:
-    "I think cool stuff never runs out. So if you've got something cool we can make even cooler, get in touch.",
+    'Plenty of cool things are still waiting to be built. If you have one in mind, get in touch.',
   // Contact links. Values still wrapped in {{ }} are treated as unset and not rendered.
   contact: {
     github: 'https://github.com/bropal404',
@@ -150,21 +156,6 @@ export const entries: Entry[] = [
     commitMsg: 'docs: third year starts here',
   },
   {
-    id: 'osdg',
-    year: 2025,
-    lane: 'work',
-    kind: 'commit',
-    text: "Ran OSDG, IIIT Hyderabad's largest technical club: HackIIIT 2026, Build2Break, and a Linux install fest for 400+ students.",
-    commitMsg: 'feat(osdg): hackathons and a Linux install fest',
-    art: 'osdg',
-    org: 'OSDG, IIIT Hyderabad',
-    role: 'Coordinator',
-    featured: true,
-    period: 'Mar 2025 – Mar 2026',
-    summary:
-      "Led a 25-member team at IIIT Hyderabad's largest technical club, with partners Jane Street, FOSS United and Bhashini. Organised HackIIIT 2026, Build2Break (40+ overnight teams) and a Linux Installation Fest for 400+ students. Before that, on the Tech & Events team (2024–25).",
-  },
-  {
     id: 'ecell',
     year: 2025,
     lane: 'work',
@@ -178,6 +169,21 @@ export const entries: Entry[] = [
     period: 'Apr 2025 – Mar 2026',
     summary:
       'Led a 10-member team handling logistics and financial planning for Megathon (1,200+ participants), and a 6-member operations team for FAIL?25, a TEDx-style event about failure. Before that, on the Content Team (2024–25).',
+  },
+  {
+    id: 'osdg',
+    year: 2025,
+    lane: 'work',
+    kind: 'commit',
+    text: "Ran OSDG, IIIT Hyderabad's largest technical club: HackIIIT 2026, Build2Break, and a Linux install fest for 400+ students.",
+    commitMsg: 'feat(osdg): hackathons and a Linux install fest',
+    art: 'osdg',
+    org: 'OSDG, IIIT Hyderabad',
+    role: 'Coordinator',
+    featured: true,
+    period: 'Mar 2025 – Mar 2026',
+    summary:
+      "Led a 25-member team at IIIT Hyderabad's largest technical club, with partners Jane Street, FOSS United and Bhashini. Organised HackIIIT 2026, Build2Break (40+ overnight teams) and a Linux Installation Fest for 400+ students. Before that, on the Tech & Events team (2024–25).",
   },
   {
     id: 'dfl',

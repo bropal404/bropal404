@@ -56,7 +56,7 @@ const showArt = thumbs && !!entry.art;
                 <a href={l.href}>
                   {l.kind ?? l.label}
                   {l.kind && <span class="sr"> ({l.label})</span>}
-                  <span aria-hidden="true"> ↗</span>
+                  <span class="ext" aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}

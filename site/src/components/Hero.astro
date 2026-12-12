@@ -1,9 +1,15 @@
 ---
 import { site } from '../data/timeline';
+import { url } from '../lib/url';
+
+const g = site.heroGuide;
 ---
 
 <header class="hero">
   <h1>{site.name}</h1>
   <p>{site.heroText}</p>
   <p class="affil">IIIT Hyderabad</p>
+  <p class="guide">
+    {g.before}<a href={url('classic/')} data-view-link="classic">{g.link}</a>{g.after}
+  </p>
 </header>
