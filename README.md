@@ -1,19 +1,19 @@
 <p>
-<a href="https://researchweb.iiit.ac.in/~gopal.kataria"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
-<a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/Landrop-clone"><img src="assets/card-pin2-45d262f9e7.svg" alt="Landrop-clone" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-e9a4aba9de.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-a03c264343.svg" alt="Last push: dotfiles"></a>
+<a href="https://researchweb.iiit.ac.in/~gopal.kataria"><img src="assets/card-head-47729bc67e.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-aa11d0e5be.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-91589d6979.svg" alt="Last push: dotfiles"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "at the gym",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "31°C",
-    "condition": "Sunny",
-    "icon": "sun"
+    "temperature": "21°C",
+    "condition": "Smoky haze",
+    "icon": "fog"
   },
   "github": {
     "top_languages": [
@@ -25,7 +25,7 @@
     ],
     "language_share": {
       "Jupyter Notebook": 88.1,
-      "Python": 6.9,
+      "Python": 7.0,
       "C": 1.2,
       "QML": 1.0,
       "JavaScript": 0.5
@@ -48,12 +48,12 @@
         "url": "https://github.com/bropal404/indic-lm"
       },
       {
-        "name": "Landrop-clone",
+        "name": "dip-project",
         "owner": "bropal404",
-        "description": "Simple LAN file transfer utility for Linux written in C. (simple clone of landrop from scratch,  only basic cli functions)",
-        "language": "C",
+        "description": "Improved JPEG style compression to save space on screenshot and document images",
+        "language": "Jupyter Notebook",
         "stars": 0,
-        "url": "https://github.com/bropal404/Landrop-clone"
+        "url": "https://github.com/bropal404/dip-project"
       }
     ],
     "latest_active_repo": "dotfiles",
@@ -62,11 +62,10 @@
     "last_commit_branch": "main",
     "last_commit_sha": "620aaca",
     "last_commit_url": "https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20",
-    "current_streak": 3,
+    "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 432,
     "daily_contributions_30d": [
-      0,
       0,
       2,
       25,
@@ -95,9 +94,10 @@
       0,
       2,
       3,
-      2
+      2,
+      0
     ],
-    "commits_last_7_days": 6,
+    "commits_last_7_days": 5,
     "open_issues": 0,
     "open_prs": 4,
     "merged_prs": 51,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-11 15:05 IST"
+  "updated": "2026-12-12 08:23 IST"
 }
 ```
 -->
