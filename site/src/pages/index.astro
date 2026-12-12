@@ -37,14 +37,26 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
     </nav>
 
     <ClassicSection {...byId['c-about']}>
-      <p class="lede"><strong>{site.name}.</strong> {site.heroText}</p>
-      {site.about.map((line) => <p>{line}</p>)}
+      <div class="about">
+        <img
+          class="portrait"
+          src={url('gopal.jpg')}
+          width="460"
+          height="460"
+          alt="Portrait of Gopal Kataria"
+          fetchpriority="high"
+        />
+        <div class="about-text">
+          <p class="lede"><strong>{site.name}.</strong> {site.heroText}</p>
+          {site.about.map((line) => <p>{line}</p>)}
+        </div>
+      </div>
       <a class="switch" href={url('timeline/')}>
         <span class="switch-label">
           <span class="switch-kicker">git log --graph</span>
           See it as a timeline
         </span>
-        <span class="switch-arrow" aria-hidden="true">→</span>
+        <span class="switch-arrow" aria-hidden="true">-&gt;</span>
       </a>
     </ClassicSection>
 

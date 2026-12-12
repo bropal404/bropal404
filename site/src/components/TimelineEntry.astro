@@ -19,7 +19,7 @@ const shape = paper ? 'paper' : entry.featured ? 'featured' : kind;
 // Merge nodes take the color of the branch they pull in.
 const color = lanes[entry.mergeFrom ?? entry.lane].color;
 const title = entry.heading ?? (entry.featured ? (entry.org ?? entry.title) : paper ? entry.text : entry.title);
-const kicker = paper ? 'merged: research → main' : entry.featured ? entry.role : undefined;
+const kicker = paper ? 'merged: research -> main' : entry.featured ? entry.role : undefined;
 const showArt = thumbs && !!entry.art;
 ---
 
