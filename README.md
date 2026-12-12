@@ -1,14 +1,14 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-95ec293748.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-c802e3a664.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-d89180c6ec.svg" alt="Last push: dotfiles"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-40d1828cd2.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-91e2619cab.svg" alt="Last push: dotfiles"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "biriyani time",
+  "status": "debugging arc",
   "weather": {
     "location": "Hyderabad",
     "temperature": "31°C",
@@ -64,7 +64,7 @@
     "last_commit_url": "https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20",
     "current_streak": 4,
     "longest_streak": 12,
-    "contributions_1y": 437,
+    "contributions_1y": 438,
     "daily_contributions_30d": [
       0,
       2,
@@ -95,7 +95,7 @@
       2,
       3,
       2,
-      5
+      6
     ],
     "commits_last_7_days": 8,
     "open_issues": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-12 14:58 IST"
+  "updated": "2026-12-12 15:10 IST"
 }
 ```
 -->
