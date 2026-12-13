@@ -35,5 +35,5 @@ text   { fill:var(--ink); font-family:'Inter', -apple-system, 'Segoe UI', Roboto
 @keyframes fade { from { opacity:0 } to { opacity:1 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
-<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">20h ago · updated 18:57 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">bropal404.github.io</tspan></text><path d="M183.9,29l7,-7m-5,0h5v5" class="arrow"/><text x="199.9" y="30" class="meta">Deploy 173d75c from bropal404/bropal404</text></g>
+<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">21h ago · updated 19:45 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">bropal404.github.io</tspan></text><path d="M183.9,29l7,-7m-5,0h5v5" class="arrow"/><text x="199.9" y="30" class="meta">Deploy 173d75c from bropal404/bropal404</text></g>
 </svg>
