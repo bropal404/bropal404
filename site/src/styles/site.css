@@ -11,14 +11,15 @@
   /* Text: warm greys, never pure white */
   --fg: #edeae6; /* titles, name */
   --fg-2: #a8a49f; /* body copy */
-  --fg-3: #6e6a66; /* metadata, labels, hashes */
+  --fg-3: #6e6a66; /* lines, nodes, drawings, icons (non-text, >= 3:1) */
+  --fg-3-text: #827e7a; /* metadata text: labels, hashes, dates (4.5:1 on --bg and --bg-2) */
 
   /* Lane colours: the ONLY colours on the site */
   --main: #edeae6; /* main branch */
   --research: #b9a3f5; /* research branch */
   --work: #a6d17e; /* work / experience branch */
   --proj: #8fb2f5; /* projects branch */
-  --school: var(--fg-3); /* pre-college branch: grey, adds no colour */
+  --school: var(--fg-3-text); /* pre-college branch: grey, adds no colour; also used as text */
 
   /* Type */
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
@@ -439,7 +440,7 @@ html[data-page='classic'] .site-head::after {
   place-items: center;
   height: 26px; /* 32px track on phone */
   padding-inline: 12px;
-  color: var(--fg-3);
+  color: var(--fg-3-text);
   transition: color var(--t-fast) var(--ease);
 }
 .toggle a[aria-current='page'] {
@@ -471,6 +472,7 @@ html[data-page='classic'] .site-head::after {
 }
 
 /* Item titles: no resting underline, only the hover one. */
+.item-title a,
 h3 a,
 h4 a {
   --ul: transparent;
@@ -762,7 +764,7 @@ h4 a {
   font: italic 400 var(--fs-body)/1.6 var(--font-serif);
 }
 .authors {
-  color: var(--fg-3);
+  color: var(--fg-3-text);
 }
 
 .ref {
@@ -872,7 +874,7 @@ h4 a {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--fg-3);
+  color: var(--fg-3-text);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
@@ -1147,7 +1149,7 @@ html[data-page='classic'] .site-head {
   display: grid;
   place-items: center;
   height: 100%;
-  color: var(--fg-3);
+  color: var(--fg-3-text);
   font: 400 var(--fs-meta)/1 var(--font-mono);
 }
 .c-nav a::before {
@@ -1308,7 +1310,7 @@ html[data-page='classic'] .site-head {
    section, grey otherwise. */
 .label {
   margin: 0;
-  color: var(--fg-3);
+  color: var(--fg-3-text);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
   letter-spacing: 0;
   text-transform: none;
@@ -1318,7 +1320,7 @@ html[data-page='classic'] .site-head {
   margin: 0 0 var(--s-4);
   padding-bottom: var(--s-2);
   border-bottom: var(--hair);
-  color: var(--c, var(--fg-3));
+  color: var(--c, var(--fg-3-text));
 }
 .c-sec * + .sec-label,
 .c-group + .c-group {
@@ -1360,7 +1362,7 @@ html[data-page='classic'] .site-head {
 .item-meta {
   display: block;
   margin-top: var(--s-1);
-  color: var(--fg-3);
+  color: var(--fg-3-text);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

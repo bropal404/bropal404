@@ -10,13 +10,15 @@ interface Props {
   meta?: string; // tech tag, date or result
   summary?: string;
   vt?: string; // view-transition-name shared with the same item on the Timeline
+  level?: 3 | 4; // heading level: 4 under a sub-label, 3 directly under the section
 }
-const { title, href, role, meta, summary, vt } = Astro.props;
+const { title, href, role, meta, summary, vt, level = 4 } = Astro.props;
+const H = level === 3 ? 'h3' : 'h4';
 ---
 
 <li class="item">
   <div class="item-head">
-    <h4 class="item-title" style={vt ? `view-transition-name:${vt}` : undefined}>
+    <H class="item-title" style={vt ? `view-transition-name:${vt}` : undefined}>
       {
         href ? (
           <a href={href}>
@@ -28,7 +30,7 @@ const { title, href, role, meta, summary, vt } = Astro.props;
         )
       }
       {role && <span class="role">{role}</span>}
-    </h4>
+    </H>
     {meta && <span class="item-meta">{meta}</span>}
   </div>
   {summary && <p>{summary}</p>}

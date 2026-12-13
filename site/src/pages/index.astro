@@ -129,6 +129,7 @@ const vt = (id: string) => `vt-${id}`;
               meta={e.period ?? String(e.year)}
               summary={e.summary}
               vt={vt(e.id)}
+              level={3}
             />
           ))
         }
@@ -137,7 +138,7 @@ const vt = (id: string) => `vt-${id}`;
 
     <ClassicSection {...byId['c-hackathons']}>
       <ul class="items">
-        {awards.map((a) => <ItemRow title={a.event} meta={a.result} summary={a.note} />)}
+        {awards.map((a) => <ItemRow title={a.event} meta={a.result} summary={a.note} level={3} />)}
       </ul>
     </ClassicSection>
 
