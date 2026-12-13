@@ -870,42 +870,29 @@ h4 a {
 .art-slot {
   position: relative;
 }
-.art-open,
 .art-close,
 .art-dialog {
   display: none;
 }
+/* Outside phones the title is plain text. */
+.art-open {
+  all: unset;
+}
 @media (max-width: 639px) {
   .art-slot {
-    width: 9.5rem;
-    aspect-ratio: 16 / 9;
-  }
-  .art-slot > .thumb {
-    max-height: none;
+    display: none;
   }
   html.js .art-open {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 5px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-box);
-    background: transparent;
-    color: var(--fg-3-text);
-    cursor: zoom-in;
+    all: unset;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 3px;
     -webkit-tap-highlight-color: transparent;
   }
-  html.js .art-open:active {
-    border-color: var(--line-2);
-  }
-  /* 44px tap target around the thumbnail */
-  html.js .art-open::after {
-    content: '';
-    position: absolute;
-    inset: -8px;
+  html.js .art-open:focus-visible {
+    outline: 2px solid var(--fg-2);
+    outline-offset: 2px;
   }
   html.js .art-dialog {
     display: none;
@@ -929,12 +916,61 @@ h4 a {
   .art-dialog::backdrop {
     background: rgb(15 14 13 / 0.92);
   }
-  .art-stage {
-    width: min(calc(100vw - 2 * var(--s-3)), calc((100dvh - 8rem) * 16 / 9));
+  .art-dialog[open] {
+    place-items: center;
+    overflow-y: auto;
+    padding: var(--s-3);
+    padding-top: calc(var(--s-3) + 44px);
+  }
+  .art-card {
+    width: 100%;
+    max-width: 30rem;
+    margin: auto;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-box);
+    background: var(--bg);
+    overflow: hidden;
+    text-align: left;
   }
   .art-stage > .thumb {
     max-height: none;
-    border: var(--hair);
+    border: 0;
+    border-bottom: var(--hair);
+    border-radius: 0;
+  }
+  .art-info {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-3);
+  }
+  .art-info > * {
+    margin: 0;
+  }
+  .art-info .title {
+    font-size: 1.125rem;
+  }
+  .art-info .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: var(--s-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .art-info .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-box);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .art-info .links a:first-child:active,
+  .art-info .links li:first-child a {
+    border-color: var(--fg-2);
   }
   .art-dialog[open] .art-close {
     position: absolute;

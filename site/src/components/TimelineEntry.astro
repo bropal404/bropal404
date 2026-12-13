@@ -41,7 +41,13 @@ const showArt = thumbs && !!entry.art;
         <code>{hash}</code>{' '}{type}
         {kind === 'head' && <code class="ref">HEAD <Arrow kind="to" /> main</code>}
       </p>
-      {title && <h3 class="title">{title}</h3>}
+      {
+        title && (
+          <h3 class="title">
+            {showArt ? <button type="button" class="art-open" aria-haspopup="dialog">{title}</button> : title}
+          </h3>
+        )
+      }
       {
         kicker && (
           <p class="kicker">
@@ -82,11 +88,6 @@ const showArt = thumbs && !!entry.art;
       showArt && (
         <div class="art-slot">
           <Art name={entry.art!} accent={color} />
-          <button type="button" class="art-open" aria-label={`Enlarge illustration${title ? `: ${title}` : ''}`}>
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M7.5 1.5h3v3M4.5 10.5h-3v-3M10.5 1.5L7 5M1.5 10.5L5 7" />
-            </svg>
-          </button>
         </div>
       )
     }
