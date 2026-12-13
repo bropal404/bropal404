@@ -5,7 +5,6 @@ import Arrow from '../components/Arrow.astro';
 import Base from '../layouts/Base.astro';
 import ClassicSection from '../components/ClassicSection.astro';
 import ItemRow from '../components/ItemRow.astro';
-import ContactLinks from '../components/ContactLinks.astro';
 import { awards, site } from '../data/timeline';
 import { url } from '../lib/url';
 import { experience, papers, projectGroups, researchWork } from '../lib/classic';
@@ -17,7 +16,7 @@ const sections = [
   { id: 'c-projects', title: 'Projects', lane: 'proj' },
   { id: 'c-experience', title: 'Experience', lane: 'work', label: 'work/experience' },
   { id: 'c-hackathons', title: 'Hackathons', lane: 'proj', label: 'projects/hackathons' },
-  { id: 'c-contact', title: 'Contact', lane: 'main', label: 'contact' },
+  { id: 'c-contact', title: 'Contact', lane: 'main' }, // the shared footer
 ] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
 ---
@@ -120,9 +119,5 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       </ul>
     </ClassicSection>
 
-    <ClassicSection {...byId['c-contact']}>
-      <p class="lede">{site.closing}</p>
-      <ContactLinks />
-    </ClassicSection>
   </div>
 </Base>

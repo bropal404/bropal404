@@ -597,10 +597,10 @@ h4 a {
   display: none;
 }
 
-/* Year tag: a git-tag pill in the content column, its dot on the main lane,
-   so it never covers the branch lanes. */
+/* Year tag: "●─── tag: v2026". A node on main, a 1px connector running
+   under the branch lanes, and a mono label in the text column. */
 .row.is-tag {
-  padding: 0 0 3.5rem;
+  padding-bottom: var(--s-4);
 }
 .row.is-tag::before {
   content: '';
@@ -613,19 +613,30 @@ h4 a {
   border-radius: 50%;
   background: var(--main);
 }
+.row.is-tag::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--node-y) - 0.5px);
+  left: calc(var(--rail-x) + var(--x0));
+  width: calc(var(--gutter) - var(--rail-x) - var(--x0) - var(--s-2));
+  height: 1px;
+  background: var(--fg-3);
+}
 .tag {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  margin: 0 0 0 var(--gutter);
-  padding: 0 var(--s-3);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--fg);
-  font: 500 1.375rem/1 var(--font-mono);
-  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--fg-2);
+  font: 400 12px/44px var(--font-mono);
+  letter-spacing: 0;
+}
+@media (min-width: 640px) {
+  .tag {
+    font-size: var(--fs-meta);
+  }
+}
+.year,
+.row {
+  isolation: isolate;
 }
 
 /* Nodes */
@@ -825,54 +836,150 @@ h4 a {
 }
 
 
-/* ---------- "Earlier" fold ---------- */
+/* ---------- "··· N earlier commits" ---------- */
 
-.earlier > summary {
-  display: block;
-  list-style: none;
-  cursor: pointer;
+.row.is-fold {
+  padding-bottom: var(--s-4);
 }
-.earlier > summary::-webkit-details-marker {
+.fold {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fold:hover {
+    color: var(--fg);
+  }
+}
+html:not(.js) .fold {
   display: none;
 }
-.earlier > summary:focus-visible {
-  outline: none;
+/* Expands in place: the body's row track grows from 0fr to 1fr. */
+.earlier-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-base) var(--ease);
 }
-.earlier > summary:focus-visible .tag {
-  outline: 2px solid var(--fg);
-  outline-offset: 3px;
+.earlier[data-open] .earlier-body {
+  grid-template-rows: 1fr;
 }
-.is-fold .tag {
-  font-size: 1rem;
-  letter-spacing: 0;
+.earlier-body > div {
+  min-height: 0;
+  overflow: hidden;
 }
-.is-fold .tag::after {
-  content: '+';
-  color: var(--fg-3);
-}
-.earlier[open] .is-fold .tag::after {
-  content: '−';
+/* Graph: branch lanes run through when open, curve into main when closed. */
+.earlier:not([data-open]) .when-open,
+.earlier[data-open] .when-closed {
+  display: none;
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer: your-branch merges into main ---------- */
 
 .site-foot {
-  margin-top: 5rem;
-  padding: 3.5rem 0 4rem;
-  border-top: 1px solid var(--line);
+  --fy: calc(var(--fs-meta) * 1.4 + var(--s-3) + var(--fs-h2) * 0.55); /* merge node */
+  position: relative;
+  margin-top: var(--s-6);
+  padding-top: var(--s-2);
+  padding-bottom: var(--s-7);
+  padding-left: calc(var(--side-l) + var(--gutter));
+}
+.foot-graph {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--side-l) + var(--rail-x));
+  width: var(--rail-w);
+  pointer-events: none;
+}
+.foot-main {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x0) - 0.75px);
+  width: 1.5px;
+  height: calc(var(--fy) + var(--s-2));
+  background: var(--main);
+}
+.foot-branch {
+  position: absolute;
+  top: calc(var(--s-2) + var(--fs-meta) * 0.7);
+  left: var(--x0);
+  width: calc(var(--gap) * 4);
+  height: calc(var(--fy) - var(--fs-meta) * 0.7);
+  overflow: visible;
+}
+.foot-branch path {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.foot-node {
+  position: absolute;
+  top: calc(var(--s-2) + var(--fy));
+  left: var(--x0);
+  width: var(--node-head);
+  height: var(--node-head);
+  translate: -50% -50%;
+  border: 1.5px solid var(--main);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.foot-label {
+  margin: 0 0 var(--s-3);
 }
 .closing {
   max-width: 24ch;
   margin: 0 0 var(--s-4);
 }
+/* Phone: links stack as full-width 48px rows with hairlines. */
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2) var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
   font: 400 14px/1.4 var(--font-mono);
+}
+.contact li + li {
+  border-top: var(--hair);
+}
+.contact a {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  background-position: left calc(50% + 0.75em);
+  background-size:
+    0% 1px,
+    0% 1px;
+}
+.contact a:active {
+  background-color: var(--bg-2);
+}
+@media (min-width: 640px) {
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+  .contact li + li {
+    border: 0;
+  }
+  .contact a {
+    display: inline;
+    height: auto;
+    background-position: left bottom;
+    background-size:
+      0% 1px,
+      100% 1px;
+  }
+}
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .contact a:hover {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
 }
 
 /* ---------- Classic ---------- */

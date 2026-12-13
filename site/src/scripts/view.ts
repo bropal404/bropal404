@@ -25,18 +25,25 @@ export function trackSections(root: ParentNode) {
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    root.querySelectorAll('.c-sec').forEach((s) => io.observe(s));
+    root.querySelectorAll('.c-sec, .site-foot').forEach((s) => io.observe(s));
   }
   setActive(links.keys().next().value ?? '');
 
+  // Progress line fallback, and the last section (the short footer) can never
+  // reach the middle band, so mark it active at the very bottom.
   const sda = CSS.supports('animation-timeline: scroll()');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (sda && !reduced) return;
+  const drawLine = !sda || reduced;
+  const lastId = [...links.keys()].at(-1) ?? '';
   let queued = false;
+  let atEnd = false;
   const update = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - innerHeight;
-    nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    if (drawLine) nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    const end = scrollY >= max - 2;
+    if (end && !atEnd) setActive(lastId);
+    atEnd = end;
   };
   addEventListener(
     'scroll',
