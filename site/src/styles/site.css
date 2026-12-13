@@ -2,21 +2,53 @@
    Timeline page, so its styles must already be there). */
 
 :root {
-  --bg: #0b0b0c;
-  --surface: #141416;
-  --line: #232326;
-  --text: #d6d6d9;
-  --muted: #8a8a90;
-  --main: #e6e6e6;
-  --research: #bb9af7;
+  /* Surfaces: flat, warm, never pure black */
+  --bg: #0f0e0d;
+  --bg-2: #161513; /* hover fill, illustration panels */
+  --line: #24221f; /* hairlines, borders */
+  --line-2: #34312d; /* hovered borders */
 
-  --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Text: warm greys, never pure white */
+  --fg: #edeae6; /* titles, name */
+  --fg-2: #a8a49f; /* body copy */
+  --fg-3: #6e6a66; /* metadata, labels, hashes */
 
+  /* Lane colours: the ONLY colours on the site */
+  --main: #edeae6; /* main branch */
+  --research: #b9a3f5; /* research branch */
+  --work: #a6d17e; /* work / experience branch */
+  --proj: #8fb2f5; /* projects branch */
+  --school: var(--fg-3); /* pre-college branch: grey, adds no colour */
+
+  /* Type */
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Spacing: 8px scale. Use only these values. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 40px;
+  --s-6: 64px;
+  --s-7: 104px;
+  --s-8: 128px;
+
+  /* Shape */
+  --r-box: 6px; /* every box, card, button, image */
+  --r-pill: 999px; /* the Classic/Timeline toggle only */
+  --hair: 1px solid var(--line);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 150ms; /* hover, press */
+  --t-base: 300ms; /* reveals, toggles */
+  --t-slow: 400ms; /* view transitions */
+  --stagger: 40ms;
+
+  /* Layout */
   --col: 800px;
   --pad: 1.25rem;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* fast out, soft landing */
-  --pop: cubic-bezier(0.3, 1.6, 0.5, 1); /* slight overshoot */
   --gap: 24px; /* lane spacing */
   --rail: calc(var(--gap) * 5);
   --gutter: calc(var(--rail) + 2.5rem);
@@ -47,8 +79,8 @@ body {
   margin: 0 auto;
   max-width: calc(var(--col) + 2 * var(--pad));
   padding: 0 var(--pad);
-  color: var(--text);
-  font: 400 1.0625rem/1.6 var(--sans);
+  color: var(--fg-2);
+  font: 400 1.0625rem/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -59,17 +91,17 @@ a {
   text-underline-offset: 0.2em;
 }
 a:hover {
-  color: var(--main);
+  color: var(--fg);
   text-decoration-color: currentColor;
 }
 :focus-visible {
-  outline: 2px solid var(--main);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 code {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
 }
 
 [hidden] {
@@ -90,8 +122,8 @@ code {
   left: var(--pad);
   top: -3rem;
   padding: 0.4rem 0.7rem;
-  background: var(--surface);
-  font: 0.8125rem var(--mono);
+  background: var(--bg-2);
+  font: 0.8125rem var(--font-mono);
 }
 .skip:focus {
   top: 0.75rem;
@@ -132,17 +164,17 @@ code {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font: 0.75rem var(--mono);
+  font: 0.75rem var(--font-mono);
 }
 .toggle a {
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
-  color: var(--muted);
+  color: var(--fg-3);
   text-decoration: none;
 }
 .toggle a[aria-current='page'] {
-  background: var(--surface);
-  color: var(--main);
+  background: var(--bg-2);
+  color: var(--fg);
 }
 
 .icons {
@@ -157,10 +189,10 @@ code {
   place-items: center;
   width: 2rem;
   height: 2rem;
-  color: var(--muted);
+  color: var(--fg-3);
 }
 .icons a:hover {
-  color: var(--main);
+  color: var(--fg);
 }
 
 @media (max-width: 480px) {
@@ -179,7 +211,7 @@ code {
 }
 .hero h1 {
   margin: 0 0 1.25rem;
-  color: var(--main);
+  color: var(--fg);
   font-size: clamp(3rem, 7vw, 5rem);
   font-weight: 800;
   line-height: 1;
@@ -198,7 +230,7 @@ code {
 }
 .hero .affil {
   margin-top: 0.5rem;
-  color: var(--muted);
+  color: var(--fg-3);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -209,8 +241,8 @@ code {
   line-height: 1.6;
 }
 .hero .guide a {
-  color: var(--main);
-  text-decoration-color: var(--muted);
+  color: var(--fg);
+  text-decoration-color: var(--fg-3);
   text-decoration-thickness: 1px;
 }
 .hero .guide a:hover {
@@ -228,20 +260,20 @@ code {
   padding: 0 0.9rem;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  color: var(--main);
-  font: 0.8125rem var(--mono);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg));
+  color: var(--fg);
+  font: 0.8125rem var(--font-mono);
   letter-spacing: 0.01em;
   text-decoration: none;
 }
 .chip .arrow {
-  color: var(--muted);
+  color: var(--fg-3);
 }
 .chip:hover .arrow {
-  color: var(--main);
+  color: var(--fg);
 }
 .chip:hover {
-  border-color: var(--muted);
+  border-color: var(--fg-3);
 }
 
 /* ---------- Timeline ---------- */
@@ -314,8 +346,8 @@ code {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg);
-  color: var(--main);
-  font: 700 1.375rem/1 var(--mono);
+  color: var(--fg);
+  font: 700 1.375rem/1 var(--font-mono);
   letter-spacing: -0.02em;
 }
 
@@ -388,9 +420,9 @@ code {
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  font: 0.75rem/1.4 var(--mono);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font: 0.75rem/1.4 var(--font-mono);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -427,11 +459,11 @@ code {
 .meta {
   margin: 0 0 0.5rem;
   color: var(--c);
-  font: 0.75rem/1.4 var(--mono);
+  font: 0.75rem/1.4 var(--font-mono);
 }
 .title {
   margin: 0 0 0.55rem;
-  color: var(--main);
+  color: var(--fg);
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.2;
@@ -439,14 +471,14 @@ code {
 .kicker {
   margin-bottom: 0.4rem;
   color: var(--c);
-  font: 0.75rem var(--mono);
+  font: 0.75rem var(--font-mono);
 }
 .text.note {
-  color: var(--muted);
+  color: var(--fg-3);
   font-style: italic;
 }
 .authors {
-  color: var(--muted);
+  color: var(--fg-3);
 }
 
 .ref {
@@ -454,7 +486,7 @@ code {
   margin-left: 0.5rem;
   padding: 0.05rem 0.45rem;
   border-radius: 3px;
-  background: var(--main);
+  background: var(--fg);
   color: var(--bg);
   font-size: 0.75rem;
 }
@@ -466,13 +498,13 @@ code {
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  font: 0.8125rem var(--mono);
+  font: 0.8125rem var(--font-mono);
 }
 .links a {
-  color: var(--text);
+  color: var(--fg-2);
 }
 .links a:hover {
-  color: var(--main);
+  color: var(--fg);
 }
 .links .ext {
   display: inline-block;
@@ -523,7 +555,7 @@ code {
   outline: none;
 }
 .earlier > summary:focus-visible .tag {
-  outline: 2px solid var(--main);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
 .is-fold .tag {
@@ -532,7 +564,7 @@ code {
 }
 .is-fold .tag::after {
   content: '+';
-  color: var(--muted);
+  color: var(--fg-3);
 }
 .earlier[open] .is-fold .tag::after {
   content: '−';
@@ -548,7 +580,7 @@ code {
 .closing {
   max-width: 28ch;
   margin: 0 0 1.75rem;
-  color: var(--main);
+  color: var(--fg);
   font-size: clamp(1.35rem, 3.6vw, 1.9rem);
   font-weight: 650;
   line-height: 1.25;
@@ -561,7 +593,7 @@ code {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.875rem var(--mono);
+  font: 0.875rem var(--font-mono);
 }
 
 /* ---------- Classic ---------- */
@@ -617,8 +649,8 @@ html[data-page='classic'] .site-head {
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  color: var(--main);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg));
+  color: var(--fg);
   font-weight: 650;
   text-decoration: none;
 }
@@ -628,7 +660,7 @@ html[data-page='classic'] .site-head {
 }
 .switch-kicker {
   color: var(--research);
-  font: 400 0.75rem var(--mono);
+  font: 400 0.75rem var(--font-mono);
 }
 .switch-arrow {
   display: grid;
@@ -637,15 +669,15 @@ html[data-page='classic'] .site-head {
   height: 2.25rem;
   border: 1px solid var(--line);
   border-radius: 4px;
-  color: var(--muted);
-  font-family: var(--mono);
+  color: var(--fg-3);
+  font-family: var(--font-mono);
 }
 .switch:hover {
-  border-color: var(--muted);
+  border-color: var(--fg-3);
 }
 .switch:hover .switch-arrow {
-  border-color: var(--main);
-  color: var(--main);
+  border-color: var(--fg);
+  color: var(--fg);
 }
 
 .c-index {
@@ -664,16 +696,16 @@ html[data-page='classic'] .site-head {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.75rem var(--mono);
+  font: 0.75rem var(--font-mono);
   white-space: nowrap;
 }
 .c-index a {
-  color: var(--muted);
+  color: var(--fg-3);
   text-decoration: none;
 }
 .c-index a.on,
 .c-index a:hover {
-  color: var(--main);
+  color: var(--fg);
 }
 .c-index .num {
   margin-right: 0.4rem;
@@ -691,7 +723,7 @@ html[data-page='classic'] .site-head {
 }
 .c-sec h2 {
   margin: 0 0 2rem;
-  color: var(--main);
+  color: var(--fg);
   font-size: clamp(2.75rem, 9vw, 5rem);
   font-weight: 800;
   line-height: 0.95;
@@ -706,13 +738,13 @@ html[data-page='classic'] .site-head {
   line-height: 1.45;
 }
 .lede strong {
-  color: var(--main);
+  color: var(--fg);
   font-weight: 700;
 }
 
 .c-paper h3 {
   margin: 0.4rem 0 0.6rem;
-  color: var(--main);
+  color: var(--fg);
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 750;
   line-height: 1.1;
@@ -720,13 +752,13 @@ html[data-page='classic'] .site-head {
   text-wrap: balance;
 }
 .mono-link {
-  color: var(--muted);
-  font: 0.8125rem var(--mono);
+  color: var(--fg-3);
+  font: 0.8125rem var(--font-mono);
 }
 
 .c-sub {
   margin: 3rem 0 0.75rem;
-  color: var(--muted);
+  color: var(--fg-3);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -746,7 +778,7 @@ html[data-page='classic'] .site-head {
   border-top: 1px solid var(--line);
 }
 .muted {
-  color: var(--muted);
+  color: var(--fg-3);
 }
 
 .c-projects {
@@ -763,7 +795,7 @@ html[data-page='classic'] .site-head {
 }
 .c-projects h4 {
   margin: 0;
-  color: var(--main);
+  color: var(--fg);
   font-size: 1.125rem;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -774,15 +806,15 @@ html[data-page='classic'] .site-head {
 .c-projects p {
   grid-column: 1;
   margin: 0;
-  color: var(--muted);
+  color: var(--fg-3);
 }
 .c-projects .role {
   margin-left: 0.6rem;
   padding: 0.05rem 0.45rem;
-  border: 1px solid color-mix(in srgb, #9ece6a 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--work) 45%, transparent);
   border-radius: 999px;
-  color: #9ece6a;
-  font: 0.6875rem/1.5 var(--mono);
+  color: var(--work);
+  font: 0.6875rem/1.5 var(--font-mono);
   vertical-align: 0.2em;
 }
 /* Experience: every title the same size, featured or not. */
@@ -792,8 +824,8 @@ html[data-page='classic'] .site-head {
 .c-projects .lang {
   grid-column: 2;
   grid-row: 1;
-  color: var(--muted);
-  font: 0.75rem/1.9 var(--mono);
+  color: var(--fg-3);
+  font: 0.75rem/1.9 var(--font-mono);
 }
 
 /* ---------- Motion (only when motion is welcome) ----------
@@ -888,7 +920,7 @@ html[data-page='classic'] .site-head {
     scale: 0.2;
     transition:
       opacity 0.3s var(--ease),
-      scale 0.5s var(--pop);
+      scale 0.5s var(--ease);
   }
   .js [data-reveal].is-tag .tag {
     opacity: 0;
@@ -898,11 +930,11 @@ html[data-page='classic'] .site-head {
     transition:
       opacity 0.5s var(--ease),
       translate 0.6s var(--ease),
-      scale 0.6s var(--pop);
+      scale 0.6s var(--ease);
   }
   .js [data-reveal].is-tag::before {
     scale: 0;
-    transition: scale 0.45s var(--pop);
+    transition: scale 0.45s var(--ease);
   }
   .js [data-reveal].in .body > *,
   .js [data-reveal].in .thumb,
@@ -970,23 +1002,23 @@ html[data-page='classic'] .site-head {
   .chip .arrow {
     display: inline-block;
     transition:
-      translate 0.22s var(--pop),
+      translate 0.22s var(--ease),
       color 0.18s var(--ease);
   }
   .chip:hover .arrow {
     translate: 4px 0;
   }
   .links .ext {
-    transition: translate 0.22s var(--pop);
+    transition: translate 0.22s var(--ease);
   }
   .links a:hover .ext {
     translate: 2px -2px;
   }
   .node {
-    transition: scale 0.18s var(--pop);
+    transition: scale 0.18s var(--ease);
   }
   .earlier > summary:hover .tag {
-    border-color: var(--muted);
+    border-color: var(--fg-3);
   }
   .tip {
     transition:
@@ -1025,6 +1057,6 @@ html[data-page='classic'] .site-head {
     border-left: 1px solid var(--line);
   }
   .c-index a.on {
-    border-left-color: var(--main);
+    border-left-color: var(--fg);
   }
 }

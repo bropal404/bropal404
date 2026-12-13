@@ -52,11 +52,11 @@ export interface Entry {
 
 /** Lanes in gutter order (left to right) with their colors. */
 export const lanes: Record<Lane, { color: string; label: string }> = {
-  main: { color: '#E6E6E6', label: 'main' },
-  school: { color: '#E0AF68', label: 'school' },
-  build: { color: '#7AA2F7', label: 'build' },
-  work: { color: '#9ECE6A', label: 'work' },
-  research: { color: '#BB9AF7', label: 'research' },
+  main: { color: 'var(--main)', label: 'main' },
+  school: { color: 'var(--school)', label: 'school' },
+  build: { color: 'var(--proj)', label: 'build' },
+  work: { color: 'var(--work)', label: 'work' },
+  research: { color: 'var(--research)', label: 'research' },
 };
 
 export const site = {

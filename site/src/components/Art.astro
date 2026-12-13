@@ -10,9 +10,9 @@ interface Props {
 }
 const { name, accent: A } = Astro.props;
 
-const D = '#232326'; // dark grey
-const M = '#8a8a90'; // mid grey
-const bg = '#141416'; // thumbnail background (the site surface)
+const D = 'var(--line)'; // dark grey
+const M = 'var(--fg-3)'; // mid grey
+const bg = 'var(--bg-2)'; // panel background
 
 // bf: tape cells; dip: 4×4 image blocks; forgetting: SAE feature bars; tts: waveform.
 const cells = [0, 1, 2, 3, 4, 5, 6];
