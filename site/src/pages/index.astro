@@ -19,6 +19,10 @@ const sections = [
   { id: 'c-contact', title: 'Contact', lane: 'main' }, // the shared footer
 ] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
+// View-transition names must be unique on a page; an item listed in both
+// Projects and Experience (Felicity) glides from its Experience row.
+const expIds = new Set(experience.map((e) => e.id));
+const vt = (id: string) => `vt-${id}`;
 ---
 
 <Base page="classic" title={`${site.name} — Classic`}>
@@ -67,7 +71,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       {
         papers.map((p) => (
           <article class="c-paper">
-            <h3>{p.text}</h3>
+            <h3 style={`view-transition-name:${vt(p.id)}`}>{p.text}</h3>
             <p class="authors">{p.paper.authors.join(', ')}</p>
             {p.links?.map((l) => (
               <a class="mono-link" href={l.href}>
@@ -82,7 +86,13 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       <ul class="items">
         {
           researchWork.map((e) => (
-            <ItemRow title={e.title ?? e.id} href={e.links?.[0]?.href} meta={e.lang} summary={e.summary ?? e.text} />
+            <ItemRow
+              title={e.title ?? e.id}
+              href={e.links?.[0]?.href}
+              meta={e.lang}
+              summary={e.summary ?? e.text}
+              vt={vt(e.id)}
+            />
           ))
         }
       </ul>
@@ -95,7 +105,13 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
             <h3 class="label sec-label">{g.label}</h3>
             <ul class="items">
               {g.items.map((p) => (
-                <ItemRow title={p.name} href={p.href} meta={p.lang} summary={p.summary} />
+                <ItemRow
+                  title={p.name}
+                  href={p.href}
+                  meta={p.lang}
+                  summary={p.summary}
+                  vt={p.id.startsWith('extra-') || expIds.has(p.id) ? undefined : vt(p.id)}
+                />
               ))}
             </ul>
           </div>
@@ -107,7 +123,13 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       <ul class="items">
         {
           experience.map((e) => (
-            <ItemRow title={e.org!} role={e.role} meta={e.period ?? String(e.year)} summary={e.summary} />
+            <ItemRow
+              title={e.org!}
+              role={e.role}
+              meta={e.period ?? String(e.year)}
+              summary={e.summary}
+              vt={vt(e.id)}
+            />
           ))
         }
       </ul>

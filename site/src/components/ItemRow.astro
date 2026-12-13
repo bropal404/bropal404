@@ -9,13 +9,14 @@ interface Props {
   role?: string; // Experience: shown inline in --work
   meta?: string; // tech tag, date or result
   summary?: string;
+  vt?: string; // view-transition-name shared with the same item on the Timeline
 }
-const { title, href, role, meta, summary } = Astro.props;
+const { title, href, role, meta, summary, vt } = Astro.props;
 ---
 
 <li class="item">
   <div class="item-head">
-    <h4 class="item-title">
+    <h4 class="item-title" style={vt ? `view-transition-name:${vt}` : undefined}>
       {
         href ? (
           <a href={href}>

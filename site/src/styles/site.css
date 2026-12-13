@@ -1393,192 +1393,166 @@ html[data-page='classic'] .site-head {
   }
 }
 
-/* ---------- Motion (only when motion is welcome) ----------
-   The git graph itself never animates: it is always fully drawn, so it can't
-   look broken mid-way. Content and interactions carry the motion instead. */
+/* ---------- Motion ----------
+   Only the graph moves on scroll: lanes draw down, curves trace in, and
+   nodes pop as their row enters the viewport. Text never fades or slides.
+   Hover/press use --t-fast, reveals and toggles --t-base, view transitions
+   --t-slow, always --ease. Only transform, opacity and stroke-dashoffset
+   animate. */
 
-@keyframes rise {
+@keyframes draw-y {
   from {
-    opacity: 0;
-    translate: 0 14px;
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
   }
 }
-@keyframes fade {
+@keyframes draw {
   from {
-    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
-@keyframes pulse {
-  0% {
-    box-shadow:
-      0 0 0 3px var(--bg),
-      0 0 0 4.5px var(--main),
-      0 0 0 4.5px color-mix(in srgb, var(--main) 55%, transparent);
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
   }
-  100% {
-    box-shadow:
-      0 0 0 3px var(--bg),
-      0 0 0 4.5px var(--main),
-      0 0 0 14px transparent;
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
+.row {
+  view-timeline: --row block;
+}
+.ln {
+  transform-origin: top;
+}
+.rail-curves path {
+  stroke-dasharray: 1;
+}
+
+/* Scroll-driven, where supported (CSS only, no JS needed). */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  .ln {
+    animation: draw-y linear both;
+    animation-timeline: --row;
+    animation-range: entry 0% cover 50%;
+  }
+  .rail-curves path {
+    animation: draw linear both;
+    animation-timeline: --row;
+    animation-range: entry 0% cover 50%;
+  }
+  .node,
+  .row.is-tag::before {
+    animation: pop linear both;
+    animation-timeline: --row;
+    animation-range: entry 20% cover 40%;
+  }
+}
+
+/* Fallback: an IntersectionObserver adds .in (scripts/motion.ts), which runs
+   the same changes as time-based transitions. */
+@supports not ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  .js [data-reveal] .ln {
+    transform: scaleY(0);
+    transition: transform var(--t-slow) var(--ease);
+  }
+  .js [data-reveal] .rail-curves path {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--t-slow) var(--ease) var(--t-fast);
+  }
+  .js [data-reveal] .node,
+  .js [data-reveal].is-tag::before {
+    transform: scale(0.6);
+    opacity: 0.4;
+    transition:
+      transform var(--t-base) var(--ease) var(--t-fast),
+      opacity var(--t-base) var(--ease) var(--t-fast);
+  }
+  .js [data-reveal].in .ln,
+  .js [data-reveal].in .node,
+  .js [data-reveal].in.is-tag::before {
+    transform: none;
+    opacity: 1;
+  }
+  .js [data-reveal].in .rail-curves path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Interactions */
+.node {
+  transition: scale var(--t-fast) var(--ease);
+}
+.tip {
+  translate: 0 4px;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    translate var(--t-fast) var(--ease),
+    visibility var(--t-fast);
+}
+.node:is(:hover, :focus):not(.tip-off) + .tip {
+  translate: 0 0;
+}
+.links .ext {
+  transition: transform var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover .ext {
+    transform: translate(1px, -1px);
+  }
+}
+
+/* Switching views: a cross-document view transition. The name, tagline,
+   toggle highlight and every item shown in both views share a
+   view-transition-name, so they glide into place instead of the page
+   swapping. Browsers without support switch instantly. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-
-  /* Hero: a short staggered entrance on load. */
-  .hero > *,
-  .blog {
-    animation: rise 0.7s var(--ease) both;
-  }
-  .hero > :nth-child(2) {
-    animation-delay: 0.08s;
-  }
-  .hero > :nth-child(3) {
-    animation-delay: 0.14s;
-  }
-  .hero > :nth-child(4) {
-    animation-delay: 0.2s;
-  }
-  .blog {
-    animation-delay: 0.26s;
-  }
-  .log {
-    animation: fade 0.8s var(--ease) 0.3s both;
-  }
-
-  /* Entries: the lines of each commit rise in one after another, the node
-     pops, and the thumbnail slides in from the side. The graph lanes
-     themselves are never animated, so the graph is always fully drawn. */
-  .js [data-reveal] .body > * {
-    opacity: 0;
-    translate: 0 18px;
-    transition:
-      opacity 0.6s var(--ease),
-      translate 0.7s var(--ease);
-  }
-  .js [data-reveal] .body > :nth-child(2) {
-    transition-delay: 0.06s;
-  }
-  .js [data-reveal] .body > :nth-child(3) {
-    transition-delay: 0.12s;
-  }
-  .js [data-reveal] .body > :nth-child(4) {
-    transition-delay: 0.18s;
-  }
-  .js [data-reveal] .body > :nth-child(n + 5) {
-    transition-delay: 0.24s;
-  }
-  .js [data-reveal] .thumb {
-    opacity: 0;
-    translate: 28px 0;
-    scale: 0.94;
-    transition:
-      opacity 0.7s var(--ease) 0.15s,
-      translate 0.8s var(--ease) 0.15s,
-      scale 0.8s var(--ease) 0.15s;
-  }
-  .js [data-reveal] .node {
-    opacity: 0;
-    scale: 0.2;
-    transition:
-      opacity 0.3s var(--ease),
-      scale 0.5s var(--ease);
-  }
-  .js [data-reveal].is-tag .tag {
-    opacity: 0;
-    translate: -14px 0;
-    scale: 0.92;
-    transform-origin: left center;
-    transition:
-      opacity 0.5s var(--ease),
-      translate 0.6s var(--ease),
-      scale 0.6s var(--ease);
-  }
-  .js [data-reveal].is-tag::before {
-    scale: 0;
-    transition: scale 0.45s var(--ease);
-  }
-  .js [data-reveal].in .body > *,
-  .js [data-reveal].in .thumb,
-  .js [data-reveal].is-tag.in .tag {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-  .js [data-reveal].in .node {
-    opacity: 1;
-    scale: 1;
-  }
-  .js [data-reveal].is-tag.in::before {
-    scale: 1;
-  }
-  .js [data-reveal].in .node:is(:hover, :focus-visible) {
-    scale: 1.35;
-    transition-duration: 0.18s;
-  }
-
-  /* HEAD: a slow, quiet pulse on the newest commit. */
-  .is-head .node {
-    animation: pulse 2.8s ease-out infinite;
-  }
-
-  /* Hover: the entry under the cursor lifts, the others recede a little. */
-  .entry {
-    transition: opacity 0.25s var(--ease);
-  }
-  .entries:hover .row:not(:hover) .entry {
-    opacity: 0.55;
-  }
-  .js [data-reveal].in:hover .thumb {
-    scale: 1.03;
-    translate: 0 -3px;
-  }
-
-  /* Switching views crossfades the whole page. */
   @view-transition {
     navigation: auto;
   }
+}
+.t-hero,
+.hero h1 {
+  view-transition-name: name;
+}
+.tagline,
+.hero p:first-of-type {
+  view-transition-name: tagline;
+}
+::view-transition-group(*) {
+  animation-duration: var(--t-slow);
+  animation-timing-function: var(--ease);
+}
+::view-transition-group(toggle-pill) {
+  animation-duration: var(--t-base);
+}
 
-  /* Opening "Earlier" fades its contents in. */
-  .earlier[open] > .year {
-    animation: rise 0.45s var(--ease) both;
+/* Reduced motion: everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-
-  /* Micro-interactions */
-  .links a,
-  .toggle a,
-  .icons a,
-  .tag,
-  a {
-    transition:
-      color 0.18s var(--ease),
-      border-color 0.18s var(--ease),
-      background-color 0.18s var(--ease),
-      text-decoration-color 0.18s var(--ease);
+  .ln,
+  .node,
+  .row.is-tag::before {
+    transform: none !important;
+    opacity: 1 !important;
   }
-  .links .ext {
-    transition: translate 0.22s var(--ease);
-  }
-  .links a:hover .ext {
-    translate: 2px -2px;
-  }
-  .node {
-    transition: scale 0.18s var(--ease);
-  }
-  .earlier > summary:hover .tag {
-    border-color: var(--fg-3);
-  }
-  .tip {
-    transition:
-      opacity 0.14s var(--ease),
-      translate 0.14s var(--ease),
-      visibility 0.14s;
-    translate: 0 4px;
-  }
-  .node:is(:hover, :focus):not(.tip-off) + .tip {
-    translate: 0 0;
+  .rail-curves path {
+    stroke-dashoffset: 0 !important;
   }
 }

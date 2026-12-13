@@ -40,7 +40,7 @@ const showArt = thumbs && !!entry.art;
         <code>{hash}</code>{' '}{type}
         {kind === 'head' && <code class="ref">HEAD <Arrow kind="to" /> main</code>}
       </p>
-      {title && <h3 class="title">{title}</h3>}
+      {title && <h3 class="title" style={`view-transition-name:vt-${entry.id}`}>{title}</h3>}
       {
         kicker && (
           <p class="kicker">
