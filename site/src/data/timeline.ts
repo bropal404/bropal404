@@ -6,6 +6,7 @@ export type Kind = 'commit' | 'merge' | 'note' | 'head';
 export type Section = 'research' | 'ai-ml' | 'systems' | 'early' | 'experience';
 /** Illustrations drawn in src/components/Art.astro. */
 export type ArtKey =
+  | 'changepoint'
   | 'bouncy' | 'covid' | 'bf' | 'gateway' | 'landrop' | 'forgetting'
   | 'tts' | 'green' | 'lm' | 'codec' | 'rag' | 'osdg' | 'dfl' | 'ecell';
 
@@ -350,6 +351,7 @@ export const entries: Entry[] = [
     mergeFrom: 'research',
     text: 'Sequential Change Point Detection for PSK Modulation Switching',
     links: [{ label: 'arXiv:2610.14208', href: 'https://arxiv.org/abs/2610.14208', kind: 'Paper' }],
+    art: 'changepoint',
     commitMsg: "merge: branch 'research' into main",
     section: 'research',
     paper: { authors: ['Gopal Kataria', 'Davin Sequeira', 'Arti Yardi'] },

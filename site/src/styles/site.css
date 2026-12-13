@@ -828,6 +828,32 @@ h4 a {
     max-height: none;
   }
 }
+/* Illustration strokes stay 1.5px at any size. */
+.art * {
+  vector-effect: non-scaling-stroke;
+}
+/* LAN transfer: the packet travels the arc between the two laptops. */
+.art .packet {
+  transform: translate(80px, 28px);
+  animation: packet 4s var(--ease) infinite alternate;
+}
+@keyframes packet {
+  0% {
+    transform: translate(34px, 50px);
+  }
+  25% {
+    transform: translate(57px, 33.5px);
+  }
+  50% {
+    transform: translate(80px, 28px);
+  }
+  75% {
+    transform: translate(103px, 33.5px);
+  }
+  100% {
+    transform: translate(126px, 50px);
+  }
+}
 /* Very small screens: keep only the change-point drawing. */
 @media (max-width: 379px) {
   .thumb:not(.art-keep) {
