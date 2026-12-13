@@ -228,7 +228,7 @@ export const entries: Entry[] = [
     year: 2025,
     lane: 'projects',
     kind: 'commit',
-    text: 'A LAN file-transfer CLI in C, a Landrop clone.',
+    text: 'A LAN file-transfer to share pirated movies (CLI written in C): uses UDP peer discovery, TLS over TCP, TOFU and SHA-256.',
     links: [gh('Landrop-clone')],
     commitMsg: 'feat: LAN file transfer over TLS in C',
     art: 'landrop',
