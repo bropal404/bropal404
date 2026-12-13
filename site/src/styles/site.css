@@ -206,13 +206,12 @@ p {
 }
 .t-h3,
 .title,
-.c-projects h4 {
+.item-title {
   color: var(--fg);
   font: 600 var(--fs-h3)/1.25 var(--font-sans);
   letter-spacing: -0.01em;
 }
 .t-lead,
-.lede,
 .hero p:first-of-type {
   color: var(--fg);
   font: 400 var(--fs-lead)/1.4 var(--font-sans);
@@ -819,39 +818,75 @@ html[data-page='classic'] .site-head {
   scroll-snap-align: start;
 }
 
-/* About: portrait beside the text on wide screens, above it on narrow ones. */
-.about {
+/* Hero (About): name, tagline, facts, CTA. The photo sits above the name on
+   phones, and right-aligned with its top on the tagline's first line from
+   tablet up (they share a grid row). */
+.c-hero {
   display: grid;
-  gap: 1.5rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--s-5);
 }
-.about-text {
-  min-width: 0;
+.c-hero h1 {
+  margin: 0 0 var(--s-4);
 }
 .portrait {
+  order: -1;
   display: block;
-  width: 7.5rem;
-  height: 7.5rem;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--s-4);
+  border-radius: var(--r-box);
   object-fit: cover;
+  filter: saturate(0.85);
 }
-@media (min-width: 700px) {
-  .about {
-    grid-template-columns: minmax(0, 1fr) 11rem;
-    gap: 2.5rem;
+.tagline {
+  margin: 0 0 var(--s-3);
+}
+.facts p {
+  margin: 0 0 var(--s-2);
+  color: var(--fg-2);
+}
+.switch {
+  margin: var(--s-4) 0 0;
+}
+.switch .btn {
+  justify-content: center;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .c-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-5);
+  }
+  .c-hero > * {
+    grid-column: 1;
+  }
+  .c-hero h1 {
+    grid-column: 1 / -1;
   }
   .portrait {
+    order: 0;
     grid-column: 2;
-    grid-row: 1;
-    width: 11rem;
-    height: 11rem;
+    grid-row: 2 / span 3;
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    /* line the photo's top up with the tagline's cap height */
+    margin-top: calc((1.4em - 1em) / 2);
+    font-size: var(--fs-lead);
+  }
+  .switch .btn {
+    width: auto;
   }
 }
-
-/* Button that switches to the timeline. */
-.switch {
-  margin-top: var(--s-5);
+@media (min-width: 1024px) {
+  .c-hero {
+    padding-top: var(--s-7);
+  }
+  .portrait {
+    width: 120px;
+    height: 120px;
+  }
 }
 
 /* ---------- Classic nav: a mini branch ----------
@@ -1072,6 +1107,7 @@ html[data-page='classic'] .site-head {
   text-transform: none;
 }
 .c-sec .sec-label {
+  max-width: none;
   margin: 0 0 var(--s-4);
   padding-bottom: var(--s-2);
   border-bottom: var(--hair);
@@ -1084,76 +1120,70 @@ html[data-page='classic'] .site-head {
 .c-sec p {
   margin: 0 0 1rem;
 }
-.lede {
-}
-.lede strong {
-  color: var(--fg);
-  font-weight: 700;
-}
-
-.c-paper h3 {
-  margin: 0 0 var(--s-3);
+.c-paper .authors {
+  margin-bottom: var(--s-3);
+  color: var(--fg-2);
 }
 .mono-link {
-  color: var(--fg-3);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 
-.c-list {
+/* Item rows: title and metadata share a baseline; on phones the metadata
+   drops below the title as a mono line. Hairlines between rows. */
+.items {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.c-list li {
-  padding: 0.6rem 0;
+.item {
+  padding-block: var(--s-4);
 }
-.c-list li + li {
-  border-top: var(--hair);
-}
-.muted {
-  color: var(--fg-3);
-}
-
-.c-projects {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.c-projects li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.15rem 1rem;
-  padding: 1rem 0;
-}
-.c-projects li:first-child,
-.c-list li:first-child {
+.item:first-child {
   padding-top: 0;
 }
-.c-projects li + li {
+.item + .item {
   border-top: var(--hair);
 }
-.c-projects h4 {
+.item-head {
+  margin-bottom: var(--s-2);
+}
+.item-title {
   margin: 0;
 }
-.c-projects h4 a {
-  text-decoration: none;
-}
-.c-projects p {
-  grid-column: 1;
-  margin: 0;
+.item-meta {
+  display: block;
+  margin-top: var(--s-1);
   color: var(--fg-3);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.c-projects .role {
-  margin-left: var(--s-3);
+.item p {
+  margin: 0;
+  color: var(--fg-2);
+}
+.role {
+  display: block;
+  margin-top: var(--s-1);
   color: var(--work);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
   letter-spacing: 0;
 }
-.c-projects .lang {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--fg-3);
-  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+@media (min-width: 640px) {
+  .item-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--s-4);
+  }
+  .item-meta {
+    margin: 0;
+    text-align: right;
+  }
+  .role {
+    display: inline;
+    margin: 0 0 0 var(--s-3);
+  }
 }
 
 /* ---------- Motion (only when motion is welcome) ----------

@@ -249,7 +249,7 @@ export const entries: Entry[] = [
     links: [gh('forgetting-harry-potter')],
     commitMsg: 'feat: make Llama forget Harry Potter with SAEs',
     art: 'forgetting',
-    section: 'ai-ml',
+    section: 'research',
     title: 'Forgetting Harry Potter',
     lang: 'Python',
     summary:
@@ -335,7 +335,7 @@ export const entries: Entry[] = [
     links: [gh('lma-sae-rag-proj')],
     commitMsg: 'feat: gate RAG retrieval with SAE features',
     art: 'rag',
-    section: 'ai-ml',
+    section: 'research',
     title: 'SAE-gated RAG',
     lang: 'Python',
     summary:

@@ -1,0 +1,34 @@
+---
+// One row in a Classic list: title (+ role), right-hand metadata that shares
+// the title's baseline (below the title on phones), then a one-line summary.
+import Arrow from './Arrow.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  role?: string; // Experience: shown inline in --work
+  meta?: string; // tech tag, date or result
+  summary?: string;
+}
+const { title, href, role, meta, summary } = Astro.props;
+---
+
+<li class="item">
+  <div class="item-head">
+    <h4 class="item-title">
+      {
+        href ? (
+          <a href={href}>
+            {title}
+            <Arrow />
+          </a>
+        ) : (
+          title
+        )
+      }
+      {role && <span class="role">{role}</span>}
+    </h4>
+    {meta && <span class="item-meta">{meta}</span>}
+  </div>
+  {summary && <p>{summary}</p>}
+</li>

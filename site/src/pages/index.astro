@@ -4,6 +4,7 @@ import Arrow from '../components/Arrow.astro';
 // The timeline lives at /timeline/.
 import Base from '../layouts/Base.astro';
 import ClassicSection from '../components/ClassicSection.astro';
+import ItemRow from '../components/ItemRow.astro';
 import ContactLinks from '../components/ContactLinks.astro';
 import { awards, site } from '../data/timeline';
 import { url } from '../lib/url';
@@ -42,27 +43,26 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       </div>
     </nav>
 
-    <ClassicSection {...byId['c-about']}>
-      <div class="about">
-        <img
-          class="portrait"
-          src={url('gopal.jpg')}
-          width="460"
-          height="460"
-          alt="Portrait of Gopal Kataria"
-          fetchpriority="high"
-        />
-        <div class="about-text">
-          <p class="lede"><strong>{site.name}.</strong> {site.heroText}</p>
-          {site.about.map((line) => <p>{line}</p>)}
-        </div>
+    <section class="c-sec c-hero" id="c-about" aria-labelledby="c-about-h">
+      <h1 class="t-hero" id="c-about-h">{site.name}</h1>
+      <img
+        class="portrait"
+        src={url('gopal.jpg')}
+        width="460"
+        height="460"
+        alt="Portrait of Gopal Kataria"
+        fetchpriority="high"
+      />
+      <p class="t-lead tagline">{site.heroText}</p>
+      <div class="facts">
+        {site.about.map((line) => <p>{line}</p>)}
       </div>
       <p class="switch">
         <a class="btn" href={url('timeline/')}>
           see it as a timeline <Arrow kind="to" />
         </a>
       </p>
-    </ClassicSection>
+    </section>
 
     <ClassicSection {...byId['c-research']}>
       {
@@ -80,13 +80,10 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
         ))
       }
       <h3 class="label sec-label">research/branch</h3>
-      <ul class="c-list">
+      <ul class="items">
         {
           researchWork.map((e) => (
-            <li>
-              <a href={e.links?.[0]?.href}>{e.title}</a>
-              <span class="muted"> — {e.text}</span>
-            </li>
+            <ItemRow title={e.title ?? e.id} href={e.links?.[0]?.href} meta={e.lang} summary={e.summary ?? e.text} />
           ))
         }
       </ul>
@@ -97,22 +94,9 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
         projectGroups.map((g) => (
           <div class="c-group">
             <h3 class="label sec-label">{g.label}</h3>
-            <ul class="c-projects">
+            <ul class="items">
               {g.items.map((p) => (
-                <li>
-                  <h4>
-                    {p.href ? (
-                      <a href={p.href}>
-                        {p.name}
-                        <Arrow />
-                      </a>
-                    ) : (
-                      p.name
-                    )}
-                  </h4>
-                  <p>{p.summary}</p>
-                  {p.lang && <span class="lang">{p.lang}</span>}
-                </li>
+                <ItemRow title={p.name} href={p.href} meta={p.lang} summary={p.summary} />
               ))}
             </ul>
           </div>
@@ -121,33 +105,18 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
     </ClassicSection>
 
     <ClassicSection {...byId['c-experience']}>
-      <ul class="c-projects">
+      <ul class="items">
         {
           experience.map((e) => (
-            <li class:list={{ featured: e.featured }}>
-              <h4>
-                {e.org}
-                {e.role && <span class="role">{e.role}</span>}
-              </h4>
-              <p>{e.summary}</p>
-              <span class="lang">{e.period ?? e.year}</span>
-            </li>
+            <ItemRow title={e.org!} role={e.role} meta={e.period ?? String(e.year)} summary={e.summary} />
           ))
         }
       </ul>
     </ClassicSection>
 
     <ClassicSection {...byId['c-hackathons']}>
-      <ul class="c-projects">
-        {
-          awards.map((a) => (
-            <li>
-              <h4>{a.event}</h4>
-              {a.note && <p>{a.note}</p>}
-              <span class="lang">{a.result}</span>
-            </li>
-          ))
-        }
+      <ul class="items">
+        {awards.map((a) => <ItemRow title={a.event} meta={a.result} summary={a.note} />)}
       </ul>
     </ClassicSection>
 
