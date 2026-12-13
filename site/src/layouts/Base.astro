@@ -39,7 +39,7 @@ const favicon =
     <meta name="theme-color" content="#0F0E0D" />
     <link rel="icon" href={favicon} />
     <script is:inline>
-      document.documentElement.classList.add('js');
+      document.documentElement.classList.add('js', 'intro');
       // Touch-first device? Width alone misjudges broad foldables/tablets.
       (function () {
         var d = document.documentElement;
@@ -87,6 +87,7 @@ const favicon =
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
       import { destroySmoothScroll, initSmoothScroll } from '../scripts/smooth';
+      import { destroyElastic, initElastic } from '../scripts/elastic';
 
       let cleanupNav: (() => void) | undefined;
       let initializedForSwap = false;
@@ -94,6 +95,7 @@ const favicon =
       const initPage = (instantInView: boolean) => {
         initFold();
         initSmoothScroll();
+        initElastic();
         initMotion(instantInView);
         cleanupNav?.();
         cleanupNav = trackSections(document);
@@ -105,6 +107,7 @@ const favicon =
         cleanupNav = undefined;
         cleanupMotion();
         destroySmoothScroll();
+        destroyElastic();
         document.documentElement.style.scrollBehavior = 'auto';
         e.newDocument.documentElement.classList.add('js');
         const device = document.documentElement.getAttribute('data-device');

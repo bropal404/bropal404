@@ -72,7 +72,7 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
 ---
 
 <svg
-  class:list={['thumb', 'art', { 'art-keep': name === 'changepoint' }]}
+  class:list={['thumb', 'art', `art-${name}`, { 'art-keep': name === 'changepoint' }]}
   viewBox="0 0 160 90"
   preserveAspectRatio="xMidYMid meet"
   width="640"
@@ -273,7 +273,7 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
       <g>
         <path d="M16 76H144" />
         <path d="M24 76Q44 16 64 76Q84 30 104 76Q118 52 132 76" stroke-dasharray="2 4" />
-        <circle cx="84" cy="53" r="6" stroke="var(--a)" />
+        <circle class="ball" cx="0" cy="-6" r="6" stroke="var(--a)" />
       </g>
     )
   }

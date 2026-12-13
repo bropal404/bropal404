@@ -1,12 +1,13 @@
 ---
 import { site } from '../data/timeline';
 import { url } from '../lib/url';
+import SplitName from './SplitName.astro';
 
 const g = site.heroGuide;
 ---
 
 <header class="hero">
-  <h1>{site.name}</h1>
+  <h1><SplitName text={site.name} /></h1>
   <p>{site.heroText}</p>
   <p class="affil">IIIT Hyderabad</p>
   <p class="guide">

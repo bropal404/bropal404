@@ -4,7 +4,9 @@
 // already good) and for prefers-reduced-motion. Anchor links glide too,
 // honouring scroll-padding-top. Keyboard / scrollbar drags stay native.
 
-const TAU = 95; // ms: the "weight". Larger = floatier.
+import { pull, stretched } from './elastic';
+
+const TAU = 150; // ms: the "weight". Larger = floatier.
 
 let cleanup: (() => void) | undefined;
 
@@ -56,8 +58,16 @@ export function initSmoothScroll() {
     if (inScrollable(e.target as Element)) return;
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+    const dy = e.deltaY * unit;
     if (!raf) target = pos = scrollY;
-    target = clamp(target + e.deltaY * unit);
+    // At an end (or already stretched): the wheel stretches the page instead.
+    const raw = target + dy;
+    const atEdge = (raw < 0 && pos < 1) || (raw > max() && pos > max() - 1);
+    if (atEdge || stretched()) {
+      pull(stretched() ? dy : raw - clamp(raw));
+      if (stretched()) return;
+    }
+    target = clamp(raw);
     run();
   };
 

@@ -4,7 +4,7 @@
 
 const GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789/_-·';
 
-function createScrambler() {
+export function createScrambler() {
   const active = new Map<HTMLElement, { raf: number; target: string }>();
 
   const cancel = (el: HTMLElement) => {

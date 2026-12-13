@@ -1621,6 +1621,258 @@ html[data-device='mobile'] .c-hero {
   }
 }
 
+/* ---------- Ambient & entrance animation ----------
+   Everything below is decoration: under prefers-reduced-motion the global
+   rule at the end of this file switches it off and the static state shows. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-ish, for entrances */
+}
+
+/* The name: letters rise out of their word's clip box, first load only
+   (html.intro is set by the head script and never carried across swaps). */
+.split .w {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.split .ch {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.intro .split .ch {
+    animation: ch-rise 1000ms var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i) * 32ms);
+  }
+  html.intro .c-hero .portrait-frame {
+    animation: portrait-in 1100ms var(--ease-out) 260ms both;
+  }
+}
+@keyframes ch-rise {
+  from {
+    transform: translateY(110%) rotate(6deg);
+  }
+}
+@keyframes portrait-in {
+  from {
+    clip-path: circle(0% at 50% 50%);
+    scale: 0.92;
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+/* Portrait: the image itself is clipped round (the frame no longer clips,
+   so the intro reveal and focus outline aren't cut). */
+.portrait-frame {
+  position: relative;
+  overflow: visible;
+}
+.portrait {
+  border-radius: 50%;
+}
+
+/* Arrows nudge in their direction on hover; icons lift. */
+.arrow {
+  transition: transform var(--t-fast) var(--ease);
+}
+.icons svg {
+  transition:
+    transform var(--t-base) var(--ease-out),
+    color var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .arrow-to {
+    transform: translateX(2px);
+  }
+  a:hover > .arrow-out {
+    transform: translate(1.5px, -1.5px);
+  }
+  .icons a:hover svg {
+    transform: translateY(-2px);
+  }
+  .icons a:hover .icon-github {
+    animation: wiggle 500ms var(--ease);
+  }
+  .icons a:hover .flap {
+    stroke-dasharray: 1;
+    animation: redraw 600ms var(--ease-out);
+  }
+}
+@keyframes wiggle {
+  30% {
+    rotate: -12deg;
+  }
+  60% {
+    rotate: 8deg;
+  }
+}
+@keyframes redraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Classic nav: the node that becomes current sends out one ripple. */
+.c-nav-node::after,
+.node::after,
+.foot-node::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--c, var(--main));
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.c-nav a[aria-current='true'] .c-nav-node::after {
+  animation: ripple 900ms var(--ease-out);
+}
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+/* Illustrations: wipe in left to right as the commit reveals, then idle
+   loops (marching dashes, a breathing accent, travelling ball) that only
+   run while the drawing is on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  /* the panel shows straight away; its strokes wait for the draw-in */
+  html.js .art:not([data-drawn]) > * {
+    visibility: hidden;
+  }
+  .art [stroke-dasharray] {
+    animation: march 60s linear infinite;
+  }
+  .art [stroke='var(--a)']:not(.packet, .ball),
+  .art [stroke='var(--a)'] > * {
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .art * {
+    animation-play-state: paused !important;
+  }
+  .art[data-live] * {
+    animation-play-state: running !important;
+  }
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -840; /* a multiple of every dash period in use */
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* Bouncy ball rides its dashed arcs. */
+.art .ball {
+  offset-path: path('M24 76Q44 16 64 76Q84 30 104 76Q118 52 132 76');
+  offset-rotate: 0deg;
+  offset-distance: 58%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art .ball {
+    animation: ride 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+}
+@keyframes ride {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Timeline: nodes pop with a ripple as their commit reveals; the year tag's
+   node pops in; HEAD keeps a slow live pulse. The lanes
+   themselves stay static (scroll-drawn lanes left gaps between rows). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .row[data-reveal] .node {
+    transition:
+      opacity var(--t-base) var(--ease),
+      scale 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html.js .row[data-reveal].in .node::after {
+    animation: ripple 1000ms var(--ease-out) 120ms;
+  }
+  html.js .row.is-head[data-reveal].in .node::after {
+    --c: var(--fg-2);
+    animation: ripple 2600ms var(--ease-out) 400ms infinite;
+  }
+  html.js .row.is-tag[data-reveal]::before {
+    scale: 0;
+    transition: scale 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html.js .row.is-tag[data-reveal].in::before {
+    scale: 1;
+  }
+}
+
+
+/* Footer: the merge node pulses (the branch line itself stays still). */
+@media (prefers-reduced-motion: no-preference) {
+  .foot-node::after {
+    inset: -1.5px;
+    animation: ripple 3s var(--ease-out) 1s infinite;
+  }
+}
+
+/* Arrows trace themselves once their row reveals (and on first load in the
+   header/hero); icons trace their outline, then fill. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] .arrow path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 380ms);
+  }
+  html.js [data-reveal].in .arrow path {
+    stroke-dashoffset: 0;
+  }
+  html.intro .icons .icon :is(path, rect) {
+    stroke: currentColor;
+    stroke-width: 0.8;
+    stroke-dasharray: 1;
+    animation: icon-trace 1600ms var(--ease-out) both;
+  }
+  html.intro .icons li:nth-child(2) .icon :is(path, rect) {
+    animation-delay: 140ms;
+  }
+  html.intro .icons li:nth-child(3) .icon :is(path, rect) {
+    animation-delay: 280ms;
+  }
+  html.intro .icons .icon-email :is(path, rect) {
+    stroke-width: 1.8;
+  }
+}
+@keyframes icon-trace {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
 /* Reduced motion: everything is simply there. */
 @media (prefers-reduced-motion: reduce) {
   *,

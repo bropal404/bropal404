@@ -1,9 +1,101 @@
 // Scroll reveals (Classic sections/rows, Timeline entries/tags) and tooltip dismissal.
 // CSS only hides [data-reveal] under html.js and prefers-reduced-motion: no-preference.
 
+import { createScrambler } from './view';
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let activeObserver: IntersectionObserver | undefined;
 let globalsBound = false;
+let artObserver: IntersectionObserver | undefined;
+let labelObserver: IntersectionObserver | undefined;
+const scrambler = createScrambler();
+
+/** Illustrations only run their idle loops while on screen (data-live). */
+function liveArt(root: ParentNode) {
+  if (reduced() || !('IntersectionObserver' in window)) return;
+  artObserver = new IntersectionObserver(
+    (seen) => seen.forEach((e) => e.target.toggleAttribute('data-live', e.isIntersecting)),
+    { rootMargin: '10% 0px' },
+  );
+  root.querySelectorAll('.art').forEach((el) => artObserver?.observe(el));
+}
+
+/** Illustrations draw themselves: outlines trace on stroke by stroke (in
+ *  screen px, since strokes are non-scaling), dashed guides and dots pop in
+ *  after, and the accent element is traced last. Runs once per drawing. */
+let drawObserver: IntersectionObserver | undefined;
+const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+function draw(svg: SVGSVGElement) {
+  const scale = svg.getScreenCTM()?.a ?? 1;
+  const shapes = [...svg.querySelectorAll<SVGGeometryElement>('path, rect, circle, line, polyline, ellipse')];
+  const isAccent = (el: Element) => el.closest('[stroke="var(--a)"]') !== null;
+  const order = [...shapes.filter((el) => !isAccent(el)), ...shapes.filter(isAccent)];
+  let t = 280; // let the row's fade finish first
+  for (const el of order) {
+    const cs = getComputedStyle(el);
+    const stroked = cs.stroke !== 'none' && cs.strokeDasharray === 'none';
+    const accent = isAccent(el);
+    if (stroked && typeof el.getTotalLength === 'function') {
+      const len = Math.max(1, el.getTotalLength() * scale);
+      const dur = Math.min(1900, 700 + len * 1.4) * (accent ? 1.25 : 1);
+      el.animate(
+        [
+          { strokeDasharray: `${len} ${len}`, strokeDashoffset: len },
+          { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 },
+        ],
+        { duration: dur, delay: t + (accent ? 350 : 0), easing: EASE, fill: 'backwards' },
+      );
+      t += accent ? 120 : Math.min(220, 90 + len * 0.15);
+    } else {
+      el.style.transformBox = 'fill-box';
+      el.style.transformOrigin = 'center';
+      el.animate(
+        [
+          { opacity: 0, transform: 'scale(0.2)' },
+          { opacity: 1, transform: 'scale(1)' },
+        ],
+        { duration: 620, delay: t, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' },
+      );
+      t += 22;
+    }
+  }
+  svg.setAttribute('data-drawn', '');
+}
+function drawArt(root: ParentNode) {
+  const arts = [...root.querySelectorAll<SVGSVGElement>('.art:not([data-drawn])')];
+  if (reduced() || !('IntersectionObserver' in window) || !('animate' in Element.prototype)) {
+    arts.forEach((a) => a.setAttribute('data-drawn', ''));
+    return;
+  }
+  drawObserver = new IntersectionObserver(
+    (seen) => {
+      for (const e of seen) {
+        if (!e.isIntersecting || (e.target as Element).getBoundingClientRect().width === 0) continue;
+        drawObserver?.unobserve(e.target);
+        draw(e.target as SVGSVGElement);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  arts.forEach((a) => drawObserver?.observe(a));
+}
+
+/** Path-style labels (aria-hidden) decode once as they scroll in. */
+function scrambleLabels(root: ParentNode) {
+  if (reduced() || !('IntersectionObserver' in window)) return;
+  labelObserver = new IntersectionObserver(
+    (seen) => {
+      for (const e of seen) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        labelObserver?.unobserve(el);
+        scrambler.run(el, el.textContent ?? '', 420);
+      }
+    },
+    { threshold: 1 },
+  );
+  root.querySelectorAll('.sec-label[aria-hidden], .foot-label').forEach((el) => labelObserver?.observe(el));
+}
 
 /** Mark [data-reveal] elements with .in as they scroll into view. */
 export function reveal(root: ParentNode = document, instantInView = false) {
@@ -64,6 +156,13 @@ function bindGlobals() {
 export function cleanupMotion() {
   activeObserver?.disconnect();
   activeObserver = undefined;
+  artObserver?.disconnect();
+  drawObserver?.disconnect();
+  drawObserver = undefined;
+  artObserver = undefined;
+  labelObserver?.disconnect();
+  labelObserver = undefined;
+  scrambler.cancelAll();
 }
 
 export function initMotion(instantInView = false) {
@@ -71,4 +170,7 @@ export function initMotion(instantInView = false) {
   bindGlobals();
   syncScrolled();
   reveal(document, instantInView);
+  liveArt(document);
+  drawArt(document);
+  scrambleLabels(document);
 }

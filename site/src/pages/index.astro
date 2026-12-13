@@ -3,6 +3,7 @@ import Arrow from '../components/Arrow.astro';
 // Classic view (the default landing page): the same data, section by section.
 // The timeline lives at /timeline/.
 import Base from '../layouts/Base.astro';
+import SplitName from '../components/SplitName.astro';
 import ClassicSection from '../components/ClassicSection.astro';
 import ItemRow from '../components/ItemRow.astro';
 import { awards, site } from '../data/timeline';
@@ -45,7 +46,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
     </nav>
 
     <section class="c-sec c-hero" id="c-about" aria-labelledby="c-about-h">
-      <h1 class="t-hero" id="c-about-h">{site.name}</h1>
+      <h1 class="t-hero" id="c-about-h"><SplitName text={site.name} /></h1>
       <div class="portrait-frame" data-reveal style="--reveal-delay:40ms">
         <img
           class="portrait"
