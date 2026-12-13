@@ -861,33 +861,157 @@ h4 a {
 .art * {
   vector-effect: non-scaling-stroke;
 }
-/* LAN transfer: the packet travels the arc between the two laptops. */
+/* LAN transfer: the packet rests mid-arc in the still frame. */
 .art .packet {
   transform: translate(80px, 28px);
-  animation: packet 4s var(--ease) infinite alternate;
 }
-@keyframes packet {
-  0% {
-    transform: translate(34px, 50px);
-  }
-  25% {
-    transform: translate(57px, 33.5px);
-  }
-  50% {
-    transform: translate(80px, 28px);
-  }
-  75% {
-    transform: translate(103px, 33.5px);
-  }
-  100% {
-    transform: translate(126px, 50px);
-  }
+/* Phone: the drawing is a small thumbnail under the text; a tap opens it
+   large in a dialog (scripts/art-zoom.ts). Tablets and up keep it inline. */
+.art-slot {
+  position: relative;
 }
-/* Very small screens: keep only the change-point drawing. */
-@media (max-width: 379px) {
-  .thumb:not(.art-keep) {
+.art-open,
+.art-close,
+.art-dialog {
+  display: none;
+}
+@media (max-width: 639px) {
+  .art-slot {
+    width: 9.5rem;
+    aspect-ratio: 16 / 9;
+  }
+  .art-slot > .thumb {
+    max-height: none;
+  }
+  html.js .art-open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-box);
+    background: transparent;
+    color: var(--fg-3-text);
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.js .art-open:active {
+    border-color: var(--line-2);
+  }
+  /* 44px tap target around the thumbnail */
+  html.js .art-open::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  html.js .art-dialog {
     display: none;
   }
+  html.js .art-dialog[open] {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    animation: art-in var(--t-base) var(--ease);
+  }
+  .art-dialog::backdrop {
+    background: rgb(15 14 13 / 0.92);
+  }
+  .art-stage {
+    width: min(calc(100vw - 2 * var(--s-3)), calc((100dvh - 8rem) * 16 / 9));
+  }
+  .art-stage > .thumb {
+    max-height: none;
+    border: var(--hair);
+  }
+  .art-dialog[open] .art-close {
+    position: absolute;
+    top: max(var(--s-2), env(safe-area-inset-top));
+    right: var(--s-2);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+  html.art-open-lock {
+    overflow: hidden;
+  }
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-dialog[open] {
+    animation: none;
+  }
+}
+
+/* Back-to-top button */
+.to-top {
+  position: fixed;
+  z-index: 20;
+  right: max(var(--s-3), env(safe-area-inset-right));
+  bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--bg-2);
+  color: var(--fg-2);
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity var(--t-base) var(--ease),
+    translate var(--t-base) var(--ease),
+    color var(--t-fast) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.to-top[hidden] {
+  display: none;
+}
+.to-top.show {
+  opacity: 1;
+  translate: 0;
+}
+.to-top:focus-visible {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .to-top:hover {
+    color: var(--fg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition: none;
+  }
+}
+html:not(.js) .to-top {
+  display: none;
 }
 
 
@@ -1745,19 +1869,104 @@ html[data-device='mobile'] .c-hero {
   }
 }
 
-/* Illustrations: wipe in left to right as the commit reveals, then idle
-   loops (marching dashes, a breathing accent, travelling ball) that only
-   run while the drawing is on screen. */
+/* Illustrations: each draws itself in once (scripts/motion.ts), then loops
+   while on screen. Loops start when the draw-in ends ([data-ready]) and pause
+   off screen ([data-live] missing). Stateful loops live in
+   scripts/art-loops.ts; the rest are the keyframes below. Without JS or with
+   reduced motion, the base rules here are each drawing's still frame. */
+.art-forgetting {
+  --hot: #e07b6c; /* exception to the one-accent rule: see Art.astro */
+}
+.art-osdg {
+  --blue: var(--proj); /* exception: teacher blue, students green */
+  --green: var(--work);
+}
+.art-landrop :is(.ld-file-r, .ld-check) {
+  opacity: 0;
+}
+.art-landrop .ld-file-l {
+  opacity: 0.3; /* sending */
+}
+.art-landrop .ld-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0.5);
+}
+.art-landrop .ld-bar-r {
+  transform-origin: right center;
+  opacity: 0;
+}
+.art-forgetting .fg-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.art-forgetting .fg-x,
+.art-green :is(.g-leaf, .g-qleaf) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.art-green .g-leaf:not(.g-near) {
+  opacity: 0.4;
+}
+.art-green .g-near {
+  transform: scale(1.6);
+}
+.art-rag :is(.rg-ret .rg-off, .rg-dir .rg-on, .rg-cap-dir) {
+  opacity: 0;
+}
+.art-gateway .gw-req {
+  opacity: 0;
+}
+.art-gateway .gw-still {
+  opacity: 1;
+  transform: translate(calc(16px + var(--k) * 22px), calc(var(--sy) * 0.6));
+}
+.art-gateway .gw-load {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: scaleY(1.15);
+}
+.art-dfl .df-arm {
+  transform-origin: 144px 43px;
+}
+.art-osdg .os-pen {
+  transform-origin: 24px 36px;
+}
+.art-osdg .os-cur {
+  transform: translateX(36px);
+}
+.art-osdg .os-clip {
+  transform-origin: 50px 0;
+}
+.art-osdg .os-hand {
+  transform-origin: 108px 76px;
+}
+.art-ecell .ec-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.art-ecell .ec-clip {
+  transform-origin: 56px 0;
+}
+.art-ecell .ec-rocket {
+  transform: translateY(-16px); /* still frame: lifting off */
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* the panel shows straight away; its strokes wait for the draw-in */
   html.js .art:not([data-drawn]) > * {
     visibility: hidden;
   }
-  .art [stroke-dasharray] {
+  /* loop-only parts appear once the draw-in has finished */
+  html.js .art:not([data-ready]) [data-loop] {
+    visibility: hidden;
+  }
+  /* the older drawings keep their idle loops */
+  .art:is(.art-bouncy, .art-covid, .art-bf, .art-landrop) [stroke-dasharray] {
     animation: march 60s linear infinite;
   }
-  .art [stroke='var(--a)']:not(.packet, .ball),
-  .art [stroke='var(--a)'] > * {
+  .art:is(.art-bouncy, .art-covid, .art-bf) [stroke='var(--a)']:not(.ball),
+  .art:is(.art-bouncy, .art-covid, .art-bf) [stroke='var(--a)'] > * {
     animation: breathe 2.8s ease-in-out infinite;
   }
   .art * {
@@ -1765,6 +1974,113 @@ html[data-device='mobile'] .c-hero {
   }
   .art[data-live] * {
     animation-play-state: running !important;
+  }
+
+  /* tts: the spectrogram scrolls under a fixed playhead */
+  .art-tts[data-ready] .tts-strip {
+    animation: tts-scroll 6.67s linear infinite;
+  }
+  /* forgetting: the caret blinks */
+  .art-forgetting[data-ready] .fg-caret {
+    animation: blink 1s steps(1) infinite;
+  }
+  /* landrop: one 8s cycle = there and back (the packet's old 4s alternate),
+     entered 2s in, so the loop picks up from the mid-arc still frame */
+  .art-landrop[data-ready] .packet {
+    animation: packet 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-bar-l {
+    animation: ld-bar-l 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-bar-r {
+    animation: ld-bar-r 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-file-l {
+    animation: ld-file-l 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-file-r {
+    animation: ld-file-r 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-check-l {
+    animation: ld-check-l 8s linear -2s infinite;
+  }
+  .art-landrop[data-ready] .ld-check-r {
+    animation: ld-check-r 8s linear -2s infinite;
+  }
+  /* rag: retrieve and no-retrieve alternate every 3s */
+  .art-rag[data-ready] :is(.rg-ret .rg-on, .rg-dir .rg-off, .rg-cap-ret) {
+    animation: rg-a 6s var(--ease) infinite;
+  }
+  .art-rag[data-ready] :is(.rg-ret .rg-off, .rg-dir .rg-on, .rg-cap-dir) {
+    animation: rg-b 6s var(--ease) infinite;
+  }
+  .art-rag[data-ready] .rg-doc {
+    animation: rg-doc 6s var(--ease) calc(var(--i) * 0.1s) infinite;
+  }
+  /* gateway: scan, a growing flood of requests, overload, reset */
+  .art-gateway[data-ready] .gw-scan {
+    animation: gw-scan 1.4s ease-in-out infinite alternate;
+  }
+  .art-gateway[data-ready] .gw-req {
+    animation: gw-req 6s linear var(--d) infinite backwards;
+  }
+  .art-gateway[data-ready] .gw-load {
+    animation: gw-load 6s var(--ease) infinite;
+  }
+  .art-gateway[data-ready] .gw-server {
+    animation: gw-shake 6s linear infinite;
+  }
+  .art-gateway[data-ready] .gw-alert {
+    animation: gw-alert 6s linear infinite;
+  }
+  /* dfl: the portal reflows; the student keeps pointing at the accent card */
+  .art-dfl[data-ready] .df-c1 {
+    animation: df-c1 9s var(--ease) infinite;
+  }
+  .art-dfl[data-ready] .df-c2 {
+    animation: df-c2 9s var(--ease) infinite;
+  }
+  .art-dfl[data-ready] .df-c3 {
+    animation: df-c3 9s var(--ease) infinite;
+  }
+  .art-dfl[data-ready] .df-arm {
+    animation: df-arm 9s var(--ease) infinite;
+  }
+  /* osdg: the teacher types a command, students nod, one raises a hand */
+  .art-osdg[data-ready] .os-clip {
+    animation: os-type 8s linear infinite;
+  }
+  .art-osdg[data-ready] .os-cur {
+    animation: os-cur 8s linear infinite;
+  }
+  .art-osdg[data-ready] .os-blink {
+    animation: blink 0.9s steps(1) infinite;
+  }
+  .art-osdg[data-ready] .os-pen {
+    animation: os-pen 8s ease-in-out infinite;
+  }
+  .art-osdg[data-ready] .os-head {
+    animation: os-nod 8s ease-in-out calc(var(--i) * 0.35s) infinite;
+  }
+  .art-osdg[data-ready] .os-hand {
+    animation: os-hand 8s var(--ease) infinite;
+  }
+  /* ecell: idea -> growth -> launch. Entered 4.8s in (68%), which is the
+     still frame: bulb lit, chart full, rocket lifting off. */
+  .art-ecell[data-ready] .ec-rays {
+    animation: ec-rays 7s linear -4.8s infinite;
+  }
+  .art-ecell[data-ready] .ec-bar {
+    animation: ec-bar 7s var(--ease) calc(var(--i) * 0.25s - 4.8s) infinite;
+  }
+  .art-ecell[data-ready] .ec-clip {
+    animation: ec-trend 7s var(--ease) -4.8s infinite;
+  }
+  .art-ecell[data-ready] .ec-rocket {
+    animation: ec-rocket 7s linear -4.8s infinite;
+  }
+  .art-ecell[data-ready] .ec-flame {
+    animation: ec-flame 7s linear -4.8s infinite;
   }
 }
 @keyframes march {
@@ -1775,6 +2091,582 @@ html[data-device='mobile'] .c-hero {
 @keyframes breathe {
   50% {
     opacity: 0.45;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes tts-scroll {
+  to {
+    transform: translateX(-120px); /* one period: 48 bars × 2.5 */
+  }
+}
+/* The packet's path is unchanged: x is linear along the arc, eased per
+   quarter as before; the return leg uses the time-reversed easing that the
+   old `alternate` gave it. */
+@keyframes packet {
+  0% {
+    transform: translate(34px, 50px);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  12.5% {
+    transform: translate(57px, 33.5px);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  25% {
+    transform: translate(80px, 28px);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  37.5% {
+    transform: translate(103px, 33.5px);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  50% {
+    transform: translate(126px, 50px);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  62.5% {
+    transform: translate(103px, 33.5px);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  75% {
+    transform: translate(80px, 28px);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  87.5% {
+    transform: translate(57px, 33.5px);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  100% {
+    transform: translate(34px, 50px);
+  }
+}
+@keyframes ld-bar-l {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  12.5% {
+    transform: scaleX(0.25);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  25% {
+    transform: scaleX(0.5);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  37.5% {
+    transform: scaleX(0.75);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  56%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes ld-bar-r {
+  0%,
+  50% {
+    transform: scaleX(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  62.5% {
+    transform: scaleX(0.25);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  75% {
+    transform: scaleX(0.5);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  87.5% {
+    transform: scaleX(0.75);
+    animation-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+  97% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes ld-file-l {
+  0%,
+  4% {
+    opacity: 1;
+  }
+  10%,
+  50% {
+    opacity: 0.3;
+  }
+  54%,
+  94% {
+    opacity: 0;
+  }
+  98%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ld-file-r {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  48%,
+  54% {
+    opacity: 1;
+  }
+  60%,
+  96% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ld-check-l {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  13%,
+  98% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ld-check-r {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  51%,
+  58% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rg-a {
+  0%,
+  42%,
+  95%,
+  100% {
+    opacity: 1;
+  }
+  48%,
+  89% {
+    opacity: 0;
+  }
+}
+@keyframes rg-b {
+  0%,
+  42%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+  48%,
+  89% {
+    opacity: 1;
+  }
+}
+@keyframes rg-doc {
+  0%,
+  40% {
+    transform: none;
+    opacity: 1;
+  }
+  47%,
+  88% {
+    transform: translate(-6px, 6px);
+    opacity: 0;
+  }
+  89% {
+    transform: translate(10px, -6px);
+    opacity: 0;
+  }
+  97%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes gw-scan {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}
+@keyframes gw-req {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  2% {
+    opacity: 1;
+  }
+  6% {
+    transform: translate(14px, var(--sy));
+  }
+  10% {
+    transform: translate(34px, 1px);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(66px, var(--dy));
+  }
+  16.5%,
+  100% {
+    opacity: 0;
+    transform: translate(66px, var(--dy));
+  }
+}
+@keyframes gw-load {
+  0% {
+    transform: scaleY(0.06);
+  }
+  20% {
+    transform: scaleY(0.14);
+  }
+  36% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(0.5);
+  }
+  62% {
+    transform: scaleY(0.75);
+  }
+  70% {
+    transform: scaleY(0.95);
+  }
+  76%,
+  90% {
+    transform: scaleY(1.22);
+  }
+  97%,
+  100% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes gw-shake {
+  0%,
+  75%,
+  88%,
+  100% {
+    transform: none;
+  }
+  77%,
+  81%,
+  85% {
+    transform: translateX(-1.3px);
+  }
+  79%,
+  83%,
+  87% {
+    transform: translateX(1.3px);
+  }
+}
+@keyframes gw-alert {
+  0%,
+  74%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+  76%,
+  84%,
+  91% {
+    opacity: 1;
+  }
+  80%,
+  88% {
+    opacity: 0.15;
+  }
+}
+@keyframes df-c1 {
+  0%,
+  27%,
+  100% {
+    x: 36px;
+    y: 25px;
+    width: 24px;
+    height: 36px;
+  }
+  33%,
+  60% {
+    x: 36px;
+    y: 25px;
+    width: 80px;
+    height: 10px;
+  }
+  66%,
+  93% {
+    x: 36px;
+    y: 25px;
+    width: 56px;
+    height: 36px;
+  }
+}
+@keyframes df-c2 {
+  0%,
+  27%,
+  100% {
+    x: 64px;
+    y: 25px;
+    width: 24px;
+    height: 36px;
+  }
+  33%,
+  60% {
+    x: 36px;
+    y: 38px;
+    width: 80px;
+    height: 10px;
+  }
+  66%,
+  93% {
+    x: 96px;
+    y: 45px;
+    width: 20px;
+    height: 16px;
+  }
+}
+@keyframes df-c3 {
+  0%,
+  27%,
+  100% {
+    x: 92px;
+    y: 25px;
+    width: 24px;
+    height: 36px;
+  }
+  33%,
+  60% {
+    x: 36px;
+    y: 51px;
+    width: 80px;
+    height: 10px;
+  }
+  66%,
+  93% {
+    x: 96px;
+    y: 25px;
+    width: 20px;
+    height: 16px;
+  }
+}
+@keyframes df-arm {
+  0%,
+  27%,
+  100% {
+    transform: rotate(0deg);
+  }
+  33%,
+  60% {
+    transform: rotate(-11deg);
+  }
+  66%,
+  93% {
+    transform: rotate(15deg);
+  }
+}
+@keyframes os-type {
+  0%,
+  10% {
+    transform: scaleX(1);
+  }
+  12% {
+    transform: scaleX(0);
+  }
+  15% {
+    transform: scaleX(0);
+    animation-timing-function: steps(8, jump-end);
+  }
+  55%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes os-cur {
+  0%,
+  10% {
+    transform: translateX(36px);
+  }
+  12% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(0);
+    animation-timing-function: steps(8, jump-end);
+  }
+  55%,
+  100% {
+    transform: translateX(36px);
+  }
+}
+@keyframes os-pen {
+  0%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  30%,
+  40%,
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes os-nod {
+  0%,
+  58%,
+  64%,
+  70%,
+  100% {
+    transform: none;
+  }
+  61%,
+  67% {
+    transform: translateY(2.2px);
+  }
+}
+@keyframes os-hand {
+  0%,
+  8% {
+    transform: none;
+    opacity: 1;
+  }
+  12%,
+  70% {
+    transform: rotate(-150deg) scaleY(0.5);
+    opacity: 0;
+  }
+  77%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ec-rays {
+  0%,
+  3% {
+    opacity: 0;
+  }
+  4%,
+  7%,
+  94% {
+    opacity: 1;
+  }
+  5.5% {
+    opacity: 0.2;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ec-bar {
+  0%,
+  12% {
+    transform: scaleY(0.06);
+  }
+  24%,
+  90% {
+    transform: scaleY(1);
+  }
+  97%,
+  100% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes ec-trend {
+  0%,
+  16% {
+    transform: scaleX(0);
+  }
+  40%,
+  92% {
+    transform: scaleX(1);
+  }
+  97%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes ec-rocket {
+  0%,
+  52% {
+    transform: none;
+    opacity: 1;
+  }
+  54%,
+  58% {
+    transform: translateX(-0.8px);
+  }
+  56% {
+    transform: translateX(0.8px);
+  }
+  60% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  68% {
+    transform: translateY(-16px);
+    animation-timing-function: cubic-bezier(0.3, 0, 1, 1);
+  }
+  80% {
+    transform: translateY(-100px);
+    opacity: 1;
+  }
+  81%,
+  86% {
+    transform: none;
+    opacity: 0;
+  }
+  94%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ec-flame {
+  0%,
+  53% {
+    opacity: 0;
+  }
+  55%,
+  57.5%,
+  80% {
+    opacity: 1;
+  }
+  56.5% {
+    opacity: 0.3;
+  }
+  81%,
+  100% {
+    opacity: 0;
   }
 }
 /* Bouncy ball rides its dashed arcs. */

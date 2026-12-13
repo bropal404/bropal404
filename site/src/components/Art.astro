@@ -1,9 +1,46 @@
 ---
 // Inline SVG illustrations, one per commit, drawn in the style of the SAE
 // unlearning panel: thin 1.5px grey strokes on the --bg-2 panel (the panel is
-// the element's CSS background), no clip-art fills, and exactly ONE element
-// in the commit's lane colour (--a). 16:9, no <text>.
+// the element's CSS background), no clip-art fills, 16:9.
+//
+// Colour: each drawing has ONE element in the commit's lane colour (--a),
+// EXCEPT these deliberate exceptions, where colour carries the story:
+//   - green:      leaves are muted green / orange / red, because the KNN
+//                 classes ARE colours (the query leaf takes the majority one).
+//   - forgetting: the ablated "Potter" features and the changed letters of
+//                 "Perry Hotter" are red, to show what unlearning removed.
+//   - osdg:       a blue teacher and green students, to tell mentor from
+//                 mentees at thumbnail size.
+// Text: no <text> elements, except in lm (Devanagari output) and forgetting
+// (the model's output). Both are aria-hidden; the svg's aria-label describes
+// them. rag's caption is drawn with stroked letter paths instead.
+//
+// Motion: after the one-time draw-in (scripts/motion.ts), every drawing loops
+// while it is on screen. Simple loops are CSS keyframes in site.css, gated on
+// [data-ready]; stateful ones (changepoint, codec, lm, green, forgetting) run
+// in scripts/art-loops.ts. Elements marked data-loop only exist for the loop:
+// the draw-in skips them and they show once the drawing is ready. The markup
+// below is always a complete still frame (no JS, reduced motion).
 import type { ArtKey } from '../data/timeline';
+import {
+  AFTER,
+  BARS,
+  CP,
+  GRID as G,
+  LEAF,
+  LEAF_COLORS,
+  PHRASES,
+  POTTER,
+  SPEC,
+  cellStripes,
+  changepoint,
+  glyph,
+  knn,
+  leaves,
+  rng,
+  waveform,
+  strokeWord,
+} from '../lib/artgen';
 
 interface Props {
   name: ArtKey;
@@ -12,63 +49,55 @@ interface Props {
 const { name, accent } = Astro.props;
 
 const labels: Record<ArtKey, string> = {
-  changepoint: 'A noisy signal whose mean shifts, with a marker at the detected change',
-  tts: 'Text tokens turning into a speech waveform',
-  codec: 'An 8 by 8 block grid with a few blocks coded as bi-level stripes',
-  landrop: 'A file packet travelling between two laptops on the same network',
-  forgetting: 'Feature bars with one feature removed',
-  lm: 'Tokens passing through stacked model layers to a predicted token',
-  rag: 'A query gated three ways: answer, retrieve or abstain',
-  green: 'A scatter of customers with one group selected',
-  gateway: 'Many requests funnelled through one gateway to a server',
-  dfl: 'A web portal with a list of student services',
-  osdg: 'A terminal prompt and a group of people',
-  ecell: 'A stage facing a large audience',
+  changepoint:
+    'A noisy signal scrolls by; its mean shifts up, a running detection statistic climbs past a threshold and a marker drops at the change',
+  tts: 'Text tokens turning into a scrolling speech waveform, with a playhead at the newest bar',
+  codec: 'An 8 by 8 block grid whose cells, coded as bi-level stripes, spell letters A to Z',
+  landrop: 'A file packet travelling between two laptops on the same network, with a progress bar and a check on arrival',
+  forgetting:
+    'Feature bars where the Harry Potter features are removed, turning the model output from Harry Potter into Perry Hotter',
+  lm: 'Tokens passing through an embedding, a transformer block with attention and MLP, and a softmax, typing out Hindi and Nepali text',
+  rag: 'A query gated either through retrieved documents to the answer, or straight to the answer',
+  green: 'A scatter of green, orange and red leaves; a new leaf takes the majority colour of its five nearest neighbours',
+  gateway: 'A phone scans a QR code and a growing flood of requests overloads a server',
+  dfl: 'A student points at a highlighted card on a laptop whose portal layout reflows',
+  osdg: 'A teacher writes a terminal command on a board while students nod and one raises a hand',
+  ecell: 'An idea lights up, a startup grows along a rising chart, and a rocket launches',
   bouncy: 'A ball bouncing along a dashed path',
   covid: 'A checkers board, a heart and a calendar',
   bf: 'A tape of memory cells with the head on one cell',
 };
 
-// Deterministic noise for the change-point signal.
-let seed = 7;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-const CHANGE_X = 96;
-const signal = Array.from({ length: 44 }, (_, i) => {
-  const x = 14 + i * 3;
-  const mean = x < CHANGE_X ? 58 : 34;
-  return `${i ? 'L' : 'M'}${x} ${(mean + rnd() * 7).toFixed(1)}`;
-}).join('');
+// changepoint: still frame = the moment of detection.
+const cp = changepoint(rng(3));
 
-// codec: 8×8 grid, 8px cells, origin (48, 13); striped (bi-level) cells.
-const G = { x: 48, y: 13, c: 8 };
-const striped = [
-  [1, 2],
-  [2, 2],
-  [5, 4],
-  [5, 5],
-  [6, 1],
-];
-const stripes = striped
-  .flatMap(([cx, cy]) =>
-    [2, 4, 6].map((d) => `M${G.x + cx * G.c + 1.5} ${G.y + cy * G.c + d}H${G.x + (cx + 1) * G.c - 1.5}`),
-  )
-  .join('');
+// codec: the still frame shows "A".
+const lit = glyph('A');
 
-// forgetting: feature bars; bar 5 is the removed one.
-const bars = [20, 34, 14, 28, 40, 50, 22, 30, 16];
-// tts: a waveform whose amplitude swells and fades.
-const wave = Array.from({ length: 61 }, (_, i) => {
-  const x = 84 + i;
-  const amp = Math.sin((i / 60) * Math.PI) * 20;
-  return `${i ? 'L' : 'M'}${x} ${(45 + Math.sin(i * 0.55) * amp).toFixed(1)}`;
-}).join('');
-// green: customers as an evenly spread scatter (Halton sequence, bases 2 and 3).
-const halton = (i: number, b: number) => {
-  let f = 1, r = 0;
-  for (; i > 0; i = Math.floor(i / b)) r += (f /= b) * (i % b);
-  return r;
-};
-const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 14 + 62 * halton(i + 1, 3)]);
+// green: still frame = one query already classified.
+const pts = leaves();
+const Q = { x: 78, y: 44 };
+const q = knn(pts, Q.x, Q.y);
+const nearSet = new Set(q.near.map((n) => n.i));
+
+// tts
+const wave = waveform();
+
+// forgetting
+const fx = (i: number) => 14 + 11 * i;
+const MONO = "'IBM Plex Mono', ui-monospace, monospace";
+const changed = (i: number) => AFTER[i] !== 'Harry Potter'[i];
+
+// gateway: request dots (static positions only for the first three)
+// launch times crowd together, so the flood visibly grows before the overload
+const reqs = Array.from({ length: 16 }, (_, i) => ({
+  d: +(0.2 + 3.7 * Math.sqrt(i / 15)).toFixed(2),
+  sy: [-10, 8, -4, 12, -12, 4, -8, 10, 0, -2, 6, -6, 11, -11, 2, -3][i],
+  dy: [-12, 6, -4, 10, -8, 2, 12, -2, 8, -10, 4, -6, 0, 11, -13, 7][i],
+}));
+
+// osdg
+const students = [58, 80, 102, 124];
 ---
 
 <svg
@@ -89,9 +118,18 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'changepoint' && (
       <g>
-        <path d={`M14 58H${CHANGE_X}M${CHANGE_X} 34H146`} stroke="var(--line)" stroke-dasharray="2 3" />
-        <path d={signal} />
-        <path d={`M${CHANGE_X} 12V80`} stroke="var(--a)" />
+        <clipPath id="art-clip-cp">
+          <rect x={CP.x0 - 1} y="0" width={CP.x1 - CP.x0 + 2} height="90" />
+        </clipPath>
+        <path d={`M${CP.x0} ${CP.thr}H${CP.x1}`} stroke="var(--line-2)" stroke-dasharray="1 3" />
+        <g clip-path="url(#art-clip-cp)">
+          <g class="cp-scroll" transform={`translate(${-cp.scroll} 0)`}>
+            <path class="cp-cusum" d={cp.cusum} stroke="var(--fg-3)" stroke-opacity="0.55" />
+            <path class="cp-mean" d={cp.mean} stroke="var(--fg-3-text)" stroke-dasharray="2 3" />
+            <path class="cp-sig" d={cp.sig} />
+            <path class="cp-mark" d={`M${cp.markX} 12V66`} stroke="var(--a)" />
+          </g>
+        </g>
       </g>
     )
   }
@@ -99,11 +137,27 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'tts' && (
       <g>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect x={14 + i * 12} y="40" width="9" height="10" rx="2" />
+        <clipPath id="art-clip-tts">
+          <rect x={SPEC.x0} y="0" width={SPEC.x1 - SPEC.x0 + 0.5} height="90" />
+        </clipPath>
+        <clipPath id="art-clip-tts-head">
+          <rect x={SPEC.x1 - 2.2} y="0" width="2.7" height="90" />
+        </clipPath>
+        {[0, 1, 2, 3].map((i) => (
+          <rect x={10 + i * 9} y="40" width="7" height="10" rx="2" />
         ))}
-        <path d="M76 45H80" stroke-dasharray="1 3" />
-        <path d={wave} stroke="var(--a)" />
+        <path d="M47 45H52" stroke-dasharray="1 3" />
+        <g clip-path="url(#art-clip-tts)">
+          <g class="tts-strip">
+            <path d={wave} stroke="var(--fg-3-text)" />
+          </g>
+        </g>
+        <path d={`M${SPEC.x1 + 1.5} 12V76`} stroke="var(--fg-3-text)" stroke-width="1" />
+        <g clip-path="url(#art-clip-tts-head)" data-loop>
+          <g class="tts-strip" stroke="var(--a)">
+            <path d={wave} />
+          </g>
+        </g>
       </g>
     )
   }
@@ -118,7 +172,15 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
             .join('')}
           stroke="var(--line)"
         />
-        <path d={stripes} stroke="var(--a)" />
+        <g stroke="var(--a)">
+          {lit.map((on, i) =>
+            on ? (
+              <path class="cc" d={cellStripes(i)} />
+            ) : (
+              <path class="cc" d={cellStripes(i)} opacity="0" data-loop />
+            ),
+          )}
+        </g>
       </g>
     )
   }
@@ -131,6 +193,17 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
         <path d="M11 76H55" />
         <rect x="110" y="52" width="34" height="20" rx="2" />
         <path d="M105 76H149" />
+        <g class="ld-file ld-file-l" transform="translate(33 62)">
+          <path d="M-3.5 -5H1.5L3.5 -3V5H-3.5Z" />
+        </g>
+        <g class="ld-file ld-file-r" transform="translate(127 62)" data-loop>
+          <path d="M-3.5 -5H1.5L3.5 -3V5H-3.5Z" />
+        </g>
+        <path class="ld-check ld-check-l" d="M38 62L40 64L43.5 60" stroke="var(--fg-2)" data-loop />
+        <path class="ld-check ld-check-r" d="M132 62L134 64L137.5 60" stroke="var(--fg-2)" data-loop />
+        <path d="M60 62H100" stroke="var(--line-2)" />
+        <path class="ld-bar ld-bar-l" d="M60 62H100" stroke="var(--fg-2)" />
+        <path class="ld-bar ld-bar-r" d="M60 62H100" stroke="var(--fg-2)" data-loop />
         <rect class="packet" x="-5" y="-6" width="10" height="12" rx="1.5" stroke="var(--a)" />
       </g>
     )
@@ -139,17 +212,26 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'forgetting' && (
       <g>
-        <path d="M18 76H142" />
-        {bars.map((h, i) =>
-          i === 5 ? (
-            <g stroke="var(--a)">
-              <rect x={24 + 13 * i} y={76 - h} width="8" height={h} rx="1.5" stroke-dasharray="2 2" />
-              <path d={`M${24 + 13 * i - 1} 12L${24 + 13 * i + 9} 20M${24 + 13 * i + 9} 12L${24 + 13 * i - 1} 20`} />
+        <path d="M10 74H90" />
+        {BARS.map((h, i) =>
+          POTTER.includes(i) ? (
+            <g class="fg-potter">
+              <rect class="fg-bar" x={fx(i)} y={74 - h} width="7" height={h} rx="1.5" fill="var(--fg-3)" stroke="none" opacity="0" />
+              <rect class="fg-ghost" x={fx(i)} y={74 - h} width="7" height={h} rx="1.5" stroke="var(--hot)" stroke-dasharray="2 2" />
+              <path class="fg-x" d={`M${fx(i) - 1} ${66 - h}L${fx(i) + 8} ${74 - h - 1}M${fx(i) + 8} ${66 - h}L${fx(i) - 1} ${74 - h - 1}`} stroke="var(--hot)" />
             </g>
           ) : (
-            <rect x={24 + 13 * i} y={76 - h} width="8" height={h} rx="1.5" fill="var(--fg-3)" stroke="none" />
+            <rect x={fx(i)} y={74 - h} width="7" height={h} rx="1.5" fill="var(--fg-3)" stroke="none" />
           ),
         )}
+        <path d="M93 41H97" stroke-dasharray="1 3" />
+        <rect x="99" y="31" width="55" height="20" rx="3" />
+        <text class="fg-out" x="102" y="43.5" font-size="6.5" font-family={MONO} fill="var(--fg-2)" stroke="none" aria-hidden="true" data-loop>
+          {[...AFTER].map((ch, i) => (
+            <tspan fill={changed(i) ? 'var(--hot)' : undefined}>{ch}</tspan>
+          ))}
+        </text>
+        <path class="fg-caret" d={`M${102 + AFTER.length * 3.9 + 0.8} 37V46`} stroke="var(--a)" />
       </g>
     )
   }
@@ -157,14 +239,44 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'lm' && (
       <g>
-        {[24, 36, 48, 60].map((y) => (
-          <rect x="16" y={y} width="8" height="8" rx="2" />
+        {[29, 38, 47].map((y) => (
+          <rect x="8" y={y} width="7" height="6" rx="1.5" />
         ))}
-        <path d="M30 45H44M116 45H128" />
-        {[22, 39, 56].map((y) => (
-          <rect x="50" y={y} width="60" height="12" rx="3" />
+        <path d="M17 41H22M31 41H37M97 41H104M117 56V64" />
+        <rect x="23" y="27" width="6" height="28" rx="1.5" />
+        <path d="M42 19V18Q42 15 45 15H97Q100 15 100 18V58Q100 61 97 61H96" stroke="var(--line-2)" />
+        <rect x="38" y="19" width="58" height="46" rx="3" />
+        <path
+          d={[32, 42, 52].flatMap((a) => [32, 42, 52].map((b) => `M46 ${a}L59 ${b}`)).join('')}
+          stroke="var(--fg-3)"
+          stroke-opacity="0.5"
+        />
+        {[32, 42, 52].map((y) => (
+          <>
+            <circle cx="45" cy={y} r="1.4" fill="var(--fg-3)" stroke="none" />
+            <circle cx="60" cy={y} r="1.4" fill="var(--fg-3)" stroke="none" />
+          </>
         ))}
-        <rect x="134" y="40" width="10" height="10" rx="2" stroke="var(--a)" />
+        <rect x="68" y="28" width="22" height="28" rx="2" />
+        <path d="M74 33V51M79 33V51M84 33V51" stroke="var(--line-2)" />
+        <text x="102" y="13" font-size="7" font-family={MONO} fill="var(--fg-3-text)" stroke="none" aria-hidden="true">
+          ×N
+        </text>
+        <path d="M107 53H127M109 52V47M113 52V38M117 52V45M121 52V42M125 52V49" />
+        <text
+          class="lm-out"
+          x="92"
+          y="80"
+          font-size="9"
+          font-family="'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', Mangal, 'IBM Plex Sans', sans-serif"
+          fill="var(--fg-2)"
+          stroke="none"
+          aria-hidden="true"
+          data-loop
+        >
+          {PHRASES[0].join('')}
+        </text>
+        <circle class="lm-pulse" cx="0" cy="0" r="1.8" transform="translate(113 38)" fill="var(--a)" stroke="var(--a)" />
       </g>
     )
   }
@@ -172,17 +284,28 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'rag' && (
       <g>
-        <circle cx="22" cy="45" r="6" />
-        <path d="M28 45H42" />
-        <rect x="42" y="35" width="20" height="20" rx="3" />
-        <path d="M48 50V46M52 50V41M56 50V44" />
-        <path d="M62 45C82 45 86 20 106 20" />
-        <path d="M62 45C82 45 86 70 106 70" />
-        <circle cx="114" cy="20" r="7" />
-        <path d="M110 66L118 74M118 66L110 74" />
+        <circle cx="16" cy="45" r="5" />
+        <path d="M21 45H32" />
+        <rect x="32" y="36" width="18" height="18" rx="3" />
+        <path d="M37 50V46M41 50V41M45 50V44" />
+        <g class="rg-ret">
+          <path class="rg-on" d="M50 45C64 45 64 22 74 22M98 22C108 22 108 45 118 45" />
+          <path class="rg-off" d="M50 45C64 45 64 22 74 22M98 22C108 22 108 45 118 45" stroke="var(--line-2)" stroke-dasharray="2 3" data-loop />
+        </g>
+        <g class="rg-dir">
+          <path class="rg-on" d="M50 45H118" data-loop />
+          <path class="rg-off" d="M50 45H118" stroke="var(--line-2)" stroke-dasharray="2 3" />
+        </g>
+        {[0, 1, 2].map((i) => (
+          <g class="rg-doc" style={`--i:${i}`}>
+            <rect x={76 + i * 3} y={12 + i * 3} width="13" height="15" rx="1.5" fill="var(--bg-2)" />
+          </g>
+        ))}
+        <path class="rg-cap rg-cap-ret" d={strokeWord('retrieve', 80, 80)} stroke="var(--fg-3-text)" />
+        <path class="rg-cap rg-cap-dir" d={strokeWord('no retrieve', 80, 80)} stroke="var(--fg-3-text)" data-loop />
         <g stroke="var(--a)">
-          <path d="M62 45H104" />
-          <rect x="106" y="36" width="16" height="18" rx="2" />
+          <rect x="118" y="36" width="18" height="18" rx="2" />
+          <path d="M122 42H132M122 46H130M122 50H127" />
         </g>
       </g>
     )
@@ -191,10 +314,23 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'green' && (
       <g>
-        {dots.map(([x, y]) => (
-          <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.6" fill="var(--fg-3)" stroke="none" />
+        {pts.map((p, i) => (
+          <g transform={`translate(${p.x} ${p.y}) rotate(${p.rot})`}>
+            <path
+              class:list={['g-leaf', { 'g-near': nearSet.has(i) }]}
+              d={LEAF}
+              fill={LEAF_COLORS[p.cls]}
+              stroke="none"
+              data-cls={p.cls}
+            />
+          </g>
         ))}
-        <ellipse cx="108" cy="40" rx="20" ry="14" stroke="var(--a)" />
+        <g class="g-q" transform={`translate(${Q.x} ${Q.y})`}>
+          <circle class="g-ring" cx="0" cy="0" r={q.radius.toFixed(1)} stroke="var(--fg-3-text)" stroke-dasharray="2 3" />
+          <g transform="rotate(-30)">
+            <path class="g-qleaf" d="M-6 0Q0 -5 6 0Q0 5 -6 0ZM-6 0H4" stroke="var(--a)" fill={LEAF_COLORS[q.cls]} fill-opacity="0.9" />
+          </g>
+        </g>
       </g>
     )
   }
@@ -202,22 +338,42 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'gateway' && (
       <g>
-        {[
-          [16, 22],
-          [22, 40],
-          [14, 58],
-          [30, 30],
-          [32, 52],
-          [40, 42],
-          [20, 70],
-        ].map(([x, y]) => (
-          <circle cx={x} cy={y} r="1.6" fill="var(--fg-3)" stroke="none" />
+        <g stroke="var(--line-2)">
+          <path d="M60 22L80 38M60 68L80 52" />
+          <rect x="80" y="34" width="12" height="22" rx="2" />
+        </g>
+        <rect x="8" y="26" width="17" height="32" rx="3" />
+        <path d="M14 29.5H19" />
+        <path d="M25 40L33 38M25 48L33 50" stroke="var(--line-2)" stroke-dasharray="1 2" />
+        <rect x="34" y="36" width="16" height="16" rx="1.5" />
+        <g fill="var(--fg-3)" stroke="none">
+          <rect x="36" y="38" width="4" height="4" />
+          <rect x="44" y="38" width="4" height="4" />
+          <rect x="36" y="46" width="4" height="4" />
+          <rect x="44.5" y="45" width="1.6" height="1.6" />
+          <rect x="46.4" y="47.6" width="1.6" height="1.6" />
+          <rect x="42" y="43.5" width="1.6" height="1.6" />
+        </g>
+        <path class="gw-scan" d="M33 44H51" stroke="var(--fg-2)" />
+        {reqs.map((r, i) => (
+          <circle
+            class:list={['gw-req', { 'gw-still': i < 3 }]}
+            cx="52"
+            cy="44"
+            r="1.6"
+            fill="var(--fg-2)"
+            stroke="none"
+            style={`--d:${r.d}s;--sy:${r.sy}px;--dy:${r.dy}px;--k:${i}`}
+            data-loop
+          />
         ))}
-        <path d="M48 20L72 40M48 70L72 50M48 45H72" />
-        <path d="M90 45H106" stroke-dasharray="2 3" />
-        <rect x="112" y="27" width="32" height="36" rx="3" />
-        <path d="M118 36H138M118 45H138M118 54H138" />
-        <rect x="72" y="34" width="14" height="22" rx="2" stroke="var(--a)" />
+        <g class="gw-server">
+          <rect x="114" y="26" width="32" height="38" rx="3" />
+          <path d="M119 35H131M119 45H131M119 55H131" />
+          <rect x="136" y="30" width="6" height="30" rx="1.5" stroke="var(--line-2)" />
+          <path class="gw-load" d="M139 58V32" stroke="var(--fg-2)" />
+        </g>
+        <path class="gw-alert" d="M130 6L137 18H123ZM130 10V13.5M130 15.8V15.9" stroke="var(--a)" />
       </g>
     )
   }
@@ -225,14 +381,16 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'dfl' && (
       <g>
-        <rect x="28" y="14" width="104" height="62" rx="4" />
-        <path d="M28 26H132" />
-        <circle cx="35" cy="20" r="1" />
-        <circle cx="40" cy="20" r="1" />
-        <path d="M54 39H118M54 51H110M54 63H114" />
-        <rect x="38" y="35" width="8" height="8" rx="1.5" />
-        <rect x="38" y="59" width="8" height="8" rx="1.5" />
-        <path d="M38 52L41 55L47 48" stroke="var(--a)" />
+        <rect x="30" y="10" width="92" height="58" rx="3" />
+        <path d="M30 19H122M26 68L18 74H134L126 68" />
+        <circle cx="35" cy="14.5" r="1" />
+        <circle cx="40" cy="14.5" r="1" />
+        <rect class="df-c1" x="36" y="25" width="24" height="36" rx="2" />
+        <rect class="df-c2" x="64" y="25" width="24" height="36" rx="2" />
+        <rect class="df-c3" x="92" y="25" width="24" height="36" rx="2" stroke="var(--a)" />
+        <circle cx="144" cy="33" r="3.5" />
+        <path d="M144 37V57M144 57L140 70M144 57L148 70M144 43L148 52" />
+        <path class="df-arm" d="M144 43H130" />
       </g>
     )
   }
@@ -240,16 +398,34 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'osdg' && (
       <g>
-        <rect x="14" y="20" width="70" height="50" rx="4" />
-        <path d="M14 30H84" />
-        <path d="M36 54H50" />
-        <circle cx="106" cy="40" r="5" />
-        <path d="M98 60A8 8 0 0 1 114 60" />
-        <circle cx="124" cy="36" r="5" />
-        <path d="M116 56A8 8 0 0 1 132 56" />
-        <circle cx="142" cy="40" r="5" />
-        <path d="M134 60A8 8 0 0 1 150 60" />
-        <path d="M22 44L28 49L22 54" stroke="var(--a)" />
+        <rect x="38" y="10" width="84" height="36" rx="3" />
+        <path d="M44 34H76" stroke="var(--line-2)" />
+        <path d="M44 20L47 23L44 26" />
+        <clipPath id="art-clip-os">
+          <rect class="os-clip" x="50" y="15" width="36.5" height="12" />
+        </clipPath>
+        <g clip-path="url(#art-clip-os)">
+          {Array.from({ length: 8 }, (_, k) => (
+            <path d={`M${51 + 4.5 * k} 23h2.6`} />
+          ))}
+        </g>
+        <g class="os-cur">
+          <rect class="os-blink" x="51" y="19.5" width="2.4" height="7" rx="0.5" fill="var(--a)" stroke="none" />
+        </g>
+        <g stroke="var(--blue)">
+          <circle cx="24" cy="26" r="4" />
+          <path d="M24 30V52M24 52L20 64M24 52L28 64M24 36L19 44" />
+          <path class="os-pen" d="M24 36L36 30" />
+        </g>
+        <g stroke="var(--green)">
+          {students.map((x, i) => (
+            <g class="os-st" style={`--i:${i}`}>
+              <circle class="os-head" cx={x} cy="65" r="4" />
+              <path d={`M${x - 8} 81A8 8 0 0 1 ${x + 8} 81`} />
+            </g>
+          ))}
+          <path class="os-hand" d="M108 76L112 58" />
+        </g>
       </g>
     )
   }
@@ -257,13 +433,29 @@ const dots = Array.from({ length: 36 }, (_, i) => [20 + 120 * halton(i + 1, 2), 
   {
     name === 'ecell' && (
       <g>
-        <path d="M58 26L46 44M102 26L114 44" />
-        {[46, 58, 70].map((y, r) =>
-          [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <circle cx={32 + 12 * i + (r % 2) * 6 - 3} cy={y + 4} r="1.8" fill="var(--fg-3)" stroke="none" />
-          )),
-        )}
-        <rect x="56" y="18" width="48" height="8" rx="2" stroke="var(--a)" />
+        <g class="ec-rays" stroke="var(--fg-2)">
+          <path d="M26 20V16M15 25L12 22M37 25L40 22M11 35H7M41 35H45" />
+        </g>
+        <path d="M20.5 44A10 10 0 1 1 31.5 44Q30 46.5 30 50H22Q22 46.5 20.5 44Z" />
+        <path d="M22.5 53.5H29.5M23.5 57H28.5M24 50L24.5 42L26 39L27.5 42L28 50" />
+        <path d="M42 45H52" stroke-dasharray="1 3" />
+        <path d="M56 70H114" />
+        {[10, 18, 28, 42].map((h, i) => (
+          <rect class="ec-bar" x={60 + 12 * i} y={70 - h} width="8" height={h} rx="1.5" style={`--i:${i}`} />
+        ))}
+        <clipPath id="art-clip-ec">
+          <rect class="ec-clip" x="56" y="6" width="58" height="66" />
+        </clipPath>
+        <g clip-path="url(#art-clip-ec)">
+          <path d="M60 56L72 49L84 39L96 24L110 11M104 11H110V17" stroke="var(--fg-3-text)" />
+        </g>
+        <path d="M118 74H146" />
+        <g class="ec-rocket" stroke="var(--a)">
+          <path d="M132 40Q138 47 138 60H126Q126 47 132 40Z" />
+          <circle cx="132" cy="51" r="2" />
+          <path d="M126 55L122 63H126.5M138 55L142 63H137.5" />
+          <path class="ec-flame" d="M129 64L132 71L135 64" />
+        </g>
       </g>
     )
   }

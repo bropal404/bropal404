@@ -1,4 +1,5 @@
 ---
+import { strikeParts } from '../lib/strike';
 // One row in a Classic list: title (+ role), right-hand metadata that shares
 // the title's baseline (below the title on phones), then a one-line summary.
 import Arrow from './Arrow.astro';
@@ -34,5 +35,5 @@ const H = level === 3 ? 'h3' : 'h4';
     </H>
     {meta && <span class="item-meta">{meta}</span>}
   </div>
-  {summary && <p>{summary}</p>}
+  {summary && <p>{strikeParts(summary).map((p) => (p.s ? <s>{p.t}</s> : p.t))}</p>}
 </li>

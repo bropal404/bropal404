@@ -5,6 +5,7 @@ import { lanes } from '../data/timeline';
 import { laneIndex, type Row } from '../lib/graph';
 import GitGraph from './GitGraph.astro';
 import Art from './Art.astro';
+import { strikeParts } from '../lib/strike';
 import Tooltip from './Tooltip.astro';
 
 interface Props {
@@ -58,7 +59,7 @@ const showArt = thumbs && !!entry.art;
         paper ? (
           <p class="authors">{paper.authors.join(', ')}</p>
         ) : (
-          <p class:list={['text', { note: kind === 'note' }]}>{entry.text}</p>
+          <p class:list={['text', { note: kind === 'note' }]}>{strikeParts(entry.text).map((p) => (p.s ? <s>{p.t}</s> : p.t))}</p>
         )
       }
       {
@@ -77,6 +78,17 @@ const showArt = thumbs && !!entry.art;
         )
       }
     </div>
-    {showArt && <Art name={entry.art!} accent={color} />}
+    {
+      showArt && (
+        <div class="art-slot">
+          <Art name={entry.art!} accent={color} />
+          <button type="button" class="art-open" aria-label={`Enlarge illustration${title ? `: ${title}` : ''}`}>
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 1.5h3v3M4.5 10.5h-3v-3M10.5 1.5L7 5M1.5 10.5L5 7" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
   </article>
 </li>

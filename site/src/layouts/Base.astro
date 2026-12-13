@@ -81,6 +81,12 @@ const favicon =
 
     <Footer />
 
+    <button type="button" class="to-top" aria-label="Scroll to top" hidden>
+      <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" />
+      </svg>
+    </button>
+
     <script>
       import { cleanupMotion, initMotion } from '../scripts/motion';
       import { trackSections } from '../scripts/view';
@@ -88,6 +94,8 @@ const favicon =
       import { initFold } from '../scripts/fold';
       import { destroySmoothScroll, initSmoothScroll } from '../scripts/smooth';
       import { destroyElastic, initElastic } from '../scripts/elastic';
+      import { destroyArtZoom, initArtZoom } from '../scripts/art-zoom';
+      import { destroyToTop, initToTop } from '../scripts/to-top';
 
       let cleanupNav: (() => void) | undefined;
       let initializedForSwap = false;
@@ -96,6 +104,8 @@ const favicon =
         initFold();
         initSmoothScroll();
         initElastic();
+        initArtZoom();
+        initToTop();
         initMotion(instantInView);
         cleanupNav?.();
         cleanupNav = trackSections(document);
@@ -108,6 +118,8 @@ const favicon =
         cleanupMotion();
         destroySmoothScroll();
         destroyElastic();
+        destroyArtZoom();
+        destroyToTop();
         document.documentElement.style.scrollBehavior = 'auto';
         e.newDocument.documentElement.classList.add('js');
         const device = document.documentElement.getAttribute('data-device');
