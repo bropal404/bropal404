@@ -674,9 +674,9 @@ h4 a {
   outline-offset: 4px;
   border-radius: 50%;
 }
-/* Merges and HEAD sit on main with a ring in the colour they pull in. */
+/* Merges and papers sit on main with a ring in the colour they pull in;
+   HEAD is kept muted so it doesn't compete with the research paper below. */
 .is-merge .node,
-.is-head .node,
 .is-paper .node {
   width: var(--node-head);
   height: var(--node-head);
@@ -684,6 +684,14 @@ h4 a {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 3.5px var(--c);
+}
+.is-head .node {
+  width: 10px;
+  height: 10px;
+  background: var(--fg-3);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3px var(--line-2);
 }
 .is-merge .node {
   width: 12px;
@@ -773,10 +781,19 @@ h4 a {
   display: inline-block;
   margin-left: var(--s-2);
   padding: 1px var(--s-2);
+  border: var(--hair);
   border-radius: var(--r-box);
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--bg-2);
+  color: var(--fg-3-text);
   font-size: var(--fs-meta);
+}
+.is-head .meta,
+.is-head .text,
+.is-head .links a {
+  color: var(--fg-3-text);
+}
+.is-head .title {
+  color: var(--fg-2);
 }
 
 .links {
