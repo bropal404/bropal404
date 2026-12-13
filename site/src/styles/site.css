@@ -867,6 +867,8 @@ h4 a {
 /* ---------- "··· N earlier commits" ---------- */
 
 .row.is-fold {
+  /* tall enough for the 44px offset + 36px merge curve, so the curve ends on main */
+  min-height: 80px;
   padding-bottom: var(--s-4);
 }
 .fold {
@@ -929,6 +931,11 @@ html:not(.js) .fold {
   width: 1.5px;
   height: calc(var(--fy) + var(--s-2));
   background: var(--main);
+}
+/* Timeline: main runs unbroken from the last commit into the footer node. */
+html[data-page='timeline'] .foot-main {
+  top: calc(-1 * var(--s-6));
+  height: calc(var(--fy) + var(--s-2) + var(--s-6));
 }
 .foot-branch {
   position: absolute;
