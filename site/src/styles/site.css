@@ -308,13 +308,21 @@ main,
     --page-max: 1200px;
     --head-h: 72px;
   }
-  .classic {
+  html:not([data-device='mobile']) .classic {
     display: grid;
     grid-template-columns: 200px minmax(0, 720px) 1fr;
     column-gap: var(--s-6);
   }
-  .classic > .c-sec {
+  html:not([data-device='mobile']) .classic > .c-sec {
     grid-column: 2;
+  }
+  /* A touch device that is wide (unfolded foldable, tablet) keeps the
+     single-column Classic layout; JS sets data-device="mobile". */
+  html[data-page='classic'][data-device='mobile'] {
+    --side-l: max(20px, env(safe-area-inset-left));
+    --side-r: max(20px, env(safe-area-inset-right));
+    --page-max: calc(640px + var(--side-l) + var(--side-r));
+    --head-h: 56px;
   }
 }
 
@@ -373,10 +381,10 @@ html[data-page='classic'] .site-head::after {
   }
 }
 @media (min-width: 1024px) {
-  .site-head::after {
+  html:not([data-device='mobile']) .site-head::after {
     display: none;
   }
-  .site-head {
+  html:not([data-device='mobile']) .site-head {
     position: static;
     background: none;
     backdrop-filter: none;
@@ -1050,7 +1058,7 @@ html[data-page='timeline'] {
   scroll-snap-type: none;
 }
 html[data-page='classic'] {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: none;
   scroll-padding-top: var(--bar-h);
 }
 @media (min-width: 640px) {
@@ -1059,15 +1067,13 @@ html[data-page='classic'] {
   }
 }
 @media (min-width: 1024px) {
-  html[data-page='classic'] {
+  html[data-page='classic']:not([data-device='mobile']) {
     scroll-padding-top: var(--s-5);
   }
 }
 /* The top of the page is a snap point too, or snapping would pull the
    first section up and push the header (and view toggle) off screen. */
-html[data-page='classic'] .site-head {
-  scroll-snap-align: start;
-}
+
 
 /* Hero (About): name, tagline, facts, CTA. The photo sits above the name on
    phones, and right-aligned with its top on the tagline's first line from
@@ -1138,12 +1144,51 @@ html[data-page='classic'] .site-head {
   }
 }
 @media (min-width: 1024px) {
+  html:not([data-device='mobile']) .c-hero {
+    /* fill the first screen, centre vertically; the name wraps to two lines
+       and the photo sits beside the whole block (one group, not a stray) */
+    grid-column: 2 / -1 !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-6);
+    align-content: center;
+    min-height: calc(100svh - var(--head-h));
+    padding-block: var(--s-6);
+  }
+  html:not([data-device='mobile']) .c-hero h1 {
+    grid-column: 1;
+    font-size: clamp(72px, 7.4vw, 104px);
+    line-height: 0.98;
+    max-width: 5.6em;
+  }
+  html:not([data-device='mobile']) .portrait-frame {
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: 240px;
+    margin: 0;
+    font-size: inherit;
+  }
+}
+/* Phones and wide touch devices: the hero fills the first screen too, with
+   the CTA reachable by thumb. */
+@media (max-width: 639px) {
   .c-hero {
-    padding-top: var(--s-7);
+    min-height: calc(100svh - var(--bar-h));
+    align-content: center;
+    padding-block: var(--s-5);
   }
-  .portrait-frame {
-    width: 216px;
-  }
+}
+html[data-device='mobile'] .c-hero {
+  min-height: calc(100svh - var(--bar-h) - var(--head-h));
+  align-content: center;
+}
+.c-hero h1,
+.c-sec h3,
+.item-title {
+  text-wrap: balance;
+}
+.c-sec p,
+.tagline {
+  text-wrap: pretty;
 }
 
 /* ---------- Classic nav: a mini branch ----------
@@ -1273,14 +1318,14 @@ html[data-page='classic'] .site-head {
 }
 
 @media (min-width: 1024px) {
-  .c-nav {
+  html:not([data-device='mobile']) .c-nav {
     grid-column: 1;
     grid-row: 1 / span 20;
     align-self: start;
-    top: var(--s-7);
+    top: calc(50svh - 108px); /* vertically centred in the viewport */
     display: block;
     height: auto;
-    margin: var(--s-7) 0 0;
+    margin: 0;
     padding: 0;
     overflow: visible;
     border: 0;
@@ -1288,35 +1333,35 @@ html[data-page='classic'] .site-head {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .c-nav-now {
+  html:not([data-device='mobile']) .c-nav-now {
     display: none;
   }
-  .c-nav ol {
+  html:not([data-device='mobile']) .c-nav ol {
     flex-direction: column;
   }
-  .c-nav li {
+  html:not([data-device='mobile']) .c-nav li {
     flex: none;
   }
-  .c-nav a {
+  html:not([data-device='mobile']) .c-nav a {
     display: flex;
     align-items: center;
     gap: var(--s-3);
     height: 36px;
   }
-  .c-nav a::before {
+  html:not([data-device='mobile']) .c-nav a::before {
     inset: 0;
     width: auto;
     height: auto;
     translate: none;
   }
-  .c-nav-label {
+  html:not([data-device='mobile']) .c-nav-label {
     position: static;
     width: auto;
     height: auto;
     overflow: visible;
     clip-path: none;
   }
-  .c-nav-line {
+  html:not([data-device='mobile']) .c-nav-line {
     top: 18px;
     bottom: 18px;
     left: 3.5px;
@@ -1324,7 +1369,7 @@ html[data-page='classic'] .site-head {
     width: 1px;
     height: auto;
   }
-  .c-nav-fill {
+  html:not([data-device='mobile']) .c-nav-fill {
     transform: scaleY(var(--p, 0));
     transform-origin: top;
   }
@@ -1332,10 +1377,9 @@ html[data-page='classic'] .site-head {
 
 .c-sec {
   padding-block: var(--s-6) 0;
-  scroll-snap-align: start;
 }
 @media (min-width: 1024px) {
-  .c-sec {
+  html:not([data-device='mobile']) .c-sec {
     padding-top: var(--s-7);
   }
 }

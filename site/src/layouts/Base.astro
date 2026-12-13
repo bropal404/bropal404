@@ -40,6 +40,16 @@ const favicon =
     <link rel="icon" href={favicon} />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Touch-first device? Width alone misjudges broad foldables/tablets.
+      (function () {
+        var d = document.documentElement;
+        var ua = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean'
+          ? navigator.userAgentData.mobile
+          : /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var touch = matchMedia('(pointer: coarse) and (hover: none)').matches;
+        if (ua || touch) d.setAttribute('data-device', 'mobile');
+      })();
     </script>
     <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
@@ -76,12 +86,14 @@ const favicon =
       import { trackSections } from '../scripts/view';
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
+      import { destroySmoothScroll, initSmoothScroll } from '../scripts/smooth';
 
       let cleanupNav: (() => void) | undefined;
       let initializedForSwap = false;
 
       const initPage = (instantInView: boolean) => {
         initFold();
+        initSmoothScroll();
         initMotion(instantInView);
         cleanupNav?.();
         cleanupNav = trackSections(document);
@@ -92,8 +104,11 @@ const favicon =
         cleanupNav?.();
         cleanupNav = undefined;
         cleanupMotion();
+        destroySmoothScroll();
         document.documentElement.style.scrollBehavior = 'auto';
         e.newDocument.documentElement.classList.add('js');
+        const device = document.documentElement.getAttribute('data-device');
+        if (device) e.newDocument.documentElement.setAttribute('data-device', device);
       });
 
       document.addEventListener('astro:after-swap', () => {
