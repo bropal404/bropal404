@@ -1,17 +1,28 @@
 ---
-// Mono contact links: github ↗  linkedin ↗  email ↗
+import Arrow from './Arrow.astro';
+// Mono contact links: github ↗  linkedin ↗  then the email address, which a
+// click copies (scripts/copy.ts) and which falls back to mailto: without JS.
 import { contactLinks } from '../lib/contact';
+import { site } from '../data/timeline';
 ---
 
 <ul class="contact">
   {
-    contactLinks().map((l) => (
-      <li>
-        <a href={l.href}>
-          {l.key}
-          <span aria-hidden="true"> ↗</span>
-        </a>
-      </li>
-    ))
+    contactLinks().map((l) =>
+      l.key === 'email' ? (
+        <li>
+          <a class="email" href={l.href} data-copy={site.contact.email}>
+            <span class="email-text" aria-live="polite">{site.contact.email}</span>
+          </a>
+        </li>
+      ) : (
+        <li>
+          <a href={l.href}>
+            {l.key}
+            <Arrow />
+          </a>
+        </li>
+      ),
+    )
   }
 </ul>

@@ -94,19 +94,87 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Text links: a 1px grey underline 3px below the text; on hover a light one
+   draws over it from left to right. Controls (buttons, nav, icons) opt out. */
 a {
-  color: inherit;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.2em;
-}
-a:hover {
+  padding-bottom: 3px;
+  background:
+    linear-gradient(var(--fg), var(--fg)) left bottom / 0% 1px no-repeat,
+    linear-gradient(var(--fg-3), var(--fg-3)) left bottom / 100% 1px no-repeat;
   color: var(--fg);
-  text-decoration-color: currentColor;
+  text-decoration: none;
+  transition: background-size var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+}
+:is(.btn, .toggle a, .icons a, .logo, .c-nav a, .c-index a, .skip) {
+  padding-bottom: 0;
+  background: none;
 }
 :focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid var(--fg-2);
+  outline-offset: 2px;
+}
+
+/* ---------- Button: one style for the whole site ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 40px;
+  padding-inline: var(--s-3);
+  border: var(--hair);
+  border-radius: var(--r-box);
+  background: transparent;
+  color: var(--fg);
+  font: 500 14px/1 var(--font-mono);
+  text-decoration: none;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.btn .arrow {
+  transition: transform var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--line-2);
+    background: var(--bg-2);
+  }
+  .btn:hover .arrow {
+    transform: translateX(2px);
+  }
+}
+.btn:active {
+  background: var(--bg-2);
+  transform: scale(0.98);
+}
+
+/* Arrows (components/Arrow.astro) sit on the text like a glyph would. */
+.arrow {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+}
+.btn .arrow,
+.ref .arrow,
+.kicker .arrow {
+  margin-left: 0;
+}
+
+/* Email: the address itself, in mono; a click copies it (see copy.ts). */
+.email {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 code {
@@ -204,46 +272,77 @@ time,
   padding: 1.25rem 0;
 }
 
-.gk {
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: -0.02em;
-  text-decoration: none;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--fg);
+  font: 500 15px/1 var(--font-mono);
+}
+.logo::before {
+  /* the commit node */
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--main);
 }
 
 .head-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--s-3);
 }
 
+/* View toggle: one highlight slides under the current label. Between pages it
+   glides via a cross-document view transition (see Motion). */
 .toggle {
-  display: flex;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border: var(--hair);
+  border-radius: var(--r-pill);
+  font: 400 14px/1 var(--font-mono);
+}
+.toggle::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  view-transition-name: toggle-pill;
+  transition: transform var(--t-base) var(--ease);
+}
+.toggle[data-current='timeline']::before {
+  transform: translateX(100%);
 }
 .toggle a {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding-inline: var(--s-3);
   color: var(--fg-3);
-  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
 }
 .toggle a[aria-current='page'] {
-  background: var(--bg-2);
   color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toggle a:hover {
+    color: var(--fg-2);
+  }
+  .toggle a[aria-current='page']:hover {
+    color: var(--fg);
+  }
 }
 
 .icons {
   display: flex;
-  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -251,20 +350,18 @@ time,
 .icons a {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 44px;
+  height: 44px;
   color: var(--fg-3);
+  transition: color var(--t-fast) var(--ease);
 }
-.icons a:hover {
-  color: var(--fg);
+.icons svg {
+  width: 20px;
+  height: 20px;
 }
-
-@media (max-width: 480px) {
-  .head-right {
-    gap: 0.4rem;
-  }
-  .icons a {
-    width: 1.75rem;
+@media (hover: hover) and (pointer: fine) {
+  .icons a:hover {
+    color: var(--fg);
   }
 }
 
@@ -300,30 +397,10 @@ time,
   text-decoration-color: currentColor;
 }
 
-/* ---------- Blog chip (under the hero) ---------- */
+/* ---------- Blog link (under the hero) ---------- */
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  margin: 0 0 2.5rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: linear-gradient(180deg, var(--bg-2), var(--bg));
-  color: var(--fg);
-  font: 400 var(--fs-meta)/1.4 var(--font-mono);
-  text-decoration: none;
-}
-.chip .arrow {
-  color: var(--fg-3);
-}
-.chip:hover .arrow {
-  color: var(--fg);
-}
-.chip:hover {
-  border-color: var(--fg-3);
+.blog {
+  margin: 0 0 var(--s-5);
 }
 
 /* ---------- Timeline ---------- */
@@ -469,7 +546,7 @@ time,
   max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem - var(--gap) * (var(--lane) + 0.5)));
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r-box);
   background: var(--bg-2);
   color: var(--fg-2);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
@@ -531,7 +608,7 @@ time,
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 3px;
+  border-radius: var(--r-box);
   background: var(--fg);
   color: var(--bg);
   font-size: var(--fs-meta);
@@ -552,10 +629,6 @@ time,
 .links a:hover {
   color: var(--fg);
 }
-.links .ext {
-  display: inline-block;
-  margin-left: 0.35em;
-}
 @media (max-width: 700px) {
   .links a {
     display: inline-flex;
@@ -570,7 +643,7 @@ time,
   height: auto;
   aspect-ratio: 16 / 10;
   max-height: 160px;
-  border-radius: 6px;
+  border-radius: var(--r-box);
 }
 @media (min-width: 700px) {
   .thumb {
@@ -630,11 +703,11 @@ time,
 .contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+  gap: var(--s-2) var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.875rem var(--font-mono);
+  font: 400 14px/1.4 var(--font-mono);
 }
 
 /* ---------- Classic ---------- */
@@ -681,44 +754,7 @@ html[data-page='classic'] .site-head {
 
 /* Button that switches to the timeline. */
 .switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  max-width: 24rem;
-  margin-top: 2rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--bg-2), var(--bg));
-  color: var(--fg);
-  font-weight: 600;
-  text-decoration: none;
-}
-.switch-label {
-  display: grid;
-  gap: 0.15rem;
-}
-.switch-kicker {
-  color: var(--fg-3);
-  font: 400 var(--fs-meta)/1.4 var(--font-mono);
-}
-.switch-arrow {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--fg-3);
-  font-family: var(--font-mono);
-}
-.switch:hover {
-  border-color: var(--fg-3);
-}
-.switch:hover .switch-arrow {
-  border-color: var(--fg);
-  color: var(--fg);
+  margin-top: var(--s-5);
 }
 
 .c-index {
@@ -845,13 +881,10 @@ html[data-page='classic'] .site-head {
   color: var(--fg-3);
 }
 .c-projects .role {
-  margin-left: 0.6rem;
-  padding: 0.05rem 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--work) 45%, transparent);
-  border-radius: 999px;
+  margin-left: var(--s-3);
   color: var(--work);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
-  vertical-align: 0.2em;
+  letter-spacing: 0;
 }
 .c-projects .lang {
   grid-column: 2;
@@ -897,7 +930,7 @@ html[data-page='classic'] .site-head {
 
   /* Hero: a short staggered entrance on load. */
   .hero > *,
-  .chip {
+  .blog {
     animation: rise 0.7s var(--ease) both;
   }
   .hero > :nth-child(2) {
@@ -909,7 +942,7 @@ html[data-page='classic'] .site-head {
   .hero > :nth-child(4) {
     animation-delay: 0.2s;
   }
-  .chip {
+  .blog {
     animation-delay: 0.26s;
   }
   .log {
@@ -1012,7 +1045,6 @@ html[data-page='classic'] .site-head {
   }
 
   /* Micro-interactions */
-  .chip,
   .links a,
   .toggle a,
   .icons a,
@@ -1024,15 +1056,6 @@ html[data-page='classic'] .site-head {
       border-color 0.18s var(--ease),
       background-color 0.18s var(--ease),
       text-decoration-color 0.18s var(--ease);
-  }
-  .chip .arrow {
-    display: inline-block;
-    transition:
-      translate 0.22s var(--ease),
-      color 0.18s var(--ease);
-  }
-  .chip:hover .arrow {
-    translate: 4px 0;
   }
   .links .ext {
     transition: translate 0.22s var(--ease);

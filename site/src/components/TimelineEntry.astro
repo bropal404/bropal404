@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro';
 // One commit in the Timeline: graph slice, focusable node + tooltip, content.
 import { lanes } from '../data/timeline';
 import { laneIndex, type Row } from '../lib/graph';
@@ -19,7 +20,7 @@ const shape = paper ? 'paper' : entry.featured ? 'featured' : kind;
 // Merge nodes take the color of the branch they pull in.
 const color = lanes[entry.mergeFrom ?? entry.lane].color;
 const title = entry.heading ?? (entry.featured ? (entry.org ?? entry.title) : paper ? entry.text : entry.title);
-const kicker = paper ? 'merged: research -> main' : entry.featured ? entry.role : undefined;
+const kicker = paper ? 'merged: research' : entry.featured ? entry.role : undefined;
 const showArt = thumbs && !!entry.art;
 ---
 
@@ -37,10 +38,22 @@ const showArt = thumbs && !!entry.art;
     <div class="body">
       <p class="meta">
         <code>{hash}</code>{' '}{type}
-        {kind === 'head' && <code class="ref">HEAD -&gt; main</code>}
+        {kind === 'head' && <code class="ref">HEAD <Arrow kind="to" /> main</code>}
       </p>
       {title && <h3 class="title">{title}</h3>}
-      {kicker && <p class="kicker">{kicker}</p>}
+      {
+        kicker && (
+          <p class="kicker">
+            {kicker}
+            {paper && (
+              <>
+                {' '}
+                <Arrow kind="to" /> main
+              </>
+            )}
+          </p>
+        )
+      }
       {
         paper ? (
           <p class="authors">{paper.authors.join(', ')}</p>
@@ -56,7 +69,7 @@ const showArt = thumbs && !!entry.art;
                 <a href={l.href}>
                   {l.kind ?? l.label}
                   {l.kind && <span class="sr"> ({l.label})</span>}
-                  <span class="ext" aria-hidden="true">↗</span>
+                  <Arrow class="ext" />
                 </a>
               </li>
             ))}

@@ -45,16 +45,15 @@ const favicon =
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
-      <a class="gk" href={url()} aria-label="Gopal Kataria, home">GK</a>
+      <a class="logo" href={url()} aria-label="Gopal Kataria, home">gk</a>
       <div class="head-right">
         <ViewToggle current={page} />
         <ul class="icons">
           {
             contactLinks().map((l) => (
               <li>
-                <a href={l.href} title={l.label}>
+                <a href={l.href} aria-label={l.label}>
                   <Icon name={l.key} />
-                  <span class="sr">{l.label}</span>
                 </a>
               </li>
             ))
@@ -79,8 +78,10 @@ const favicon =
     <script>
       import { initMotion } from '../scripts/motion';
       import { trackSections } from '../scripts/view';
+      import { copyEmail } from '../scripts/copy';
       initMotion();
       trackSections(document);
+      copyEmail();
     </script>
   </body>
 </html>

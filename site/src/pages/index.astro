@@ -1,4 +1,5 @@
 ---
+import Arrow from '../components/Arrow.astro';
 // Classic view (the default landing page): the same data, section by section.
 // The timeline lives at /timeline/.
 import Base from '../layouts/Base.astro';
@@ -52,13 +53,11 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
           {site.about.map((line) => <p>{line}</p>)}
         </div>
       </div>
-      <a class="switch" href={url('timeline/')}>
-        <span class="switch-label">
-          <span class="switch-kicker">git log --graph</span>
-          See it as a timeline
-        </span>
-        <span class="switch-arrow" aria-hidden="true">-&gt;</span>
-      </a>
+      <p class="switch">
+        <a class="btn" href={url('timeline/')}>
+          see it as a timeline <Arrow kind="to" />
+        </a>
+      </p>
     </ClassicSection>
 
     <ClassicSection {...byId['c-research']}>
@@ -70,7 +69,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
             {p.links?.map((l) => (
               <a class="mono-link" href={l.href}>
                 {l.label}
-                <span aria-hidden="true"> ↗</span>
+                <Arrow />
               </a>
             ))}
           </article>
@@ -101,7 +100,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
                     {p.href ? (
                       <a href={p.href}>
                         {p.name}
-                        <span aria-hidden="true"> ↗</span>
+                        <Arrow />
                       </a>
                     ) : (
                       p.name

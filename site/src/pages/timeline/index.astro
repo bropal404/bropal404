@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 // Timeline view (default): the story as a git log --graph, newest first.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
@@ -30,9 +31,11 @@ for (const row of layout()) {
 <Base page="timeline" title={`${site.name}`}>
   <div id="timeline">
     <Hero />
-    <a class="chip" href={url('blog/latest')}>
-      Latest blog<span class="arrow" aria-hidden="true">-&gt;</span>
-    </a>
+    <p class="blog">
+      <a class="btn" href={url('blog/latest')}>
+        latest blog <Arrow kind="to" />
+      </a>
+    </p>
     <div class="log">
       {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {
