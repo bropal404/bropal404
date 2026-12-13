@@ -46,6 +46,8 @@
   --t-slow: 400ms; /* view transitions */
   --stagger: 40ms;
 
+  --fs-meta: 13px;
+
   /* Layout */
   --col: 800px;
   --pad: 1.25rem;
@@ -713,21 +715,33 @@ html[data-page='classic'] .site-head {
 }
 
 .c-sec {
-  min-height: 60svh;
-  padding: 4.5rem 0;
-  border-bottom: 1px solid var(--line);
+  padding-block: var(--s-6) 0;
   scroll-snap-align: start;
 }
-.c-sec:last-child {
-  border-bottom: 0;
+@media (min-width: 1024px) {
+  .c-sec {
+    padding-top: var(--s-7);
+  }
 }
-.c-sec h2 {
-  margin: 0 0 2rem;
-  color: var(--fg);
-  font-size: clamp(2.75rem, 9vw, 5rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+
+/* The one label style: a path in mono, in its lane colour when it heads a
+   section, grey otherwise. */
+.label {
+  margin: 0;
+  color: var(--fg-3);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.c-sec .sec-label {
+  margin: 0 0 var(--s-4);
+  padding-bottom: var(--s-2);
+  border-bottom: var(--hair);
+  color: var(--c, var(--fg-3));
+}
+.c-sec * + .sec-label,
+.c-group + .c-group {
+  margin-top: var(--s-6);
 }
 .c-sec p {
   margin: 0 0 1rem;
@@ -756,18 +770,6 @@ html[data-page='classic'] .site-head {
   font: 0.8125rem var(--font-mono);
 }
 
-.c-sub {
-  margin: 3rem 0 0.75rem;
-  color: var(--fg-3);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.c-group:first-of-type .c-sub {
-  margin-top: 0;
-}
-
 .c-list {
   margin: 0;
   padding: 0;
@@ -775,7 +777,9 @@ html[data-page='classic'] .site-head {
 }
 .c-list li {
   padding: 0.6rem 0;
-  border-top: 1px solid var(--line);
+}
+.c-list li + li {
+  border-top: var(--hair);
 }
 .muted {
   color: var(--fg-3);
@@ -791,7 +795,13 @@ html[data-page='classic'] .site-head {
   grid-template-columns: 1fr auto;
   gap: 0.15rem 1rem;
   padding: 1rem 0;
-  border-top: 1px solid var(--line);
+}
+.c-projects li:first-child,
+.c-list li:first-child {
+  padding-top: 0;
+}
+.c-projects li + li {
+  border-top: var(--hair);
 }
 .c-projects h4 {
   margin: 0;

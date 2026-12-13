@@ -8,14 +8,15 @@ import { awards, site } from '../data/timeline';
 import { url } from '../lib/url';
 import { experience, papers, projectGroups, researchWork } from '../lib/classic';
 
+// lane: the colour of the section's label (and, later, its nav node).
 const sections = [
-  { id: 'c-about', title: 'About' },
-  { id: 'c-research', title: 'Research' },
-  { id: 'c-projects', title: 'Projects' },
-  { id: 'c-experience', title: 'Experience' },
-  { id: 'c-hackathons', title: 'Hackathons' },
-  { id: 'c-contact', title: 'Contact' },
-];
+  { id: 'c-about', title: 'About', lane: 'main' },
+  { id: 'c-research', title: 'Research', lane: 'research', label: 'research/paper' },
+  { id: 'c-projects', title: 'Projects', lane: 'proj' },
+  { id: 'c-experience', title: 'Experience', lane: 'work', label: 'work/experience' },
+  { id: 'c-hackathons', title: 'Hackathons', lane: 'proj', label: 'projects/hackathons' },
+  { id: 'c-contact', title: 'Contact', lane: 'main', label: 'contact' },
+] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
 ---
 
@@ -64,7 +65,6 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       {
         papers.map((p) => (
           <article class="c-paper">
-            <p class="kicker">paper</p>
             <h3>{p.text}</h3>
             <p class="authors">{p.paper.authors.join(', ')}</p>
             {p.links?.map((l) => (
@@ -76,7 +76,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
           </article>
         ))
       }
-      <h3 class="c-sub">On the research branch</h3>
+      <h3 class="label sec-label">research/branch</h3>
       <ul class="c-list">
         {
           researchWork.map((e) => (
@@ -93,7 +93,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       {
         projectGroups.map((g) => (
           <div class="c-group">
-            <h3 class="c-sub">{g.title}</h3>
+            <h3 class="label sec-label">{g.label}</h3>
             <ul class="c-projects">
               {g.items.map((p) => (
                 <li>

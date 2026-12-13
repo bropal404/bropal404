@@ -26,14 +26,14 @@ function projects(): Listed[] {
   }).concat(extraProjects.map((p, i) => ({ ...p, id: `extra-${i}`, rank: 200 + i })));
 }
 
-export const projectGroups: { section: Section; title: string; items: Listed[] }[] = (
+export const projectGroups: { section: Section; label: string; items: Listed[] }[] = (
   [
-    ['ai-ml', 'AI/ML'],
-    ['systems', 'Systems & tools'],
+    ['ai-ml', 'projects/ai-ml'],
+    ['systems', 'projects/systems'],
   ] as const
-).map(([section, title]) => ({
+).map(([section, label]) => ({
   section,
-  title,
+  label,
   items: projects()
     .filter((p) => p.section === section)
     .sort((a, b) => a.rank - b.rank),
