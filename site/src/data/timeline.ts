@@ -44,7 +44,7 @@ export interface Entry {
   rank?: number; // order inside a Classic group (lower first)
   org?: string; // Experience heading, for `work` entries
   role?: string; // e.g. 'AI Research Intern', shown with the org
-  period?: string; // e.g. 'May – July 2026', shown in Experience
+  period?: string; // e.g. 'May – Jul 2026', shown in Experience
   featured?: boolean; // highlight: internships and positions of responsibility
   projects?: Project[]; // when one entry covers several projects
   paper?: { authors: string[] }; // marks the highlighted paper merge
@@ -268,7 +268,7 @@ export const entries: Entry[] = [
       'Built a Hindi/Hinglish speech corpus from call-centre recordings and LoRA fine-tuned an open-source TTS model for the TARA voice agents. Served with vLLM, it streams first audio in about 140 ms.',
     org: 'Ixigo',
     role: 'AI Research Intern',
-    period: 'May – July 2026',
+    period: 'May – Jul 2026',
     featured: true,
   },
   {

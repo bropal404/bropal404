@@ -21,8 +21,17 @@
   --school: var(--fg-3); /* pre-college branch: grey, adds no colour */
 
   /* Type */
-  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-serif: 'IBM Plex Serif', Georgia, serif; /* asides only */
+
+  /* Type scale (fluid) */
+  --fs-hero: clamp(48px, 11vw, 112px); /* the name, once per page */
+  --fs-h2: clamp(28px, 5vw, 44px); /* paper title, footer sentence */
+  --fs-h3: clamp(20px, 2.4vw, 24px); /* item titles */
+  --fs-lead: clamp(19px, 2.2vw, 24px); /* tagline */
+  --fs-body: clamp(16px, 1.6vw, 18px);
+  --fs-meta: 13px; /* mono labels, hashes, dates */
 
   /* Spacing: 8px scale. Use only these values. */
   --s-1: 4px;
@@ -45,8 +54,6 @@
   --t-base: 300ms; /* reveals, toggles */
   --t-slow: 400ms; /* view transitions */
   --stagger: 40ms;
-
-  --fs-meta: 13px;
 
   /* Layout */
   --col: 800px;
@@ -82,7 +89,7 @@ body {
   max-width: calc(var(--col) + 2 * var(--pad));
   padding: 0 var(--pad);
   color: var(--fg-2);
-  font: 400 1.0625rem/1.6 var(--font-sans);
+  font: 400 var(--fs-body)/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -106,6 +113,61 @@ code {
   font-family: var(--font-mono);
 }
 
+/* ---------- Type roles ---------- */
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.t-hero,
+.hero h1 {
+  color: var(--fg);
+  font: 700 var(--fs-hero)/0.95 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.t-h2,
+.closing,
+.c-paper h3 {
+  color: var(--fg);
+  font: 700 var(--fs-h2)/1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.t-h3,
+.title,
+.c-projects h4 {
+  color: var(--fg);
+  font: 600 var(--fs-h3)/1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.t-lead,
+.lede,
+.hero p:first-of-type {
+  color: var(--fg);
+  font: 400 var(--fs-lead)/1.4 var(--font-sans);
+  letter-spacing: -0.005em;
+}
+.t-meta {
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+}
+/* Body and description paragraphs stay readable. */
+.c-sec p,
+.entry .text,
+.authors,
+.hero p {
+  max-width: 62ch;
+}
+time,
+.lang,
+.tag,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -125,7 +187,7 @@ code {
   top: -3rem;
   padding: 0.4rem 0.7rem;
   background: var(--bg-2);
-  font: 0.8125rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .skip:focus {
   top: 0.75rem;
@@ -149,7 +211,7 @@ code {
   height: 2.125rem;
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.875rem;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -166,7 +228,7 @@ code {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font: 0.75rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .toggle a {
   padding: 0.3rem 0.7rem;
@@ -212,12 +274,7 @@ code {
   padding: 3.5rem 0 2.5rem;
 }
 .hero h1 {
-  margin: 0 0 1.25rem;
-  color: var(--fg);
-  font-size: clamp(3rem, 7vw, 5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  margin: 0 0 var(--s-4);
 }
 @media (min-width: 700px) {
   .hero h1 {
@@ -225,22 +282,14 @@ code {
   }
 }
 .hero p {
-  max-width: 34ch;
   margin: 0;
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-  line-height: 1.45;
 }
 .hero .affil {
   margin-top: 0.5rem;
-  color: var(--fg-3);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  color: var(--fg-2);
 }
 .hero .guide {
-  max-width: 46ch;
-  margin-top: 1.25rem;
-  font-size: 1rem;
-  line-height: 1.6;
+  margin-top: var(--s-4);
 }
 .hero .guide a {
   color: var(--fg);
@@ -264,8 +313,7 @@ code {
   border-radius: 4px;
   background: linear-gradient(180deg, var(--bg-2), var(--bg));
   color: var(--fg);
-  font: 0.8125rem var(--font-mono);
-  letter-spacing: 0.01em;
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   text-decoration: none;
 }
 .chip .arrow {
@@ -349,7 +397,7 @@ code {
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg);
-  font: 700 1.375rem/1 var(--font-mono);
+  font: 500 1.375rem/1 var(--font-mono);
   letter-spacing: -0.02em;
 }
 
@@ -424,7 +472,7 @@ code {
   border-radius: 4px;
   background: var(--bg-2);
   color: var(--fg-2);
-  font: 0.75rem/1.4 var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -442,7 +490,7 @@ code {
   margin: 0;
 }
 .entry .text {
-  line-height: 1.65;
+  line-height: 1.6;
 }
 .entry.has-art {
   display: grid;
@@ -461,23 +509,19 @@ code {
 .meta {
   margin: 0 0 0.5rem;
   color: var(--c);
-  font: 0.75rem/1.4 var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .title {
-  margin: 0 0 0.55rem;
-  color: var(--fg);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
+  margin: 0 0 var(--s-2);
 }
 .kicker {
   margin-bottom: 0.4rem;
   color: var(--c);
-  font: 0.75rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .text.note {
-  color: var(--fg-3);
-  font-style: italic;
+  color: var(--fg-2);
+  font: italic 400 var(--fs-body)/1.6 var(--font-serif);
 }
 .authors {
   color: var(--fg-3);
@@ -490,7 +534,7 @@ code {
   border-radius: 3px;
   background: var(--fg);
   color: var(--bg);
-  font-size: 0.75rem;
+  font-size: var(--fs-meta);
 }
 
 .links {
@@ -500,7 +544,7 @@ code {
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  font: 0.8125rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .links a {
   color: var(--fg-2);
@@ -580,13 +624,8 @@ code {
   border-top: 1px solid var(--line);
 }
 .closing {
-  max-width: 28ch;
-  margin: 0 0 1.75rem;
-  color: var(--fg);
-  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  max-width: 24ch;
+  margin: 0 0 var(--s-4);
 }
 .contact {
   display: flex;
@@ -653,7 +692,7 @@ html[data-page='classic'] .site-head {
   border-radius: 6px;
   background: linear-gradient(180deg, var(--bg-2), var(--bg));
   color: var(--fg);
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
 }
 .switch-label {
@@ -662,7 +701,7 @@ html[data-page='classic'] .site-head {
 }
 .switch-kicker {
   color: var(--research);
-  font: 400 0.75rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .switch-arrow {
   display: grid;
@@ -698,7 +737,7 @@ html[data-page='classic'] .site-head {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.75rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   white-space: nowrap;
 }
 .c-index a {
@@ -747,9 +786,6 @@ html[data-page='classic'] .site-head {
   margin: 0 0 1rem;
 }
 .lede {
-  max-width: 36ch;
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-  line-height: 1.45;
 }
 .lede strong {
   color: var(--fg);
@@ -757,17 +793,11 @@ html[data-page='classic'] .site-head {
 }
 
 .c-paper h3 {
-  margin: 0.4rem 0 0.6rem;
-  color: var(--fg);
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  margin: 0 0 var(--s-3);
 }
 .mono-link {
   color: var(--fg-3);
-  font: 0.8125rem var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 
 .c-list {
@@ -805,10 +835,6 @@ html[data-page='classic'] .site-head {
 }
 .c-projects h4 {
   margin: 0;
-  color: var(--fg);
-  font-size: 1.125rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
 .c-projects h4 a {
   text-decoration: none;
@@ -824,18 +850,14 @@ html[data-page='classic'] .site-head {
   border: 1px solid color-mix(in srgb, var(--work) 45%, transparent);
   border-radius: 999px;
   color: var(--work);
-  font: 0.6875rem/1.5 var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   vertical-align: 0.2em;
-}
-/* Experience: every title the same size, featured or not. */
-#c-experience .c-projects h4 {
-  font-size: 1.25rem;
 }
 .c-projects .lang {
   grid-column: 2;
   grid-row: 1;
   color: var(--fg-3);
-  font: 0.75rem/1.9 var(--font-mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 
 /* ---------- Motion (only when motion is welcome) ----------
