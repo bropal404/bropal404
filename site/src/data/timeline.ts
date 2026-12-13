@@ -68,7 +68,7 @@ export const site = {
   description:
     'Gopal Kataria builds cool things, mostly in AI/ML, Linux and signal processing, at IIIT Hyderabad.',
   heroText:
-    'I build cool things, mostly in AI/ML, Linux and signal processing.',
+    'I find the moment a signal changes, in wireless channels and inside language models.',
   // Second hero line, timeline only; `link` opens the Classic view.
   heroGuide: {
     before: "Here's a scrollable timeline of things I've done and built. Rather view it ",
@@ -80,7 +80,7 @@ export const site = {
     'Undergraduate researcher at SPCRC, IIIT Hyderabad, since May 2025, working on sequential change-point detection for wireless signals.',
   ],
   closing:
-    'Plenty of cool things are still waiting to be built. If you have one in mind, get in touch.',
+    'Got something worth building? Open a branch.',
   // Contact links. Values still wrapped in {{ }} are treated as unset and not rendered.
   contact: {
     github: 'https://github.com/bropal404',
@@ -156,7 +156,7 @@ export const entries: Entry[] = [
     year: 2025,
     lane: 'main',
     kind: 'note',
-    text: 'But the actually cool stuff came in third year.',
+    text: 'Third year is where it got interesting.',
     commitMsg: 'docs: third year starts here',
   },
   {
@@ -360,7 +360,7 @@ export const entries: Entry[] = [
     id: 'head',
     lane: 'main',
     kind: 'head',
-    text: "That's it so far. Working on more cool stuff, like my dotfiles.",
+    text: "That's HEAD for now. Currently: my dotfiles.",
     links: [{ label: 'github/dotfiles', href: 'https://github.com/bropal404/dotfiles/tree/main', kind: 'Code' }],
     commitMsg: "merge: branches 'projects' and 'work' into main",
     title: 'dotfiles',
