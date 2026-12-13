@@ -34,7 +34,16 @@ function dismissibleTips() {
   document.addEventListener('mouseout', reset);
 }
 
+/** Fallback for the header hairline where scroll-driven animations are missing. */
+function scrolledFlag() {
+  if (CSS.supports('animation-timeline: scroll()')) return;
+  const set = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
+  addEventListener('scroll', set, { passive: true });
+  set();
+}
+
 export function initMotion() {
   reveal();
+  scrolledFlag();
   dismissibleTips();
 }

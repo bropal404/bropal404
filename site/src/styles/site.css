@@ -55,21 +55,36 @@
   --t-slow: 400ms; /* view transitions */
   --stagger: 40ms;
 
-  /* Layout */
-  --col: 800px;
-  --pad: 1.25rem;
-  --gap: 24px; /* lane spacing */
-  --rail: calc(var(--gap) * 4); /* four lane columns */
-  --gutter: calc(var(--rail) + 2.5rem);
+  /* Timeline geometry (phone). Lane i sits at --x0 + i * --gap inside the
+     rail box; the rail box starts at --rail-x; text starts at --gutter.
+     The graph markup reads only these, so one source works at every width. */
+  --gap: 10px;
+  --x0: 8px;
+  --rail-w: 48px;
+  --rail-x: 0px;
+  --gutter: calc(var(--rail-w) + 12px);
+  --node: 10px;
+  --node-head: 14px;
 
   color-scheme: dark;
 }
 
-@media (max-width: 480px) {
+@media (min-width: 640px) {
   :root {
-    --gap: 10px;
-    --pad: 1rem;
-    --gutter: calc(var(--rail) + 0.9rem);
+    --gap: 14px;
+    --x0: 10px;
+    --rail-w: 72px;
+    --gutter: calc(var(--rail-w) + var(--s-3));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gap: 20px;
+    --rail-w: 120px;
+    /* the graph sits at the right of the 200px left column, so timeline text
+       lines up with the Classic content column */
+    --gutter: calc(200px + var(--s-6));
+    --rail-x: calc(var(--gutter) - var(--rail-w));
   }
 }
 
@@ -249,7 +264,7 @@ time,
 
 .skip {
   position: absolute;
-  left: var(--pad);
+  left: var(--side-l);
   top: -3rem;
   padding: 0.4rem 0.7rem;
   background: var(--bg-2);
@@ -317,7 +332,50 @@ main,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+/* A bottom hairline appears once the page is scrolled. */
+.site-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+  opacity: 0;
+}
+html.scrolled .site-head::after {
+  opacity: 1;
+}
+@supports (animation-timeline: scroll()) {
+  .site-head::after {
+    animation: show linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 1px;
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+/* The Classic bar already draws a line under the header. */
+html[data-page='classic'] .site-head::after {
+  display: none;
+}
+/* Landscape phones: only the thin section bar stays pinned. */
+@media (max-height: 500px) {
+  .site-head {
+    position: relative;
+  }
+  .c-nav {
+    top: 0;
+  }
+  html[data-page='classic'] {
+    scroll-padding-top: var(--bar-h);
+  }
+}
 @media (min-width: 1024px) {
+  .site-head::after {
+    display: none;
+  }
   .site-head {
     position: static;
     background: none;
@@ -352,11 +410,11 @@ main,
 /* View toggle: one highlight slides under the current label. Between pages it
    glides via a cross-document view transition (see Motion). */
 .toggle {
-  --pad: 2px;
+  --tp: 2px;
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: var(--pad);
+  padding: var(--tp);
   border: var(--hair);
   border-radius: var(--r-pill);
   font: 400 13px/1 var(--font-mono);
@@ -364,8 +422,8 @@ main,
 .toggle::before {
   content: '';
   position: absolute;
-  inset: var(--pad) auto var(--pad) var(--pad);
-  width: calc(50% - var(--pad));
+  inset: var(--tp) auto var(--tp) var(--tp);
+  width: calc(50% - var(--tp));
   border-radius: var(--r-pill);
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -395,7 +453,7 @@ main,
 }
 @media (min-width: 640px) {
   .toggle {
-    --pad: 3px;
+    --tp: 3px;
     font-size: 14px;
   }
   .toggle a {
@@ -473,14 +531,6 @@ h4 a {
 .hero .guide {
   margin-top: var(--s-4);
 }
-.hero .guide a {
-  color: var(--fg);
-  text-decoration-color: var(--fg-3);
-  text-decoration-thickness: 1px;
-}
-.hero .guide a:hover {
-  text-decoration-color: currentColor;
-}
 
 /* ---------- Blog link (under the hero) ---------- */
 
@@ -490,10 +540,12 @@ h4 a {
 
 /* ---------- Timeline ---------- */
 
-#timeline,
-.site-foot > * {
-  max-width: var(--col);
-  margin-inline: auto;
+/* Desktop: the hero lines up with the text column, like the Classic name. */
+@media (min-width: 1024px) {
+  #timeline > .hero,
+  #timeline > .blog {
+    padding-left: var(--gutter);
+  }
 }
 
 .year,
@@ -505,7 +557,12 @@ h4 a {
 
 .row {
   position: relative;
-  padding: 0 0 3.75rem var(--gutter);
+  padding: 0 0 var(--s-5) var(--gutter);
+}
+@media (min-width: 1024px) {
+  .row {
+    padding-bottom: var(--s-6);
+  }
 }
 
 /* Graph slice: lanes are divs, curves sit in a box just under the node. */
@@ -513,19 +570,21 @@ h4 a {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  width: var(--rail);
+  left: var(--rail-x);
+  width: var(--rail-w);
   pointer-events: none;
 }
 .ln {
   position: absolute;
-  left: calc(var(--gap) * (var(--i) + 0.5) - 0.75px);
+  left: calc(var(--x0) + var(--gap) * var(--i) - 0.75px);
   width: 1.5px;
   background: var(--lc);
 }
 .rail-curves {
   position: absolute;
-  left: 0;
+  /* one viewBox unit per lane, unit centres on the lane positions */
+  left: calc(var(--x0) - var(--gap) / 2);
+  width: calc(var(--gap) * 4);
   overflow: visible;
 }
 .rail-curves path {
@@ -548,7 +607,7 @@ h4 a {
   position: absolute;
   z-index: 2;
   top: calc(var(--node-y) - 4px);
-  left: calc(var(--gap) / 2 - 4px);
+  left: calc(var(--rail-x) + var(--x0) - 4px);
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -560,7 +619,7 @@ h4 a {
   align-items: center;
   height: 44px;
   margin: 0 0 0 var(--gutter);
-  padding: 0 1rem;
+  padding: 0 var(--s-3);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg);
@@ -571,60 +630,57 @@ h4 a {
 
 /* Nodes */
 .node {
+  --x: calc(var(--rail-x) + var(--x0) + var(--gap) * var(--lane));
   position: absolute;
   z-index: 2;
   top: var(--node-y);
-  left: calc(var(--gap) * (var(--lane) + 0.5));
-  width: 9px;
-  height: 9px;
+  left: var(--x);
+  width: var(--node);
+  height: var(--node);
   translate: -50% -50%;
   border-radius: 50%;
   background: var(--c);
   cursor: help;
 }
 .node::before {
-  /* bigger hit area */
+  /* 44px hit area */
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: calc((var(--node) - 44px) / 2);
   border-radius: 50%;
 }
-.node:is(:hover, :focus-visible) {
-  scale: 1.35;
+@media (hover: hover) and (pointer: fine) {
+  .node:hover {
+    scale: 1.3;
+  }
 }
 .node:focus-visible {
+  scale: 1.3;
   outline-offset: 4px;
   border-radius: 50%;
 }
-.is-merge .node {
-  width: 11px;
-  height: 11px;
+/* Merges and HEAD sit on main with a ring in the colour they pull in. */
+.is-merge .node,
+.is-head .node,
+.is-paper .node {
+  width: var(--node-head);
+  height: var(--node-head);
   background: var(--main);
   box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px var(--c);
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--c);
+}
+.is-merge .node {
+  width: 12px;
+  height: 12px;
+}
+.is-featured .node {
+  width: 12px;
+  height: 12px;
 }
 .is-note .node {
   border: 1.5px solid var(--c);
   background: var(--bg);
-}
-.is-head .node {
-  width: 11px;
-  height: 11px;
-  background: var(--main);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px var(--main);
-}
-.is-paper .node {
-  width: 14px;
-  height: 14px;
-  background: var(--main);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px var(--c),
-    0 0 0 9px var(--bg),
-    0 0 0 10px color-mix(in srgb, var(--c) 45%, transparent);
 }
 
 /* Tooltip: above-right of its node, on hover or focus. */
@@ -632,10 +688,10 @@ h4 a {
   position: absolute;
   z-index: 3;
   top: calc(var(--node-y) - 2.6rem);
-  left: calc(var(--gap) * (var(--lane) + 0.5) - 0.5rem);
+  left: calc(var(--rail-x) + var(--x0) + var(--gap) * var(--lane) - var(--s-2));
   width: max-content;
-  max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem - var(--gap) * (var(--lane) + 0.5)));
-  padding: 0.3rem 0.55rem;
+  max-width: min(30rem, calc(100vw - var(--side-l) - var(--side-r) - var(--rail-x) - var(--gap) * 4));
+  padding: var(--s-1) var(--s-2);
   border: 1px solid var(--line);
   border-radius: var(--r-box);
   background: var(--bg-2);
@@ -660,14 +716,16 @@ h4 a {
 .entry .text {
   line-height: 1.6;
 }
+/* Illustrations: below the text on phone/tablet, a 320px column at the
+   right on desktop. */
 .entry.has-art {
   display: grid;
-  gap: 1rem;
+  gap: var(--s-3);
 }
-@media (min-width: 700px) {
+@media (min-width: 1024px) {
   .entry.has-art {
-    grid-template-columns: minmax(0, 1fr) 200px;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--s-5);
     align-items: start;
   }
 }
@@ -675,7 +733,8 @@ h4 a {
   min-width: 0;
 }
 .meta {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--s-2);
+  overflow-wrap: anywhere;
   color: var(--c);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
@@ -683,7 +742,7 @@ h4 a {
   margin: 0 0 var(--s-2);
 }
 .kicker {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--s-2);
   color: var(--c);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
@@ -697,8 +756,8 @@ h4 a {
 
 .ref {
   display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.05rem 0.45rem;
+  margin-left: var(--s-2);
+  padding: 1px var(--s-2);
   border-radius: var(--r-box);
   background: var(--fg);
   color: var(--bg);
@@ -708,8 +767,8 @@ h4 a {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 1rem 0 0;
+  gap: 0 var(--s-4);
+  margin: var(--s-3) 0 0;
   padding: 0;
   list-style: none;
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
@@ -717,14 +776,25 @@ h4 a {
 .links a {
   color: var(--fg-2);
 }
-.links a:hover {
-  color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    color: var(--fg);
+  }
 }
-@media (max-width: 700px) {
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+/* Phone: small text links get an invisible 44px-tall tap area, so the
+   underline stays on the text. */
+@media (max-width: 639px) {
+  .links {
+    gap: var(--s-4) var(--s-4);
+    margin-top: var(--s-4);
+  }
+  :is(.links a, .mono-link, .item-title a) {
+    position: relative;
+  }
+  :is(.links a, .mono-link, .item-title a)::after {
+    content: '';
+    position: absolute;
+    inset: -14px -6px;
   }
 }
 
@@ -732,24 +802,28 @@ h4 a {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
-  max-height: 160px;
+  aspect-ratio: 16 / 9;
+  max-height: 180px;
   border-radius: var(--r-box);
+  background: var(--bg-2);
 }
-@media (min-width: 700px) {
+@media (min-width: 640px) {
+  .thumb {
+    max-height: 220px;
+  }
+}
+@media (min-width: 1024px) {
   .thumb {
     max-height: none;
   }
 }
-
-/* Featured (internships, positions of responsibility): a softer ring on the node. */
-.is-featured .node {
-  width: 12px;
-  height: 12px;
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px color-mix(in srgb, var(--c) 55%, transparent);
+/* Very small screens: keep only the change-point drawing. */
+@media (max-width: 379px) {
+  .thumb:not(.art-keep) {
+    display: none;
+  }
 }
+
 
 /* ---------- "Earlier" fold ---------- */
 
@@ -1296,10 +1370,13 @@ html[data-page='classic'] .site-head {
   }
   .js [data-reveal].in .body > *,
   .js [data-reveal].in .thumb,
-  .js [data-reveal].in .node,
   .js [data-reveal].is-tag.in .tag {
     opacity: 1;
     translate: 0 0;
+    scale: 1;
+  }
+  .js [data-reveal].in .node {
+    opacity: 1;
     scale: 1;
   }
   .js [data-reveal].is-tag.in::before {
