@@ -1,19 +1,19 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-f728b07125.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-d67fe4e7f0.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-1da1d8292d.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20"><img src="assets/card-push-c6db8d41cc.svg" alt="Last push: dotfiles"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-f88b72d3b6.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/dotfiles/commit/f7dc816de783762106872ab3c5bf8bc8ac57f07e"><img src="assets/card-push-34d483d62b.svg" alt="Last push: dotfiles"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "struggling with a deadline",
+  "status": "good morning, time to ship",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "21°C",
-    "condition": "Smoky haze",
-    "icon": "fog"
+    "temperature": "28°C",
+    "condition": "Sunny",
+    "icon": "sun"
   },
   "github": {
     "top_languages": [
@@ -57,16 +57,15 @@
       }
     ],
     "latest_active_repo": "dotfiles",
-    "last_commit": "2026-12-10T09:14:28Z",
-    "last_commit_message": "Stage Manager mode (Super+Ctrl+Space) with strip overlay, finder on Alt+Space, fewer sounds, shell service fixes",
+    "last_commit": "2026-12-12T05:24:43Z",
+    "last_commit_message": "Update README title and description",
     "last_commit_branch": "main",
-    "last_commit_sha": "620aaca",
-    "last_commit_url": "https://github.com/bropal404/dotfiles/commit/620aaca8f1b1ed20592904509859e0ae5fafef20",
-    "current_streak": 4,
+    "last_commit_sha": "f7dc816",
+    "last_commit_url": "https://github.com/bropal404/dotfiles/commit/f7dc816de783762106872ab3c5bf8bc8ac57f07e",
+    "current_streak": 5,
     "longest_streak": 12,
-    "contributions_1y": 447,
+    "contributions_1y": 463,
     "daily_contributions_30d": [
-      0,
       2,
       25,
       4,
@@ -95,7 +94,8 @@
       2,
       3,
       2,
-      15
+      15,
+      16
     ],
     "commits_last_7_days": 8,
     "open_issues": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-12 23:05 IST"
+  "updated": "2026-12-13 11:45 IST"
 }
 ```
 -->
