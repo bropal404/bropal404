@@ -4,6 +4,8 @@
 export function copyEmail(root: ParentNode = document) {
   if (!navigator.clipboard?.writeText) return;
   root.querySelectorAll<HTMLAnchorElement>('a[data-copy]').forEach((a) => {
+    if (a.dataset.copyBound) return;
+    a.dataset.copyBound = '1';
     const text = a.querySelector<HTMLElement>('.email-text') ?? a;
     const address = a.dataset.copy!;
     let timer: number | undefined;

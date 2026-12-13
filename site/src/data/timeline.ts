@@ -68,7 +68,7 @@ export const site = {
   description:
     'Gopal Kataria builds cool things, mostly in AI/ML, Linux and signal processing, at IIIT Hyderabad.',
   heroText:
-    'I find the moment a signal changes, in wireless channels and inside language models.',
+    'I like building cool stuff around linux, AI/ML, and signal processing.',
   // Second hero line, timeline only; `link` opens the Classic view.
   heroGuide: {
     before: "Here's a scrollable timeline of things I've done and built. Rather view it ",
@@ -76,8 +76,7 @@ export const site = {
     after: '?',
   },
   about: [
-    'B.Tech + MS by Research in Electronics and Communication Engineering at IIIT Hyderabad, 2023 to 2028 (expected).',
-    'Undergraduate researcher at SPCRC, IIIT Hyderabad, since May 2025, working on sequential change-point detection for wireless signals.',
+    'ECE Dual Degree @ IIITH. Worked with voice AI at Ixigo. Working on changepoint detection in SPCRC',
   ],
   closing:
     'Got something worth building? Open a branch.',

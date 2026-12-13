@@ -15,7 +15,9 @@ import { site } from '../data/timeline';
     </svg>
     <span class="foot-node"></span>
   </div>
-  <p class="label foot-label" aria-hidden="true">your-branch</p>
-  <p class="closing">{site.closing}</p>
-  <ContactLinks />
+  <p class="label foot-label" aria-hidden="true" data-reveal>your-branch</p>
+  <p class="closing" data-reveal style="--reveal-delay:40ms">{site.closing}</p>
+  <div data-reveal style="--reveal-delay:80ms">
+    <ContactLinks />
+  </div>
 </footer>

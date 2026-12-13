@@ -41,7 +41,7 @@ const earlierCount = earlier.reduce((n, g) => n + g.rows.length, 0);
       {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {
         fold && (
-          <div class="earlier" data-open>
+          <div class="earlier">
             <div class="row is-fold" style={`--node-y:${fold.rail.nodeY}px`}>
               <GitGraph rail={fold.rail} />
               <button

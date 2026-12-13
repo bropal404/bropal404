@@ -12,6 +12,6 @@ const { id, title, label, lane = 'main' } = Astro.props;
 
 <section class="c-sec" id={id} aria-labelledby={`${id}-h`} style={`--c:var(--${lane})`}>
   <h2 class="sr" id={`${id}-h`}>{title}</h2>
-  {label && <p class="label sec-label" aria-hidden="true">{label}</p>}
+  {label && <p class="label sec-label" aria-hidden="true" data-reveal>{label}</p>}
   <slot />
 </section>

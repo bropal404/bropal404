@@ -19,10 +19,8 @@ const sections = [
   { id: 'c-contact', title: 'Contact', lane: 'main' }, // the shared footer
 ] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
-// View-transition names must be unique on a page; an item listed in both
-// Projects and Experience (Felicity) glides from its Experience row.
-const expIds = new Set(experience.map((e) => e.id));
-const vt = (id: string) => `vt-${id}`;
+// View-transition names are kept on the header, toggle pill, name and tagline
+// so cross-view transitions glide cleanly without flying off-screen rows.
 ---
 
 <Base page="classic" title={`${site.name} — Classic`}>
@@ -35,9 +33,9 @@ const vt = (id: string) => `vt-${id}`;
           {
             sections.map((s) => (
               <li style={`--c:var(--${s.lane})`}>
-                <a href={`#${s.id}`}>
+                <a href={`#${s.id}`} aria-label={s.title.toLowerCase()}>
                   <span class="c-nav-node" aria-hidden="true" />
-                  <span class="c-nav-label">{s.title.toLowerCase()}</span>
+                  <span class="c-nav-label" aria-hidden="true">{s.title.toLowerCase()}</span>
                 </a>
               </li>
             ))
@@ -48,30 +46,32 @@ const vt = (id: string) => `vt-${id}`;
 
     <section class="c-sec c-hero" id="c-about" aria-labelledby="c-about-h">
       <h1 class="t-hero" id="c-about-h">{site.name}</h1>
-      <img
-        class="portrait"
-        src={url('gopal.jpg')}
-        width="460"
-        height="460"
-        alt="Portrait of Gopal Kataria"
-        fetchpriority="high"
-      />
+      <div class="portrait-frame" data-reveal style="--reveal-delay:40ms">
+        <img
+          class="portrait"
+          src={url('gopal.jpg')}
+          width="460"
+          height="460"
+          alt="Portrait of Gopal Kataria"
+          fetchpriority="high"
+        />
+      </div>
       <p class="t-lead tagline">{site.heroText}</p>
-      <div class="facts">
+      <div class="facts" data-reveal style="--reveal-delay:80ms">
         {site.about.map((line) => <p>{line}</p>)}
       </div>
-      <p class="switch">
+      <p class="switch" data-reveal style="--reveal-delay:120ms">
         <a class="btn" href={url('timeline/')}>
-          see it as a timeline <Arrow kind="to" />
+          see my work as a timeline <Arrow kind="to" />
         </a>
       </p>
     </section>
 
     <ClassicSection {...byId['c-research']}>
       {
-        papers.map((p) => (
-          <article class="c-paper">
-            <h3 style={`view-transition-name:${vt(p.id)}`}>{p.text}</h3>
+        papers.map((p, i) => (
+          <article class="c-paper" data-reveal style={`--reveal-delay:${Math.min(i, 4) * 40}ms`}>
+            <h3>{p.text}</h3>
             <p class="authors">{p.paper.authors.join(', ')}</p>
             {p.links?.map((l) => (
               <a class="mono-link" href={l.href}>
@@ -82,16 +82,16 @@ const vt = (id: string) => `vt-${id}`;
           </article>
         ))
       }
-      <h3 class="label sec-label">research/branch</h3>
+      <h3 class="label sec-label" data-reveal>research/branch</h3>
       <ul class="items">
         {
-          researchWork.map((e) => (
+          researchWork.map((e, i) => (
             <ItemRow
               title={e.title ?? e.id}
               href={e.links?.[0]?.href}
               meta={e.lang}
               summary={e.summary ?? e.text}
-              vt={vt(e.id)}
+              revealDelay={Math.min(i, 5) * 40}
             />
           ))
         }
@@ -102,15 +102,15 @@ const vt = (id: string) => `vt-${id}`;
       {
         projectGroups.map((g) => (
           <div class="c-group">
-            <h3 class="label sec-label">{g.label}</h3>
+            <h3 class="label sec-label" data-reveal>{g.label}</h3>
             <ul class="items">
-              {g.items.map((p) => (
+              {g.items.map((p, i) => (
                 <ItemRow
                   title={p.name}
                   href={p.href}
                   meta={p.lang}
                   summary={p.summary}
-                  vt={p.id.startsWith('extra-') || expIds.has(p.id) ? undefined : vt(p.id)}
+                  revealDelay={Math.min(i, 5) * 40}
                 />
               ))}
             </ul>
@@ -122,14 +122,14 @@ const vt = (id: string) => `vt-${id}`;
     <ClassicSection {...byId['c-experience']}>
       <ul class="items">
         {
-          experience.map((e) => (
+          experience.map((e, i) => (
             <ItemRow
               title={e.org!}
               role={e.role}
               meta={e.period ?? String(e.year)}
               summary={e.summary}
-              vt={vt(e.id)}
               level={3}
+              revealDelay={Math.min(i, 5) * 40}
             />
           ))
         }
@@ -138,7 +138,17 @@ const vt = (id: string) => `vt-${id}`;
 
     <ClassicSection {...byId['c-hackathons']}>
       <ul class="items">
-        {awards.map((a) => <ItemRow title={a.event} meta={a.result} summary={a.note} level={3} />)}
+        {
+          awards.map((a, i) => (
+            <ItemRow
+              title={a.event}
+              meta={a.result}
+              summary={a.note}
+              level={3}
+              revealDelay={Math.min(i, 5) * 40}
+            />
+          ))
+        }
       </ul>
     </ClassicSection>
 

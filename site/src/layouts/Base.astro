@@ -10,6 +10,7 @@ import '@fontsource/ibm-plex-serif/latin-400-italic.css';
 import '../styles/site.css';
 import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import ViewToggle from '../components/ViewToggle.astro';
 import Footer from '../components/Footer.astro';
@@ -42,6 +43,7 @@ const favicon =
     </script>
     <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
+    <ClientRouter fallback="animate" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -70,14 +72,48 @@ const favicon =
     <Footer />
 
     <script>
-      import { initMotion } from '../scripts/motion';
+      import { cleanupMotion, initMotion } from '../scripts/motion';
       import { trackSections } from '../scripts/view';
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
-      initFold();
-      initMotion();
-      trackSections(document);
-      copyEmail();
+
+      let cleanupNav: (() => void) | undefined;
+      let initializedForSwap = false;
+
+      const initPage = (instantInView: boolean) => {
+        initFold();
+        initMotion(instantInView);
+        cleanupNav?.();
+        cleanupNav = trackSections(document);
+        copyEmail();
+      };
+
+      document.addEventListener('astro:before-swap', (e) => {
+        cleanupNav?.();
+        cleanupNav = undefined;
+        cleanupMotion();
+        document.documentElement.style.scrollBehavior = 'auto';
+        e.newDocument.documentElement.classList.add('js');
+      });
+
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.classList.add('js');
+        initializedForSwap = true;
+        // Run inside the view-transition DOM-update callback so folded blocks
+        // and above-the-fold reveals are in their final state before snapshot.
+        initPage(true);
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        requestAnimationFrame(() => {
+          document.documentElement.style.scrollBehavior = '';
+        });
+        if (initializedForSwap) {
+          initializedForSwap = false;
+          return;
+        }
+        initPage(false);
+      });
     </script>
   </body>
 </html>

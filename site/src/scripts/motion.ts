@@ -1,26 +1,43 @@
-// Scroll reveals (graph draw-in, entry fade/rise) and tooltip dismissal.
-// The CSS only hides things under html.js, and never under reduced motion.
+// Scroll reveals (Classic sections/rows, Timeline entries/tags) and tooltip dismissal.
+// CSS only hides [data-reveal] under html.js and prefers-reduced-motion: no-preference.
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let activeObserver: IntersectionObserver | undefined;
+let globalsBound = false;
 
 /** Mark [data-reveal] elements with .in as they scroll into view. */
-export function reveal(root: ParentNode = document) {
+export function reveal(root: ParentNode = document, instantInView = false) {
   const els = [...root.querySelectorAll<HTMLElement>('[data-reveal]:not(.in)')];
+  if (els.length === 0) return;
+
   if (reduced() || !('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('in'));
     return;
   }
-  const io = new IntersectionObserver(
-    (seen) => {
-      for (const e of seen) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('in');
-        io.unobserve(e.target);
-      }
-    },
-    { rootMargin: '0px 0px -2% 0px' },
-  );
-  els.forEach((el) => io.observe(el));
+
+  const remaining: HTMLElement[] = [];
+  for (const el of els) {
+    if (instantInView && el.getBoundingClientRect().top < innerHeight * 0.95) {
+      el.classList.add('in');
+    } else {
+      remaining.push(el);
+    }
+  }
+  if (remaining.length === 0) return;
+
+  if (!activeObserver) {
+    activeObserver = new IntersectionObserver(
+      (seen) => {
+        for (const e of seen) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('in');
+          activeObserver?.unobserve(e.target);
+        }
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -3% 0px' },
+    );
+  }
+  remaining.forEach((el) => activeObserver?.observe(el));
 }
 
 /** Escape hides an open commit tooltip (WCAG 1.4.13) until the pointer/focus leaves. */
@@ -35,15 +52,23 @@ function dismissibleTips() {
 }
 
 /** Fallback for the header hairline where scroll-driven animations are missing. */
-function scrolledFlag() {
-  if (CSS.supports('animation-timeline: scroll()')) return;
-  const set = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
-  addEventListener('scroll', set, { passive: true });
-  set();
+const syncScrolled = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
+
+function bindGlobals() {
+  if (globalsBound) return;
+  globalsBound = true;
+  dismissibleTips();
+  addEventListener('scroll', syncScrolled, { passive: true });
 }
 
-export function initMotion() {
-  reveal();
-  scrolledFlag();
-  dismissibleTips();
+export function cleanupMotion() {
+  activeObserver?.disconnect();
+  activeObserver = undefined;
+}
+
+export function initMotion(instantInView = false) {
+  cleanupMotion();
+  bindGlobals();
+  syncScrolled();
+  reveal(document, instantInView);
 }

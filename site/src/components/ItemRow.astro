@@ -11,12 +11,13 @@ interface Props {
   summary?: string;
   vt?: string; // view-transition-name shared with the same item on the Timeline
   level?: 3 | 4; // heading level: 4 under a sub-label, 3 directly under the section
+  revealDelay?: number;
 }
-const { title, href, role, meta, summary, vt, level = 4 } = Astro.props;
+const { title, href, role, meta, summary, vt, level = 4, revealDelay = 0 } = Astro.props;
 const H = level === 3 ? 'h3' : 'h4';
 ---
 
-<li class="item">
+<li class="item" data-reveal style={revealDelay ? `--reveal-delay:${revealDelay}ms` : undefined}>
   <div class="item-head">
     <H class="item-title" style={vt ? `view-transition-name:${vt}` : undefined}>
       {

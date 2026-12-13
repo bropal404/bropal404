@@ -318,13 +318,15 @@ main,
   }
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header ----------
+   Hidden on phone (< 640px) so only the sticky section bar shows on Classic;
+   hero links handle switching views on mobile. */
 
 .site-head {
   position: sticky;
   top: 0;
   z-index: 6;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
@@ -332,6 +334,14 @@ main,
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .site-head {
+    display: flex;
+  }
+  .logo {
+    view-transition-name: logo;
+  }
 }
 /* A bottom hairline appears once the page is scrolled. */
 .site-head::after {
@@ -341,21 +351,10 @@ main,
   height: 1px;
   background: var(--line);
   opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
 }
 html.scrolled .site-head::after {
   opacity: 1;
-}
-@supports (animation-timeline: scroll()) {
-  .site-head::after {
-    animation: show linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 1px;
-  }
-}
-@keyframes show {
-  to {
-    opacity: 1;
-  }
 }
 /* The Classic bar already draws a line under the header. */
 html[data-page='classic'] .site-head::after {
@@ -408,58 +407,60 @@ html[data-page='classic'] .site-head::after {
   gap: var(--s-3);
 }
 
-/* View toggle: one highlight slides under the current label. Between pages it
-   glides via a cross-document view transition (see Motion). */
+/* View toggle: hidden on phone (hero links handle switching); on tablet+
+   one highlight slides under the current label. */
 .toggle {
-  --tp: 2px;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: var(--tp);
-  border: var(--hair);
-  border-radius: var(--r-pill);
-  font: 400 13px/1 var(--font-mono);
-}
-.toggle::before {
-  content: '';
-  position: absolute;
-  inset: var(--tp) auto var(--tp) var(--tp);
-  width: calc(50% - var(--tp));
-  border-radius: var(--r-pill);
-  background: var(--bg-2);
-  box-shadow: inset 0 0 0 1px var(--line);
-  view-transition-name: toggle-pill;
-  transition: transform var(--t-base) var(--ease);
-}
-.toggle[data-current='timeline']::before {
-  transform: translateX(100%);
-}
-.toggle a {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 26px; /* 32px track on phone */
-  padding-inline: 12px;
-  color: var(--fg-3-text);
-  transition: color var(--t-fast) var(--ease);
-}
-.toggle a[aria-current='page'] {
-  color: var(--fg);
-}
-.toggle a::after {
-  /* 44px-tall tap target around the compact label */
-  content: '';
-  position: absolute;
-  inset: -9px 0;
+  display: none;
 }
 @media (min-width: 640px) {
   .toggle {
     --tp: 3px;
-    font-size: 14px;
+    view-transition-name: view-toggle;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: var(--tp);
+    border: var(--hair);
+    border-radius: var(--r-pill);
+    font: 400 14px/1 var(--font-mono);
+  }
+  .toggle::before {
+    content: '';
+    position: absolute;
+    inset: var(--tp) auto var(--tp) var(--tp);
+    width: calc(50% - var(--tp));
+    border-radius: var(--r-pill);
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    view-transition-name: toggle-pill;
+    transition: transform var(--t-base) var(--ease);
+  }
+  .toggle[data-current='timeline']::before {
+    transform: translateX(100%);
   }
   .toggle a {
+    position: relative;
+    display: grid;
+    place-items: center;
     height: 32px;
     padding-inline: var(--s-3);
+    color: var(--fg-3-text);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .toggle a:first-of-type {
+    view-transition-name: toggle-classic;
+  }
+  .toggle a:last-of-type {
+    view-transition-name: toggle-timeline;
+  }
+  .toggle a[aria-current='page'] {
+    color: var(--fg);
+  }
+  .toggle a::after {
+    /* 44px-tall tap target around the compact label */
+    content: '';
+    position: absolute;
+    inset: -6px 0;
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -485,6 +486,7 @@ h4 a {
 @media (min-width: 640px) {
   .icons {
     display: flex;
+    view-transition-name: head-icons;
   }
 }
 .icons {
@@ -594,8 +596,8 @@ h4 a {
   stroke-width: 1.5;
 }
 /* "Earlier" fold: branch lanes run through when open, curve into main when closed. */
-.earlier:not([open]) .when-open,
-.earlier[open] .when-closed {
+.earlier:not([data-open]) .when-open,
+.earlier[data-open] .when-closed {
   display: none;
 }
 
@@ -893,19 +895,18 @@ html:not(.js) .fold {
 .earlier-body {
   display: grid;
   grid-template-rows: 0fr;
+  overflow-anchor: none;
+}
+.earlier[data-ready] .earlier-body {
   transition: grid-template-rows var(--t-base) var(--ease);
 }
+html:not(.js) .earlier-body,
 .earlier[data-open] .earlier-body {
   grid-template-rows: 1fr;
 }
 .earlier-body > div {
   min-height: 0;
   overflow: hidden;
-}
-/* Graph: branch lanes run through when open, curve into main when closed. */
-.earlier:not([data-open]) .when-open,
-.earlier[data-open] .when-closed {
-  display: none;
 }
 
 /* ---------- Footer: your-branch merges into main ---------- */
@@ -982,11 +983,16 @@ html[data-page='timeline'] .foot-main {
 .contact a {
   display: flex;
   align-items: center;
-  height: 48px;
+  min-height: 48px;
+  padding-block: 10px;
   background-position: left calc(50% + 0.75em);
   background-size:
     0% 1px,
     0% 1px;
+}
+.contact .email {
+  font-size: clamp(11px, 3.05vw, 14px);
+  overflow-wrap: break-word;
 }
 .contact a:active {
   background-color: var(--bg-2);
@@ -1002,11 +1008,15 @@ html[data-page='timeline'] .foot-main {
   }
   .contact a {
     display: inline;
-    height: auto;
+    min-height: 0;
+    padding-block: 0;
     background-position: left bottom;
     background-size:
       0% 1px,
       100% 1px;
+  }
+  .contact .email {
+    font-size: inherit;
   }
 }
 @media (min-width: 640px) and (hover: hover) and (pointer: fine) {
@@ -1019,9 +1029,17 @@ html[data-page='timeline'] .foot-main {
 
 /* ---------- Classic ---------- */
 
+html[data-page='timeline'] {
+  scroll-snap-type: none;
+}
 html[data-page='classic'] {
   scroll-snap-type: y proximity;
-  scroll-padding-top: calc(var(--head-h) + var(--bar-h));
+  scroll-padding-top: var(--bar-h);
+}
+@media (min-width: 640px) {
+  html[data-page='classic'] {
+    scroll-padding-top: calc(var(--head-h) + var(--bar-h));
+  }
 }
 @media (min-width: 1024px) {
   html[data-page='classic'] {
@@ -1045,15 +1063,23 @@ html[data-page='classic'] .site-head {
 .c-hero h1 {
   margin: 0 0 var(--s-4);
 }
-.portrait {
+.portrait-frame {
   order: -1;
-  display: block;
-  width: 72px;
-  height: 72px;
+  width: 112px;
+  aspect-ratio: 1 / 1;
   margin-bottom: var(--s-4);
-  border-radius: var(--r-box);
+  overflow: hidden;
+  border: var(--hair);
+  border-radius: 50%;
+  background: var(--bg-2);
+}
+.portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  filter: saturate(0.85);
+  object-position: center;
+  filter: saturate(0.88);
 }
 .tagline {
   margin: 0 0 var(--s-3);
@@ -1080,15 +1106,14 @@ html[data-page='classic'] .site-head {
   .c-hero h1 {
     grid-column: 1 / -1;
   }
-  .portrait {
+  .portrait-frame {
     order: 0;
     grid-column: 2;
     grid-row: 2 / span 3;
-    width: 96px;
-    height: 96px;
-    margin: 0;
+    align-self: start;
+    width: 160px;
     /* line the photo's top up with the tagline's cap height */
-    margin-top: calc((1.4em - 1em) / 2);
+    margin: calc((1.4em - 1em) / 2) 0 0;
     font-size: var(--fs-lead);
   }
   .switch .btn {
@@ -1099,9 +1124,8 @@ html[data-page='classic'] .site-head {
   .c-hero {
     padding-top: var(--s-7);
   }
-  .portrait {
-    width: 120px;
-    height: 120px;
+  .portrait-frame {
+    width: 216px;
   }
 }
 
@@ -1113,7 +1137,7 @@ html[data-page='classic'] .site-head {
 
 .c-nav {
   position: sticky;
-  top: var(--head-h);
+  top: 0;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -1126,6 +1150,11 @@ html[data-page='classic'] .site-head {
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .c-nav {
+    top: var(--head-h);
+  }
 }
 .c-nav-now {
   flex: none;
@@ -1187,8 +1216,15 @@ html[data-page='classic'] .site-head {
     background-color var(--t-fast) var(--ease),
     transform var(--t-fast) var(--ease);
 }
-.c-nav a[aria-current='true'] .c-nav-node {
+.c-nav a[aria-current='true'] .c-nav-node,
+.c-nav a[data-passed='true'] .c-nav-node {
   background: var(--c);
+}
+.c-nav a[aria-current='true'] .c-nav-node {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 24%, transparent);
+}
+.c-nav a[data-passed='true'] {
+  color: var(--fg-2);
 }
 .c-nav a[aria-current='true'] {
   color: var(--fg);
@@ -1213,31 +1249,10 @@ html[data-page='classic'] .site-head {
 .c-nav-fill {
   position: absolute;
   inset: 0;
-  background: var(--fg-2);
+  background: var(--fg);
   transform: scaleX(var(--p, 0));
   transform-origin: left;
-}
-@supports (animation-timeline: scroll()) {
-  .c-nav-fill {
-    animation: fill-x linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-@keyframes fill-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes fill-y {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
+  will-change: transform;
 }
 
 @media (min-width: 1024px) {
@@ -1295,11 +1310,6 @@ html[data-page='classic'] .site-head {
   .c-nav-fill {
     transform: scaleY(var(--p, 0));
     transform-origin: top;
-  }
-  @supports (animation-timeline: scroll()) {
-    .c-nav-fill {
-      animation-name: fill-y;
-    }
   }
 }
 
@@ -1430,10 +1440,53 @@ html[data-page='classic'] .site-head {
   }
 }
 
-/* Switching views: a cross-document view transition. The name, tagline,
-   toggle highlight and every item shown in both views share a
-   view-transition-name, so they glide into place instead of the page
-   swapping. Browsers without support switch instantly. */
+/* Scroll reveals: Classic sections/items and Timeline entries/tags.
+   Timeline .row and .rail stay fixed so git-graph lines never gap. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not(.row) {
+    opacity: 0;
+    translate: 0 12px;
+    overflow-anchor: none;
+    transition:
+      opacity var(--t-base) var(--ease),
+      translate var(--t-base) var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  html.js .site-foot [data-reveal] {
+    translate: none;
+  }
+  html.js [data-reveal]:not(.row).in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  html.js .row[data-reveal] :is(.entry, .tag) {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity var(--t-base) var(--ease),
+      translate var(--t-base) var(--ease);
+  }
+  html.js .row[data-reveal] .node {
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--t-base) var(--ease),
+      scale var(--t-fast) var(--ease);
+  }
+  html.js .row[data-reveal].in :is(.entry, .tag) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  html.js .row[data-reveal].in .node {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Switching views: Astro ClientRouter + View Transitions API.
+   The header stays pinned, the toggle pill glides, the hero name and tagline
+   morph cleanly, and the page body cross-fades smoothly. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -1454,8 +1507,57 @@ html[data-page='classic'] .site-head {
   animation-duration: var(--t-slow);
   animation-timing-function: var(--ease);
 }
+::view-transition-group(view-toggle) {
+  z-index: 1;
+}
+::view-transition-old(view-toggle) {
+  display: none;
+}
+::view-transition-new(view-toggle) {
+  animation: none;
+}
 ::view-transition-group(toggle-pill) {
   animation-duration: var(--t-base);
+  z-index: 2;
+}
+::view-transition-group(toggle-classic),
+::view-transition-group(toggle-timeline) {
+  z-index: 3;
+}
+::view-transition-group(logo),
+::view-transition-group(head-icons) {
+  z-index: 3;
+}
+::view-transition-old(logo),
+::view-transition-old(head-icons) {
+  display: none;
+}
+::view-transition-new(logo),
+::view-transition-new(head-icons) {
+  animation: none;
+}
+::view-transition-old(name),
+::view-transition-new(name),
+::view-transition-old(tagline),
+::view-transition-new(tagline) {
+  object-fit: contain;
+  object-position: left top;
+}
+::view-transition-old(root) {
+  animation: vt-fade-out 220ms var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in 320ms var(--ease) both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Reduced motion: everything is simply there. */
