@@ -1396,98 +1396,9 @@ html[data-page='classic'] .site-head {
 }
 
 /* ---------- Motion ----------
-   Only the graph moves on scroll: lanes draw down, curves trace in, and
-   nodes pop as their row enters the viewport. Text never fades or slides.
-   Hover/press use --t-fast, reveals and toggles --t-base, view transitions
-   --t-slow, always --ease. Only transform, opacity and stroke-dashoffset
-   animate. */
-
-@keyframes draw-y {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.row {
-  view-timeline: --row block;
-}
-.ln {
-  transform-origin: top;
-}
-.rail-curves path {
-  stroke-dasharray: 1;
-}
-
-/* Scroll-driven, where supported (CSS only, no JS needed). */
-@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
-  .ln {
-    animation: draw-y linear both;
-    animation-timeline: --row;
-    animation-range: entry 0% cover 50%;
-  }
-  .rail-curves path {
-    animation: draw linear both;
-    animation-timeline: --row;
-    animation-range: entry 0% cover 50%;
-  }
-  .node,
-  .row.is-tag::before {
-    animation: pop linear both;
-    animation-timeline: --row;
-    animation-range: entry 20% cover 40%;
-  }
-}
-
-/* Fallback: an IntersectionObserver adds .in (scripts/motion.ts), which runs
-   the same changes as time-based transitions. */
-@supports not ((animation-timeline: view()) and (animation-range: 0% 100%)) {
-  .js [data-reveal] .ln {
-    transform: scaleY(0);
-    transition: transform var(--t-slow) var(--ease);
-  }
-  .js [data-reveal] .rail-curves path {
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset var(--t-slow) var(--ease) var(--t-fast);
-  }
-  .js [data-reveal] .node,
-  .js [data-reveal].is-tag::before {
-    transform: scale(0.6);
-    opacity: 0.4;
-    transition:
-      transform var(--t-base) var(--ease) var(--t-fast),
-      opacity var(--t-base) var(--ease) var(--t-fast);
-  }
-  .js [data-reveal].in .ln,
-  .js [data-reveal].in .node,
-  .js [data-reveal].in.is-tag::before {
-    transform: none;
-    opacity: 1;
-  }
-  .js [data-reveal].in .rail-curves path {
-    stroke-dashoffset: 0;
-  }
-}
+   The graph is always fully drawn (no scroll animation: per-row draws left
+   gaps between slices). Hover/press use --t-fast, reveals and toggles
+   --t-base, view transitions --t-slow, always --ease. */
 
 /* Interactions */
 .node {
@@ -1547,14 +1458,5 @@ html[data-page='classic'] .site-head {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .ln,
-  .node,
-  .row.is-tag::before {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-  .rail-curves path {
-    stroke-dashoffset: 0 !important;
   }
 }
