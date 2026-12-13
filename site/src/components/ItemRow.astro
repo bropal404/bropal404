@@ -1,0 +1,37 @@
+---
+// One row in a Classic list: title (+ role), right-hand metadata that shares
+// the title's baseline (below the title on phones), then a one-line summary.
+import Arrow from './Arrow.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  role?: string; // Experience: shown inline in --work
+  meta?: string; // tech tag, date or result
+  summary?: string;
+  vt?: string; // view-transition-name shared with the same item on the Timeline
+  level?: 3 | 4; // heading level: 4 under a sub-label, 3 directly under the section
+}
+const { title, href, role, meta, summary, vt, level = 4 } = Astro.props;
+const H = level === 3 ? 'h3' : 'h4';
+---
+
+<li class="item">
+  <div class="item-head">
+    <H class="item-title" style={vt ? `view-transition-name:${vt}` : undefined}>
+      {
+        href ? (
+          <a href={href}>
+            {title}
+            <Arrow />
+          </a>
+        ) : (
+          title
+        )
+      }
+      {role && <span class="role">{role}</span>}
+    </H>
+    {meta && <span class="item-meta">{meta}</span>}
+  </div>
+  {summary && <p>{summary}</p>}
+</li>

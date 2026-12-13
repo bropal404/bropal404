@@ -9,16 +9,17 @@ import { createHash } from 'node:crypto';
 import { entries as allEntries, lanes, type Entry, type Lane } from '../data/timeline';
 
 export const laneOrder = Object.keys(lanes) as Lane[];
-export const laneIndex = (lane: Lane) => laneOrder.indexOf(lane);
+/** Gutter column of a lane (lanes that never overlap may share one). */
+export const laneIndex = (lane: Lane) => lanes[lane].col;
 
 /** Node centre, in px from the row top. */
 export const NODE_Y = { plain: 9, tag: 22 } as const;
 /** Height of the fork/merge curve box, which starts right under the node. */
 export const CURVE_H = 36;
-/** Years up to this are folded into the "Earlier" <details>. */
+/** Years up to this are folded behind the "··· N earlier commits" button. */
 export const FOLD_YEAR = 2024;
 
-type When = 'open' | 'closed'; // only drawn while the <details> is open / closed
+type When = 'open' | 'closed'; // only drawn while the fold is open / closed
 
 export type Segment =
   | { type: 'line'; lane: Lane; from: 'top' | 'node' | 'curveEnd'; to: 'node' | 'curve' | 'bottom'; when?: When }
@@ -33,7 +34,7 @@ export interface Rail {
 
 export type Row =
   | { type: 'year'; year: number; rail: Rail }
-  | { type: 'fold'; label: string; rail: Rail }
+  | { type: 'fold'; rail: Rail }
   | { type: 'entry'; entry: Entry; hash: string; kind: string; year: number; rail: Rail };
 
 /** Fake but stable short hash: first 7 hex chars of SHA-1(id). */
@@ -92,8 +93,7 @@ export function layout(entries: Entry[] = allEntries): Row[] {
           segments.push({ type: 'line', lane, from: 'top', to: 'curve', when: 'closed' });
           segments.push({ type: 'join', lane, when: 'closed' });
         }
-        const min = Math.min(...entries.map((e) => e.year ?? Infinity));
-        rows.push({ type: 'fold', label: `Earlier: ${min}-${FOLD_YEAR}`, rail: { nodeY: NODE_Y.tag, curveTop: 44, segments } });
+        rows.push({ type: 'fold', rail: { nodeY: NODE_Y.tag, curveTop: 44, segments } });
       }
       const segments = passing(['main']);
       segments.unshift({ type: 'line', lane: 'main', from: first ? 'node' : 'top', to: 'bottom' });

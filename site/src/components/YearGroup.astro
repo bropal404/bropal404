@@ -16,7 +16,7 @@ const { tag, rows, thumbs = true } = Astro.props;
   <div class="row is-tag" style={`--node-y:${tag.rail.nodeY}px`} data-reveal>
     <GitGraph rail={tag.rail} />
     <h2 class="tag" id={`y${tag.year}`}>
-      <time datetime={String(tag.year)}>{tag.year}</time>
+      <span aria-hidden="true">tag: v</span><time datetime={String(tag.year)}>{tag.year}</time>
     </h2>
   </div>
   <ol class="entries">

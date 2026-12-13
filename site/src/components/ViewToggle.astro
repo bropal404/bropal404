@@ -12,7 +12,7 @@ const views = [
 ] as const;
 ---
 
-<nav class="toggle" aria-label="View">
+<nav class="toggle" aria-label="View" data-current={current}>
   {
     views.map((v) => (
       <a href={v.href} aria-current={v.key === current ? 'page' : undefined}>

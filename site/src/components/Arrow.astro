@@ -1,0 +1,25 @@
+---
+// Arrow drawn inline (IBM Plex has no arrow glyphs, so a text ↗/→ would fall
+// back to a random system font). `out` (↗) leaves the site, `to` (→) stays on it.
+interface Props {
+  kind?: 'out' | 'to';
+  class?: string;
+}
+const { kind = 'out', class: cls } = Astro.props;
+---
+
+<svg
+  class:list={['arrow', `arrow-${kind}`, cls]}
+  viewBox="0 0 12 12"
+  width="12"
+  height="12"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.3"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {kind === 'out' ? <path d="M3.5 8.5l5-5M4.5 3.5h4v4" /> : <path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" />}
+</svg>

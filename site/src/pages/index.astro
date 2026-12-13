@@ -1,89 +1,98 @@
 ---
+import Arrow from '../components/Arrow.astro';
 // Classic view (the default landing page): the same data, section by section.
 // The timeline lives at /timeline/.
 import Base from '../layouts/Base.astro';
 import ClassicSection from '../components/ClassicSection.astro';
-import ContactLinks from '../components/ContactLinks.astro';
+import ItemRow from '../components/ItemRow.astro';
 import { awards, site } from '../data/timeline';
 import { url } from '../lib/url';
 import { experience, papers, projectGroups, researchWork } from '../lib/classic';
 
+// lane: the colour of the section's label (and, later, its nav node).
 const sections = [
-  { id: 'c-about', title: 'About' },
-  { id: 'c-research', title: 'Research' },
-  { id: 'c-projects', title: 'Projects' },
-  { id: 'c-experience', title: 'Experience' },
-  { id: 'c-hackathons', title: 'Hackathons' },
-  { id: 'c-contact', title: 'Contact' },
-];
+  { id: 'c-about', title: 'About', lane: 'main' },
+  { id: 'c-research', title: 'Research', lane: 'research', label: 'research/paper' },
+  { id: 'c-projects', title: 'Projects', lane: 'proj' },
+  { id: 'c-experience', title: 'Experience', lane: 'work', label: 'work/experience' },
+  { id: 'c-hackathons', title: 'Hackathons', lane: 'proj', label: 'projects/hackathons' },
+  { id: 'c-contact', title: 'Contact', lane: 'main' }, // the shared footer
+] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
+// View-transition names must be unique on a page; an item listed in both
+// Projects and Experience (Felicity) glides from its Experience row.
+const expIds = new Set(experience.map((e) => e.id));
+const vt = (id: string) => `vt-${id}`;
 ---
 
 <Base page="classic" title={`${site.name} — Classic`}>
   <div id="classic" class="classic">
-    <nav class="c-index" aria-label="Sections">
-      <ol>
-        {
-          sections.map((s, i) => (
-            <li>
-              <a href={`#${s.id}`}>
-                <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                {s.title}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+    <nav class="c-nav" aria-label="Sections">
+      <p class="c-nav-now" aria-hidden="true">{sections[0].title.toLowerCase()}</p>
+      <div class="c-nav-branch">
+        <span class="c-nav-line" aria-hidden="true"><span class="c-nav-fill"></span></span>
+        <ol>
+          {
+            sections.map((s) => (
+              <li style={`--c:var(--${s.lane})`}>
+                <a href={`#${s.id}`}>
+                  <span class="c-nav-node" aria-hidden="true" />
+                  <span class="c-nav-label">{s.title.toLowerCase()}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </nav>
 
-    <ClassicSection {...byId['c-about']}>
-      <div class="about">
-        <img
-          class="portrait"
-          src={url('gopal.jpg')}
-          width="460"
-          height="460"
-          alt="Portrait of Gopal Kataria"
-          fetchpriority="high"
-        />
-        <div class="about-text">
-          <p class="lede"><strong>{site.name}.</strong> {site.heroText}</p>
-          {site.about.map((line) => <p>{line}</p>)}
-        </div>
+    <section class="c-sec c-hero" id="c-about" aria-labelledby="c-about-h">
+      <h1 class="t-hero" id="c-about-h">{site.name}</h1>
+      <img
+        class="portrait"
+        src={url('gopal.jpg')}
+        width="460"
+        height="460"
+        alt="Portrait of Gopal Kataria"
+        fetchpriority="high"
+      />
+      <p class="t-lead tagline">{site.heroText}</p>
+      <div class="facts">
+        {site.about.map((line) => <p>{line}</p>)}
       </div>
-      <a class="switch" href={url('timeline/')}>
-        <span class="switch-label">
-          <span class="switch-kicker">git log --graph</span>
-          See it as a timeline
-        </span>
-        <span class="switch-arrow" aria-hidden="true">-&gt;</span>
-      </a>
-    </ClassicSection>
+      <p class="switch">
+        <a class="btn" href={url('timeline/')}>
+          see it as a timeline <Arrow kind="to" />
+        </a>
+      </p>
+    </section>
 
     <ClassicSection {...byId['c-research']}>
       {
         papers.map((p) => (
           <article class="c-paper">
-            <p class="kicker">paper</p>
-            <h3>{p.text}</h3>
+            <h3 style={`view-transition-name:${vt(p.id)}`}>{p.text}</h3>
             <p class="authors">{p.paper.authors.join(', ')}</p>
             {p.links?.map((l) => (
               <a class="mono-link" href={l.href}>
                 {l.label}
-                <span aria-hidden="true"> ↗</span>
+                <Arrow />
               </a>
             ))}
           </article>
         ))
       }
-      <h3 class="c-sub">On the research branch</h3>
-      <ul class="c-list">
+      <h3 class="label sec-label">research/branch</h3>
+      <ul class="items">
         {
           researchWork.map((e) => (
-            <li>
-              <a href={e.links?.[0]?.href}>{e.title}</a>
-              <span class="muted"> — {e.text}</span>
-            </li>
+            <ItemRow
+              title={e.title ?? e.id}
+              href={e.links?.[0]?.href}
+              meta={e.lang}
+              summary={e.summary ?? e.text}
+              vt={vt(e.id)}
+            />
           ))
         }
       </ul>
@@ -93,23 +102,16 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
       {
         projectGroups.map((g) => (
           <div class="c-group">
-            <h3 class="c-sub">{g.title}</h3>
-            <ul class="c-projects">
+            <h3 class="label sec-label">{g.label}</h3>
+            <ul class="items">
               {g.items.map((p) => (
-                <li>
-                  <h4>
-                    {p.href ? (
-                      <a href={p.href}>
-                        {p.name}
-                        <span aria-hidden="true"> ↗</span>
-                      </a>
-                    ) : (
-                      p.name
-                    )}
-                  </h4>
-                  <p>{p.summary}</p>
-                  {p.lang && <span class="lang">{p.lang}</span>}
-                </li>
+                <ItemRow
+                  title={p.name}
+                  href={p.href}
+                  meta={p.lang}
+                  summary={p.summary}
+                  vt={p.id.startsWith('extra-') || expIds.has(p.id) ? undefined : vt(p.id)}
+                />
               ))}
             </ul>
           </div>
@@ -118,39 +120,27 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
     </ClassicSection>
 
     <ClassicSection {...byId['c-experience']}>
-      <ul class="c-projects">
+      <ul class="items">
         {
           experience.map((e) => (
-            <li class:list={{ featured: e.featured }}>
-              <h4>
-                {e.org}
-                {e.role && <span class="role">{e.role}</span>}
-              </h4>
-              <p>{e.summary}</p>
-              <span class="lang">{e.period ?? e.year}</span>
-            </li>
+            <ItemRow
+              title={e.org!}
+              role={e.role}
+              meta={e.period ?? String(e.year)}
+              summary={e.summary}
+              vt={vt(e.id)}
+              level={3}
+            />
           ))
         }
       </ul>
     </ClassicSection>
 
     <ClassicSection {...byId['c-hackathons']}>
-      <ul class="c-projects">
-        {
-          awards.map((a) => (
-            <li>
-              <h4>{a.event}</h4>
-              {a.note && <p>{a.note}</p>}
-              <span class="lang">{a.result}</span>
-            </li>
-          ))
-        }
+      <ul class="items">
+        {awards.map((a) => <ItemRow title={a.event} meta={a.result} summary={a.note} level={3} />)}
       </ul>
     </ClassicSection>
 
-    <ClassicSection {...byId['c-contact']}>
-      <p class="lede">{site.closing}</p>
-      <ContactLinks />
-    </ClassicSection>
   </div>
 </Base>

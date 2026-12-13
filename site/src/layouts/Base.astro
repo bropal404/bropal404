@@ -1,13 +1,18 @@
 ---
-import '@fontsource-variable/schibsted-grotesk/wght.css';
-import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
-import '@fontsource/jetbrains-mono/latin-400.css';
-import '@fontsource/jetbrains-mono/latin-700.css';
+// IBM Plex, latin only, just the weights in use (fontsource sets font-display: swap).
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-serif/latin-400-italic.css';
 import '../styles/site.css';
-import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
 import Icon from '../components/Icon.astro';
 import ViewToggle from '../components/ViewToggle.astro';
-import ContactLinks from '../components/ContactLinks.astro';
+import Footer from '../components/Footer.astro';
 import { site } from '../data/timeline';
 import { contactLinks } from '../lib/contact';
 import { url } from '../lib/url';
@@ -18,7 +23,8 @@ interface Props {
 }
 const { page, title } = Astro.props;
 const favicon =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230B0B0C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-weight='800' font-size='28' text-anchor='middle' fill='%23E6E6E6'%3EGK%3C/text%3E%3C/svg%3E";
+  // The commit node from the logo, on a transparent background.
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23EDEAE6'/%3E%3C/svg%3E";
 ---
 
 <!doctype html>
@@ -29,26 +35,26 @@ const favicon =
     <title>{title}</title>
     <meta name="description" content={site.description} />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="theme-color" content="#0F0E0D" />
     <link rel="icon" href={favicon} />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
-      <a class="gk" href={url()} aria-label="Gopal Kataria, home">GK</a>
+      <a class="logo" href={url()} aria-label="gk: Gopal Kataria, home">gk</a>
       <div class="head-right">
         <ViewToggle current={page} />
         <ul class="icons">
           {
             contactLinks().map((l) => (
               <li>
-                <a href={l.href} title={l.label}>
+                <a href={l.href} aria-label={l.label}>
                   <Icon name={l.key} />
-                  <span class="sr">{l.label}</span>
                 </a>
               </li>
             ))
@@ -61,20 +67,17 @@ const favicon =
       <slot />
     </main>
 
-    {
-      page === 'timeline' && (
-        <footer class="site-foot">
-          <p class="closing">{site.closing}</p>
-          <ContactLinks />
-        </footer>
-      )
-    }
+    <Footer />
 
     <script>
       import { initMotion } from '../scripts/motion';
       import { trackSections } from '../scripts/view';
+      import { copyEmail } from '../scripts/copy';
+      import { initFold } from '../scripts/fold';
+      initFold();
       initMotion();
       trackSections(document);
+      copyEmail();
     </script>
   </body>
 </html>

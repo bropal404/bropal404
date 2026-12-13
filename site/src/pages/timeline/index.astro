@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 // Timeline view (default): the story as a git log --graph, newest first.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
@@ -25,27 +26,43 @@ for (const row of layout()) {
   } else if (row.type === 'year') current.push({ tag: row, rows: [] });
   else current.at(-1)?.rows.push(row);
 }
+const earlierCount = earlier.reduce((n, g) => n + g.rows.length, 0);
 ---
 
 <Base page="timeline" title={`${site.name}`}>
   <div id="timeline">
     <Hero />
-    <a class="chip" href={url('blog/latest')}>
-      Latest blog<span class="arrow" aria-hidden="true">-&gt;</span>
-    </a>
+    <p class="blog">
+      <a class="btn" href={url('blog/latest')}>
+        latest blog <Arrow kind="to" />
+      </a>
+    </p>
     <div class="log">
       {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {
         fold && (
-          <details class="earlier">
-            <summary class="row is-tag is-fold" style={`--node-y:${fold.rail.nodeY}px`} data-reveal>
+          <div class="earlier" data-open>
+            <div class="row is-fold" style={`--node-y:${fold.rail.nodeY}px`}>
               <GitGraph rail={fold.rail} />
-              <span class="tag">{fold.label}</span>
-            </summary>
-            {earlier.map((g) => (
-              <YearGroup tag={g.tag} rows={g.rows} thumbs={false} />
-            ))}
-          </details>
+              <button
+                class="fold"
+                type="button"
+                aria-expanded="true"
+                aria-controls="earlier-commits"
+                data-more={`··· ${earlierCount} earlier commits`}
+                data-less="hide earlier commits"
+              >
+                hide earlier commits
+              </button>
+            </div>
+            <div class="earlier-body" id="earlier-commits">
+              <div>
+                {earlier.map((g) => (
+                  <YearGroup tag={g.tag} rows={g.rows} thumbs={false} />
+                ))}
+              </div>
+            </div>
+          </div>
         )
       }
     </div>

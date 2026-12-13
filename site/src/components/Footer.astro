@@ -1,0 +1,21 @@
+---
+// Footer for both views: a dashed "your-branch" lane curves in from the right
+// and merges into main at a hollow node beside the closing sentence.
+// Pure SVG + CSS; positions come from the timeline's lane variables.
+import ContactLinks from './ContactLinks.astro';
+import { site } from '../data/timeline';
+---
+
+<footer class="site-foot" id="c-contact" aria-labelledby="c-contact-h">
+  <h2 class="sr" id="c-contact-h">Contact</h2>
+  <div class="foot-graph" aria-hidden="true">
+    <span class="foot-main"></span>
+    <svg class="foot-branch" viewBox="0 0 4 100" preserveAspectRatio="none">
+      <path d="M4 0V45C4 80 0 72 0 100" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <span class="foot-node"></span>
+  </div>
+  <p class="label foot-label" aria-hidden="true">your-branch</p>
+  <p class="closing">{site.closing}</p>
+  <ContactLinks />
+</footer>

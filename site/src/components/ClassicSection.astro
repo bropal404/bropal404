@@ -1,13 +1,17 @@
 ---
-// A full-width Classic block with a big heading. Snaps (proximity) into place.
+// A Classic block. The heading is for screen readers only; sighted readers get
+// the path-style label (in its lane colour) over a hairline instead.
 interface Props {
   id: string;
   title: string;
+  label?: string; // e.g. 'research/paper'; omitted for the hero
+  lane?: 'main' | 'research' | 'work' | 'proj';
 }
-const { id, title } = Astro.props;
+const { id, title, label, lane = 'main' } = Astro.props;
 ---
 
-<section class="c-sec" id={id} aria-labelledby={`${id}-h`}>
-  <h2 id={`${id}-h`}>{title}</h2>
+<section class="c-sec" id={id} aria-labelledby={`${id}-h`} style={`--c:var(--${lane})`}>
+  <h2 class="sr" id={`${id}-h`}>{title}</h2>
+  {label && <p class="label sec-label" aria-hidden="true">{label}</p>}
   <slot />
 </section>

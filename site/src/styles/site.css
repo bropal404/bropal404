@@ -2,33 +2,90 @@
    Timeline page, so its styles must already be there). */
 
 :root {
-  --bg: #0b0b0c;
-  --surface: #141416;
-  --line: #232326;
-  --text: #d6d6d9;
-  --muted: #8a8a90;
-  --main: #e6e6e6;
-  --research: #bb9af7;
+  /* Surfaces: flat, warm, never pure black */
+  --bg: #0f0e0d;
+  --bg-2: #161513; /* hover fill, illustration panels */
+  --line: #24221f; /* hairlines, borders */
+  --line-2: #34312d; /* hovered borders */
 
-  --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Text: warm greys, never pure white */
+  --fg: #edeae6; /* titles, name */
+  --fg-2: #a8a49f; /* body copy */
+  --fg-3: #6e6a66; /* lines, nodes, drawings, icons (non-text, >= 3:1) */
+  --fg-3-text: #827e7a; /* metadata text: labels, hashes, dates (4.5:1 on --bg and --bg-2) */
 
-  --col: 800px;
-  --pad: 1.25rem;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* fast out, soft landing */
-  --pop: cubic-bezier(0.3, 1.6, 0.5, 1); /* slight overshoot */
-  --gap: 24px; /* lane spacing */
-  --rail: calc(var(--gap) * 5);
-  --gutter: calc(var(--rail) + 2.5rem);
+  /* Lane colours: the ONLY colours on the site */
+  --main: #edeae6; /* main branch */
+  --research: #b9a3f5; /* research branch */
+  --work: #a6d17e; /* work / experience branch */
+  --proj: #8fb2f5; /* projects branch */
+  --school: var(--fg-3-text); /* pre-college branch: grey, adds no colour; also used as text */
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-serif: 'IBM Plex Serif', Georgia, serif; /* asides only */
+
+  /* Type scale (fluid) */
+  --fs-hero: clamp(48px, 11vw, 112px); /* the name, once per page */
+  --fs-h2: clamp(28px, 5vw, 44px); /* paper title, footer sentence */
+  --fs-h3: clamp(20px, 2.4vw, 24px); /* item titles */
+  --fs-lead: clamp(19px, 2.2vw, 24px); /* tagline */
+  --fs-body: clamp(16px, 1.6vw, 18px);
+  --fs-meta: 13px; /* mono labels, hashes, dates */
+
+  /* Spacing: 8px scale. Use only these values. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 40px;
+  --s-6: 64px;
+  --s-7: 104px;
+  --s-8: 128px;
+
+  /* Shape */
+  --r-box: 6px; /* every box, card, button, image */
+  --r-pill: 999px; /* the Classic/Timeline toggle only */
+  --hair: 1px solid var(--line);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 150ms; /* hover, press */
+  --t-base: 300ms; /* reveals, toggles */
+  --t-slow: 400ms; /* view transitions */
+  --stagger: 40ms;
+
+  /* Timeline geometry (phone). Lane i sits at --x0 + i * --gap inside the
+     rail box; the rail box starts at --rail-x; text starts at --gutter.
+     The graph markup reads only these, so one source works at every width. */
+  --gap: 10px;
+  --x0: 8px;
+  --rail-w: 48px;
+  --rail-x: 0px;
+  --gutter: calc(var(--rail-w) + 12px);
+  --node: 10px;
+  --node-head: 14px;
 
   color-scheme: dark;
 }
 
-@media (max-width: 480px) {
+@media (min-width: 640px) {
   :root {
-    --gap: 10px;
-    --pad: 1rem;
-    --gutter: calc(var(--rail) + 0.9rem);
+    --gap: 14px;
+    --x0: 10px;
+    --rail-w: 72px;
+    --gutter: calc(var(--rail-w) + var(--s-3));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gap: 20px;
+    --rail-w: 120px;
+    /* the graph sits at the right of the 200px left column, so timeline text
+       lines up with the Classic content column */
+    --gutter: calc(200px + var(--s-6));
+    --rail-x: calc(var(--gutter) - var(--rail-w));
   }
 }
 
@@ -44,32 +101,153 @@ html {
 }
 
 body {
-  margin: 0 auto;
-  max-width: calc(var(--col) + 2 * var(--pad));
-  padding: 0 var(--pad);
-  color: var(--text);
-  font: 400 1.0625rem/1.6 var(--sans);
+  margin: 0;
+  color: var(--fg-2);
+  font: 400 var(--fs-body)/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+/* Text links: a 1px grey underline 3px below the text; on hover a light one
+   draws over it from left to right. Controls (buttons, nav, icons) opt out. */
 a {
-  color: inherit;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.2em;
+  --ul: var(--fg-3); /* resting underline */
+  padding-bottom: 3px;
+  background:
+    linear-gradient(var(--fg), var(--fg)) left bottom / 0% 1px no-repeat,
+    linear-gradient(var(--ul), var(--ul)) left bottom / 100% 1px no-repeat;
+  color: var(--fg);
+  text-decoration: none;
+  transition: background-size var(--t-fast) var(--ease);
 }
-a:hover {
-  color: var(--main);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+}
+:is(.btn, .toggle a, .icons a, .logo, .c-nav a, .skip) {
+  padding-bottom: 0;
+  background: none;
 }
 :focus-visible {
-  outline: 2px solid var(--main);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid var(--fg-2);
+  outline-offset: 2px;
+}
+
+/* ---------- Button: one style for the whole site ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 40px;
+  padding-inline: var(--s-3);
+  border: var(--hair);
+  border-radius: var(--r-box);
+  background: transparent;
+  color: var(--fg);
+  font: 500 14px/1 var(--font-mono);
+  text-decoration: none;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.btn .arrow {
+  transition: transform var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--line-2);
+    background: var(--bg-2);
+  }
+  .btn:hover .arrow {
+    transform: translateX(2px);
+  }
+}
+.btn:active {
+  background: var(--bg-2);
+  transform: scale(0.98);
+}
+
+/* Arrows (components/Arrow.astro) sit on the text like a glyph would. */
+.arrow {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+}
+.btn .arrow,
+.ref .arrow,
+.kicker .arrow {
+  margin-left: 0;
+}
+
+/* Email: the address itself, in mono; a click copies it (see copy.ts). */
+.email {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 code {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Type roles ---------- */
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.t-hero,
+.hero h1 {
+  color: var(--fg);
+  font: 700 var(--fs-hero)/0.95 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.t-h2,
+.closing,
+.c-paper h3 {
+  color: var(--fg);
+  font: 700 var(--fs-h2)/1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.t-h3,
+.title,
+.item-title {
+  color: var(--fg);
+  font: 600 var(--fs-h3)/1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.t-lead,
+.hero p:first-of-type {
+  color: var(--fg);
+  font: 400 var(--fs-lead)/1.4 var(--font-sans);
+  letter-spacing: -0.005em;
+}
+.t-meta {
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+}
+/* Body and description paragraphs stay readable. */
+.c-sec p,
+.entry .text,
+.authors,
+.hero p {
+  max-width: 62ch;
+}
+time,
+.lang,
+.tag,
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
 [hidden] {
@@ -87,67 +265,229 @@ code {
 
 .skip {
   position: absolute;
-  left: var(--pad);
+  left: var(--side-l);
   top: -3rem;
   padding: 0.4rem 0.7rem;
-  background: var(--surface);
-  font: 0.8125rem var(--mono);
+  background: var(--bg-2);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .skip:focus {
   top: 0.75rem;
   z-index: 10;
 }
 
+/* ---------- Page frame ----------
+   Phone: one column with 20px (or safe-area) sides. Tablet: one centred
+   640px column. Desktop: nav | content | air (the graph lives in the left
+   column in both views). */
+
+.site-head,
+main,
+.site-foot {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--side-l) var(--side-r);
+}
+:root {
+  --side-l: max(20px, env(safe-area-inset-left));
+  --side-r: max(20px, env(safe-area-inset-right));
+  --page-max: 100%;
+  --head-h: 56px;
+  --bar-h: 40px;
+}
+@media (min-width: 640px) {
+  :root {
+    --page-max: calc(640px + var(--side-l) + var(--side-r));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --side-l: var(--s-5);
+    --side-r: var(--s-5);
+    --page-max: 1200px;
+    --head-h: 72px;
+  }
+  .classic {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 720px) 1fr;
+    column-gap: var(--s-6);
+  }
+  .classic > .c-sec {
+    grid-column: 2;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .site-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0;
+  gap: var(--s-3);
+  height: var(--head-h);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+/* A bottom hairline appears once the page is scrolled. */
+.site-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+  opacity: 0;
+}
+html.scrolled .site-head::after {
+  opacity: 1;
+}
+@supports (animation-timeline: scroll()) {
+  .site-head::after {
+    animation: show linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 1px;
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+/* The Classic bar already draws a line under the header. */
+html[data-page='classic'] .site-head::after {
+  display: none;
+}
+/* Landscape phones: only the thin section bar stays pinned. */
+@media (max-height: 500px) {
+  .site-head {
+    position: relative;
+  }
+  .c-nav {
+    top: 0;
+  }
+  html[data-page='classic'] {
+    scroll-padding-top: var(--bar-h);
+  }
+}
+@media (min-width: 1024px) {
+  .site-head::after {
+    display: none;
+  }
+  .site-head {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
-.gk {
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-weight: 800;
-  font-size: 0.875rem;
-  letter-spacing: -0.02em;
-  text-decoration: none;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--fg);
+  font: 500 15px/1 var(--font-mono);
+}
+.logo::before {
+  /* the commit node */
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--main);
 }
 
 .head-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--s-3);
 }
 
+/* View toggle: one highlight slides under the current label. Between pages it
+   glides via a cross-document view transition (see Motion). */
 .toggle {
-  display: flex;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 0.75rem var(--mono);
+  --tp: 2px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--tp);
+  border: var(--hair);
+  border-radius: var(--r-pill);
+  font: 400 13px/1 var(--font-mono);
+}
+.toggle::before {
+  content: '';
+  position: absolute;
+  inset: var(--tp) auto var(--tp) var(--tp);
+  width: calc(50% - var(--tp));
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  view-transition-name: toggle-pill;
+  transition: transform var(--t-base) var(--ease);
+}
+.toggle[data-current='timeline']::before {
+  transform: translateX(100%);
 }
 .toggle a {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  color: var(--muted);
-  text-decoration: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 26px; /* 32px track on phone */
+  padding-inline: 12px;
+  color: var(--fg-3-text);
+  transition: color var(--t-fast) var(--ease);
 }
 .toggle a[aria-current='page'] {
-  background: var(--surface);
-  color: var(--main);
+  color: var(--fg);
+}
+.toggle a::after {
+  /* 44px-tall tap target around the compact label */
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+@media (min-width: 640px) {
+  .toggle {
+    --tp: 3px;
+    font-size: 14px;
+  }
+  .toggle a {
+    height: 32px;
+    padding-inline: var(--s-3);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .toggle a:hover {
+    color: var(--fg-2);
+  }
+  .toggle a[aria-current='page']:hover {
+    color: var(--fg);
+  }
 }
 
+/* Item titles: no resting underline, only the hover one. */
+.item-title a,
+h3 a,
+h4 a {
+  --ul: transparent;
+}
+
+/* Phone: the social links live in the footer, not the header. */
 .icons {
-  display: flex;
-  gap: 0.25rem;
+  display: none;
+}
+@media (min-width: 640px) {
+  .icons {
+    display: flex;
+  }
+}
+.icons {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -155,20 +495,18 @@ code {
 .icons a {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  color: var(--muted);
+  width: 44px;
+  height: 44px;
+  color: var(--fg-3);
+  transition: color var(--t-fast) var(--ease);
 }
-.icons a:hover {
-  color: var(--main);
+.icons svg {
+  width: 20px;
+  height: 20px;
 }
-
-@media (max-width: 480px) {
-  .head-right {
-    gap: 0.4rem;
-  }
-  .icons a {
-    width: 1.75rem;
+@media (hover: hover) and (pointer: fine) {
+  .icons a:hover {
+    color: var(--fg);
   }
 }
 
@@ -178,12 +516,7 @@ code {
   padding: 3.5rem 0 2.5rem;
 }
 .hero h1 {
-  margin: 0 0 1.25rem;
-  color: var(--main);
-  font-size: clamp(3rem, 7vw, 5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  margin: 0 0 var(--s-4);
 }
 @media (min-width: 700px) {
   .hero h1 {
@@ -191,60 +524,31 @@ code {
   }
 }
 .hero p {
-  max-width: 34ch;
   margin: 0;
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-  line-height: 1.45;
 }
 .hero .affil {
   margin-top: 0.5rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  color: var(--fg-2);
 }
 .hero .guide {
-  max-width: 46ch;
-  margin-top: 1.25rem;
-  font-size: 1rem;
-  line-height: 1.6;
-}
-.hero .guide a {
-  color: var(--main);
-  text-decoration-color: var(--muted);
-  text-decoration-thickness: 1px;
-}
-.hero .guide a:hover {
-  text-decoration-color: currentColor;
+  margin-top: var(--s-4);
 }
 
-/* ---------- Blog chip (under the hero) ---------- */
+/* ---------- Blog link (under the hero) ---------- */
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  margin: 0 0 2.5rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  color: var(--main);
-  font: 0.8125rem var(--mono);
-  letter-spacing: 0.01em;
-  text-decoration: none;
-}
-.chip .arrow {
-  color: var(--muted);
-}
-.chip:hover .arrow {
-  color: var(--main);
-}
-.chip:hover {
-  border-color: var(--muted);
+.blog {
+  margin: 0 0 var(--s-5);
 }
 
 /* ---------- Timeline ---------- */
+
+/* Desktop: the hero lines up with the text column, like the Classic name. */
+@media (min-width: 1024px) {
+  #timeline > .hero,
+  #timeline > .blog {
+    padding-left: var(--gutter);
+  }
+}
 
 .year,
 .entries {
@@ -255,7 +559,12 @@ code {
 
 .row {
   position: relative;
-  padding: 0 0 3.75rem var(--gutter);
+  padding: 0 0 var(--s-5) var(--gutter);
+}
+@media (min-width: 1024px) {
+  .row {
+    padding-bottom: var(--s-6);
+  }
 }
 
 /* Graph slice: lanes are divs, curves sit in a box just under the node. */
@@ -263,19 +572,21 @@ code {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  width: var(--rail);
+  left: var(--rail-x);
+  width: var(--rail-w);
   pointer-events: none;
 }
 .ln {
   position: absolute;
-  left: calc(var(--gap) * (var(--i) + 0.5) - 0.75px);
+  left: calc(var(--x0) + var(--gap) * var(--i) - 0.75px);
   width: 1.5px;
   background: var(--lc);
 }
 .rail-curves {
   position: absolute;
-  left: 0;
+  /* one viewBox unit per lane, unit centres on the lane positions */
+  left: calc(var(--x0) - var(--gap) / 2);
+  width: calc(var(--gap) * 4);
   overflow: visible;
 }
 .rail-curves path {
@@ -288,93 +599,101 @@ code {
   display: none;
 }
 
-/* Year tag: a git-tag pill in the content column, its dot on the main lane,
-   so it never covers the branch lanes. */
+/* Year tag: "●─── tag: v2026". A node on main, a 1px connector running
+   under the branch lanes, and a mono label in the text column. */
 .row.is-tag {
-  padding: 0 0 3.5rem;
+  padding-bottom: var(--s-4);
 }
 .row.is-tag::before {
   content: '';
   position: absolute;
   z-index: 2;
   top: calc(var(--node-y) - 4px);
-  left: calc(var(--gap) / 2 - 4px);
+  left: calc(var(--rail-x) + var(--x0) - 4px);
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--main);
 }
+.row.is-tag::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--node-y) - 0.5px);
+  left: calc(var(--rail-x) + var(--x0));
+  width: calc(var(--gutter) - var(--rail-x) - var(--x0) - var(--s-2));
+  height: 1px;
+  background: var(--fg-3);
+}
 .tag {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  margin: 0 0 0 var(--gutter);
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--main);
-  font: 700 1.375rem/1 var(--mono);
-  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--fg-2);
+  font: 400 12px/44px var(--font-mono);
+  letter-spacing: 0;
+}
+@media (min-width: 640px) {
+  .tag {
+    font-size: var(--fs-meta);
+  }
+}
+.year,
+.row {
+  isolation: isolate;
 }
 
 /* Nodes */
 .node {
+  --x: calc(var(--rail-x) + var(--x0) + var(--gap) * var(--lane));
   position: absolute;
   z-index: 2;
   top: var(--node-y);
-  left: calc(var(--gap) * (var(--lane) + 0.5));
-  width: 9px;
-  height: 9px;
+  left: var(--x);
+  width: var(--node);
+  height: var(--node);
   translate: -50% -50%;
   border-radius: 50%;
   background: var(--c);
   cursor: help;
 }
 .node::before {
-  /* bigger hit area */
+  /* 44px hit area */
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: calc((var(--node) - 44px) / 2);
   border-radius: 50%;
 }
-.node:is(:hover, :focus-visible) {
-  scale: 1.35;
+@media (hover: hover) and (pointer: fine) {
+  .node:hover {
+    scale: 1.3;
+  }
 }
 .node:focus-visible {
+  scale: 1.3;
   outline-offset: 4px;
   border-radius: 50%;
 }
-.is-merge .node {
-  width: 11px;
-  height: 11px;
+/* Merges and HEAD sit on main with a ring in the colour they pull in. */
+.is-merge .node,
+.is-head .node,
+.is-paper .node {
+  width: var(--node-head);
+  height: var(--node-head);
   background: var(--main);
   box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px var(--c);
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--c);
+}
+.is-merge .node {
+  width: 12px;
+  height: 12px;
+}
+.is-featured .node {
+  width: 12px;
+  height: 12px;
 }
 .is-note .node {
   border: 1.5px solid var(--c);
   background: var(--bg);
-}
-.is-head .node {
-  width: 11px;
-  height: 11px;
-  background: var(--main);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px var(--main);
-}
-.is-paper .node {
-  width: 14px;
-  height: 14px;
-  background: var(--main);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px var(--c),
-    0 0 0 9px var(--bg),
-    0 0 0 10px color-mix(in srgb, var(--c) 45%, transparent);
 }
 
 /* Tooltip: above-right of its node, on hover or focus. */
@@ -382,15 +701,15 @@ code {
   position: absolute;
   z-index: 3;
   top: calc(var(--node-y) - 2.6rem);
-  left: calc(var(--gap) * (var(--lane) + 0.5) - 0.5rem);
+  left: calc(var(--rail-x) + var(--x0) + var(--gap) * var(--lane) - var(--s-2));
   width: max-content;
-  max-width: min(30rem, calc(100vw - 2 * var(--pad) - 1rem - var(--gap) * (var(--lane) + 0.5)));
-  padding: 0.3rem 0.55rem;
+  max-width: min(30rem, calc(100vw - var(--side-l) - var(--side-r) - var(--rail-x) - var(--gap) * 4));
+  padding: var(--s-1) var(--s-2);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  font: 0.75rem/1.4 var(--mono);
+  border-radius: var(--r-box);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -408,16 +727,18 @@ code {
   margin: 0;
 }
 .entry .text {
-  line-height: 1.65;
+  line-height: 1.6;
 }
+/* Illustrations: below the text on phone/tablet, a 320px column at the
+   right on desktop. */
 .entry.has-art {
   display: grid;
-  gap: 1rem;
+  gap: var(--s-3);
 }
-@media (min-width: 700px) {
+@media (min-width: 1024px) {
   .entry.has-art {
-    grid-template-columns: minmax(0, 1fr) 200px;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--s-5);
     align-items: start;
   }
 }
@@ -425,64 +746,68 @@ code {
   min-width: 0;
 }
 .meta {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--s-2);
+  overflow-wrap: anywhere;
   color: var(--c);
-  font: 0.75rem/1.4 var(--mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .title {
-  margin: 0 0 0.55rem;
-  color: var(--main);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
+  margin: 0 0 var(--s-2);
 }
 .kicker {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--s-2);
   color: var(--c);
-  font: 0.75rem var(--mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .text.note {
-  color: var(--muted);
-  font-style: italic;
+  color: var(--fg-2);
+  font: italic 400 var(--fs-body)/1.6 var(--font-serif);
 }
 .authors {
-  color: var(--muted);
+  color: var(--fg-3-text);
 }
 
 .ref {
   display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 3px;
-  background: var(--main);
+  margin-left: var(--s-2);
+  padding: 1px var(--s-2);
+  border-radius: var(--r-box);
+  background: var(--fg);
   color: var(--bg);
-  font-size: 0.75rem;
+  font-size: var(--fs-meta);
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 1rem 0 0;
+  gap: 0 var(--s-4);
+  margin: var(--s-3) 0 0;
   padding: 0;
   list-style: none;
-  font: 0.8125rem var(--mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .links a {
-  color: var(--text);
+  color: var(--fg-2);
 }
-.links a:hover {
-  color: var(--main);
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    color: var(--fg);
+  }
 }
-.links .ext {
-  display: inline-block;
-  margin-left: 0.35em;
-}
-@media (max-width: 700px) {
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+/* Phone: small text links get an invisible 44px-tall tap area, so the
+   underline stays on the text. */
+@media (max-width: 639px) {
+  .links {
+    gap: var(--s-4) var(--s-4);
+    margin-top: var(--s-4);
+  }
+  :is(.links a, .mono-link, .item-title a) {
+    position: relative;
+  }
+  :is(.links a, .mono-link, .item-title a)::after {
+    content: '';
+    position: absolute;
+    inset: -14px -6px;
   }
 }
 
@@ -490,85 +815,218 @@ code {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
-  max-height: 160px;
-  border-radius: 6px;
+  aspect-ratio: 16 / 9;
+  max-height: 180px;
+  border-radius: var(--r-box);
+  background: var(--bg-2);
 }
-@media (min-width: 700px) {
+@media (min-width: 640px) {
+  .thumb {
+    max-height: 220px;
+  }
+}
+@media (min-width: 1024px) {
   .thumb {
     max-height: none;
   }
 }
-
-/* Featured (internships, positions of responsibility): a softer ring on the node. */
-.is-featured .node {
-  width: 12px;
-  height: 12px;
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4.5px color-mix(in srgb, var(--c) 55%, transparent);
+/* Illustration strokes stay 1.5px at any size. */
+.art * {
+  vector-effect: non-scaling-stroke;
+}
+/* LAN transfer: the packet travels the arc between the two laptops. */
+.art .packet {
+  transform: translate(80px, 28px);
+  animation: packet 4s var(--ease) infinite alternate;
+}
+@keyframes packet {
+  0% {
+    transform: translate(34px, 50px);
+  }
+  25% {
+    transform: translate(57px, 33.5px);
+  }
+  50% {
+    transform: translate(80px, 28px);
+  }
+  75% {
+    transform: translate(103px, 33.5px);
+  }
+  100% {
+    transform: translate(126px, 50px);
+  }
+}
+/* Very small screens: keep only the change-point drawing. */
+@media (max-width: 379px) {
+  .thumb:not(.art-keep) {
+    display: none;
+  }
 }
 
-/* ---------- "Earlier" fold ---------- */
 
-.earlier > summary {
-  display: block;
-  list-style: none;
+/* ---------- "··· N earlier commits" ---------- */
+
+.row.is-fold {
+  /* tall enough for the 44px offset + 36px merge curve, so the curve ends on main */
+  min-height: 80px;
+  padding-bottom: var(--s-4);
+}
+.fold {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3-text);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
   cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
 }
-.earlier > summary::-webkit-details-marker {
+@media (hover: hover) and (pointer: fine) {
+  .fold:hover {
+    color: var(--fg);
+  }
+}
+html:not(.js) .fold {
   display: none;
 }
-.earlier > summary:focus-visible {
-  outline: none;
+/* Expands in place: the body's row track grows from 0fr to 1fr. */
+.earlier-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-base) var(--ease);
 }
-.earlier > summary:focus-visible .tag {
-  outline: 2px solid var(--main);
-  outline-offset: 3px;
+.earlier[data-open] .earlier-body {
+  grid-template-rows: 1fr;
 }
-.is-fold .tag {
-  font-size: 1rem;
-  letter-spacing: 0;
+.earlier-body > div {
+  min-height: 0;
+  overflow: hidden;
 }
-.is-fold .tag::after {
-  content: '+';
-  color: var(--muted);
-}
-.earlier[open] .is-fold .tag::after {
-  content: '−';
+/* Graph: branch lanes run through when open, curve into main when closed. */
+.earlier:not([data-open]) .when-open,
+.earlier[data-open] .when-closed {
+  display: none;
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer: your-branch merges into main ---------- */
 
 .site-foot {
-  margin-top: 5rem;
-  padding: 3.5rem 0 4rem;
-  border-top: 1px solid var(--line);
+  --fy: calc(var(--fs-meta) * 1.4 + var(--s-3) + var(--fs-h2) * 0.55); /* merge node */
+  position: relative;
+  margin-top: var(--s-6);
+  padding-top: var(--s-2);
+  padding-bottom: var(--s-7);
+  padding-left: calc(var(--side-l) + var(--gutter));
+}
+.foot-graph {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--side-l) + var(--rail-x));
+  width: var(--rail-w);
+  pointer-events: none;
+}
+.foot-main {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x0) - 0.75px);
+  width: 1.5px;
+  height: calc(var(--fy) + var(--s-2));
+  background: var(--main);
+}
+/* Timeline: main runs unbroken from the last commit into the footer node. */
+html[data-page='timeline'] .foot-main {
+  top: calc(-1 * var(--s-6));
+  height: calc(var(--fy) + var(--s-2) + var(--s-6));
+}
+.foot-branch {
+  position: absolute;
+  top: calc(var(--s-2) + var(--fs-meta) * 0.7);
+  left: var(--x0);
+  width: calc(var(--gap) * 4);
+  height: calc(var(--fy) - var(--fs-meta) * 0.7);
+  overflow: visible;
+}
+.foot-branch path {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.foot-node {
+  position: absolute;
+  top: calc(var(--s-2) + var(--fy));
+  left: var(--x0);
+  width: var(--node-head);
+  height: var(--node-head);
+  translate: -50% -50%;
+  border: 1.5px solid var(--main);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.foot-label {
+  margin: 0 0 var(--s-3);
 }
 .closing {
-  max-width: 28ch;
-  margin: 0 0 1.75rem;
-  color: var(--main);
-  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  max-width: 24ch;
+  margin: 0 0 var(--s-4);
 }
+/* Phone: links stack as full-width 48px rows with hairlines. */
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.875rem var(--mono);
+  font: 400 14px/1.4 var(--font-mono);
+}
+.contact li + li {
+  border-top: var(--hair);
+}
+.contact a {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  background-position: left calc(50% + 0.75em);
+  background-size:
+    0% 1px,
+    0% 1px;
+}
+.contact a:active {
+  background-color: var(--bg-2);
+}
+@media (min-width: 640px) {
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+  .contact li + li {
+    border: 0;
+  }
+  .contact a {
+    display: inline;
+    height: auto;
+    background-position: left bottom;
+    background-size:
+      0% 1px,
+      100% 1px;
+  }
+}
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .contact a:hover {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
 }
 
 /* ---------- Classic ---------- */
 
 html[data-page='classic'] {
   scroll-snap-type: y proximity;
-  scroll-padding-top: 3rem;
+  scroll-padding-top: calc(var(--head-h) + var(--bar-h));
+}
+@media (min-width: 1024px) {
+  html[data-page='classic'] {
+    scroll-padding-top: var(--s-5);
+  }
 }
 /* The top of the page is a snap point too, or snapping would pull the
    first section up and push the header (and view toggle) off screen. */
@@ -576,455 +1034,436 @@ html[data-page='classic'] .site-head {
   scroll-snap-align: start;
 }
 
-/* About: portrait beside the text on wide screens, above it on narrow ones. */
-.about {
+/* Hero (About): name, tagline, facts, CTA. The photo sits above the name on
+   phones, and right-aligned with its top on the tagline's first line from
+   tablet up (they share a grid row). */
+.c-hero {
   display: grid;
-  gap: 1.5rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--s-5);
 }
-.about-text {
-  min-width: 0;
+.c-hero h1 {
+  margin: 0 0 var(--s-4);
 }
 .portrait {
+  order: -1;
   display: block;
-  width: 7.5rem;
-  height: 7.5rem;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--s-4);
+  border-radius: var(--r-box);
   object-fit: cover;
+  filter: saturate(0.85);
 }
-@media (min-width: 700px) {
-  .about {
-    grid-template-columns: minmax(0, 1fr) 11rem;
-    gap: 2.5rem;
+.tagline {
+  margin: 0 0 var(--s-3);
+}
+.facts p {
+  margin: 0 0 var(--s-2);
+  color: var(--fg-2);
+}
+.switch {
+  margin: var(--s-4) 0 0;
+}
+.switch .btn {
+  justify-content: center;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .c-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-5);
+  }
+  .c-hero > * {
+    grid-column: 1;
+  }
+  .c-hero h1 {
+    grid-column: 1 / -1;
   }
   .portrait {
+    order: 0;
     grid-column: 2;
-    grid-row: 1;
-    width: 11rem;
-    height: 11rem;
+    grid-row: 2 / span 3;
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    /* line the photo's top up with the tagline's cap height */
+    margin-top: calc((1.4em - 1em) / 2);
+    font-size: var(--fs-lead);
+  }
+  .switch .btn {
+    width: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .c-hero {
+    padding-top: var(--s-7);
+  }
+  .portrait {
+    width: 120px;
+    height: 120px;
   }
 }
 
-/* Button that switches to the timeline. */
-.switch {
+/* ---------- Classic nav: a mini branch ----------
+   Phone/tablet: a sticky 40px bar under the header, the line running left to
+   right, the active section's name at the left. Desktop: a vertical branch in
+   the left column. Either way a light line grows over the grey one with
+   scroll progress, and the active node fills with its lane colour. */
+
+.c-nav {
+  position: sticky;
+  top: var(--head-h);
+  z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  max-width: 24rem;
-  margin-top: 2rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  color: var(--main);
-  font-weight: 650;
-  text-decoration: none;
+  gap: var(--s-2);
+  height: var(--bar-h);
+  margin-inline: calc(-1 * var(--side-l)) calc(-1 * var(--side-r));
+  padding-left: var(--side-l);
+  overflow-x: clip; /* tap targets may poke past the screen edge */
+  border-bottom: var(--hair);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
-.switch-label {
-  display: grid;
-  gap: 0.15rem;
+.c-nav-now {
+  flex: none;
+  width: 11ch;
+  margin: 0;
+  color: var(--fg);
+  font: 400 12px/1 var(--font-mono);
 }
-.switch-kicker {
-  color: var(--research);
-  font: 400 0.75rem var(--mono);
+.c-nav-branch {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
 }
-.switch-arrow {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-  font-family: var(--mono);
-}
-.switch:hover {
-  border-color: var(--muted);
-}
-.switch:hover .switch-arrow {
-  border-color: var(--main);
-  color: var(--main);
-}
-
-.c-index {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  margin: 0 calc(-1 * var(--pad));
-  padding: 0.75rem var(--pad);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  overflow-x: auto;
-}
-.c-index ol {
+.c-nav ol {
+  position: relative;
   display: flex;
-  gap: 1.4rem;
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 0.75rem var(--mono);
+}
+.c-nav li {
+  flex: 1;
+  min-width: 40px;
+}
+.c-nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--fg-3-text);
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+}
+.c-nav a::before {
+  /* 44px tap target, wider than the 40px bar */
+  content: '';
+  position: absolute;
+  inset: -2px 50% auto auto;
+  width: 44px;
+  height: 44px;
+  translate: 50% 0;
+}
+.c-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
-.c-index a {
-  color: var(--muted);
-  text-decoration: none;
+.c-nav-node {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--c);
+  border-radius: 50%;
+  background: var(--bg);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
 }
-.c-index a.on,
-.c-index a:hover {
-  color: var(--main);
+.c-nav a[aria-current='true'] .c-nav-node {
+  background: var(--c);
 }
-.c-index .num {
-  margin-right: 0.4rem;
-  opacity: 0.6;
+.c-nav a[aria-current='true'] {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .c-nav a:hover {
+    color: var(--fg-2);
+  }
+  .c-nav a:hover .c-nav-node {
+    transform: scale(1.25);
+  }
+}
+/* The line, from the first node's centre to the last's. */
+.c-nav-line {
+  position: absolute;
+  top: 50%;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 1px;
+  background: var(--line);
+}
+.c-nav-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fg-2);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  .c-nav-fill {
+    animation: fill-x linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-nav {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: start;
+    top: var(--s-7);
+    display: block;
+    height: auto;
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .c-nav-now {
+    display: none;
+  }
+  .c-nav ol {
+    flex-direction: column;
+  }
+  .c-nav li {
+    flex: none;
+  }
+  .c-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    height: 36px;
+  }
+  .c-nav a::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    translate: none;
+  }
+  .c-nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .c-nav-line {
+    top: 18px;
+    bottom: 18px;
+    left: 3.5px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .c-nav-fill {
+    transform: scaleY(var(--p, 0));
+    transform-origin: top;
+  }
+  @supports (animation-timeline: scroll()) {
+    .c-nav-fill {
+      animation-name: fill-y;
+    }
+  }
 }
 
 .c-sec {
-  min-height: 60svh;
-  padding: 4.5rem 0;
-  border-bottom: 1px solid var(--line);
+  padding-block: var(--s-6) 0;
   scroll-snap-align: start;
 }
-.c-sec:last-child {
-  border-bottom: 0;
+@media (min-width: 1024px) {
+  .c-sec {
+    padding-top: var(--s-7);
+  }
 }
-.c-sec h2 {
-  margin: 0 0 2rem;
-  color: var(--main);
-  font-size: clamp(2.75rem, 9vw, 5rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+
+/* The one label style: a path in mono, in its lane colour when it heads a
+   section, grey otherwise. */
+.label {
+  margin: 0;
+  color: var(--fg-3-text);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.c-sec .sec-label {
+  max-width: none;
+  margin: 0 0 var(--s-4);
+  padding-bottom: var(--s-2);
+  border-bottom: var(--hair);
+  color: var(--c, var(--fg-3-text));
+}
+.c-sec * + .sec-label,
+.c-group + .c-group {
+  margin-top: var(--s-6);
 }
 .c-sec p {
   margin: 0 0 1rem;
 }
-.lede {
-  max-width: 36ch;
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-  line-height: 1.45;
-}
-.lede strong {
-  color: var(--main);
-  font-weight: 700;
-}
-
-.c-paper h3 {
-  margin: 0.4rem 0 0.6rem;
-  color: var(--main);
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+.c-paper .authors {
+  margin-bottom: var(--s-3);
+  color: var(--fg-2);
 }
 .mono-link {
-  color: var(--muted);
-  font: 0.8125rem var(--mono);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 
-.c-sub {
-  margin: 3rem 0 0.75rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.c-group:first-of-type .c-sub {
-  margin-top: 0;
-}
-
-.c-list {
+/* Item rows: title and metadata share a baseline; on phones the metadata
+   drops below the title as a mono line. Hairlines between rows. */
+.items {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.c-list li {
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--line);
+.item {
+  padding-block: var(--s-4);
 }
-.muted {
-  color: var(--muted);
+.item:first-child {
+  padding-top: 0;
 }
-
-.c-projects {
+.item + .item {
+  border-top: var(--hair);
+}
+.item-head {
+  margin-bottom: var(--s-2);
+}
+.item-title {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.c-projects li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.15rem 1rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--line);
+.item-meta {
+  display: block;
+  margin-top: var(--s-1);
+  color: var(--fg-3-text);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.c-projects h4 {
+.item p {
   margin: 0;
-  color: var(--main);
-  font-size: 1.125rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  color: var(--fg-2);
 }
-.c-projects h4 a {
-  text-decoration: none;
+.role {
+  display: block;
+  margin-top: var(--s-1);
+  color: var(--work);
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  letter-spacing: 0;
 }
-.c-projects p {
-  grid-column: 1;
-  margin: 0;
-  color: var(--muted);
-}
-.c-projects .role {
-  margin-left: 0.6rem;
-  padding: 0.05rem 0.45rem;
-  border: 1px solid color-mix(in srgb, #9ece6a 45%, transparent);
-  border-radius: 999px;
-  color: #9ece6a;
-  font: 0.6875rem/1.5 var(--mono);
-  vertical-align: 0.2em;
-}
-/* Experience: every title the same size, featured or not. */
-#c-experience .c-projects h4 {
-  font-size: 1.25rem;
-}
-.c-projects .lang {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--muted);
-  font: 0.75rem/1.9 var(--mono);
-}
-
-/* ---------- Motion (only when motion is welcome) ----------
-   The git graph itself never animates: it is always fully drawn, so it can't
-   look broken mid-way. Content and interactions carry the motion instead. */
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 14px;
+@media (min-width: 640px) {
+  .item-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--s-4);
   }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
+  .item-meta {
+    margin: 0;
+    text-align: right;
   }
-}
-@keyframes pulse {
-  0% {
-    box-shadow:
-      0 0 0 3px var(--bg),
-      0 0 0 4.5px var(--main),
-      0 0 0 4.5px color-mix(in srgb, var(--main) 55%, transparent);
-  }
-  100% {
-    box-shadow:
-      0 0 0 3px var(--bg),
-      0 0 0 4.5px var(--main),
-      0 0 0 14px transparent;
+  .role {
+    display: inline;
+    margin: 0 0 0 var(--s-3);
   }
 }
 
+/* ---------- Motion ----------
+   The graph is always fully drawn (no scroll animation: per-row draws left
+   gaps between slices). Hover/press use --t-fast, reveals and toggles
+   --t-base, view transitions --t-slow, always --ease. */
+
+/* Interactions */
+.node {
+  transition: scale var(--t-fast) var(--ease);
+}
+.tip {
+  translate: 0 4px;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    translate var(--t-fast) var(--ease),
+    visibility var(--t-fast);
+}
+.node:is(:hover, :focus):not(.tip-off) + .tip {
+  translate: 0 0;
+}
+.links .ext {
+  transition: transform var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover .ext {
+    transform: translate(1px, -1px);
+  }
+}
+
+/* Switching views: a cross-document view transition. The name, tagline,
+   toggle highlight and every item shown in both views share a
+   view-transition-name, so they glide into place instead of the page
+   swapping. Browsers without support switch instantly. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-
-  /* Hero: a short staggered entrance on load. */
-  .hero > *,
-  .chip {
-    animation: rise 0.7s var(--ease) both;
-  }
-  .hero > :nth-child(2) {
-    animation-delay: 0.08s;
-  }
-  .hero > :nth-child(3) {
-    animation-delay: 0.14s;
-  }
-  .hero > :nth-child(4) {
-    animation-delay: 0.2s;
-  }
-  .chip {
-    animation-delay: 0.26s;
-  }
-  .log {
-    animation: fade 0.8s var(--ease) 0.3s both;
-  }
-
-  /* Entries: the lines of each commit rise in one after another, the node
-     pops, and the thumbnail slides in from the side. The graph lanes
-     themselves are never animated, so the graph is always fully drawn. */
-  .js [data-reveal] .body > * {
-    opacity: 0;
-    translate: 0 18px;
-    transition:
-      opacity 0.6s var(--ease),
-      translate 0.7s var(--ease);
-  }
-  .js [data-reveal] .body > :nth-child(2) {
-    transition-delay: 0.06s;
-  }
-  .js [data-reveal] .body > :nth-child(3) {
-    transition-delay: 0.12s;
-  }
-  .js [data-reveal] .body > :nth-child(4) {
-    transition-delay: 0.18s;
-  }
-  .js [data-reveal] .body > :nth-child(n + 5) {
-    transition-delay: 0.24s;
-  }
-  .js [data-reveal] .thumb {
-    opacity: 0;
-    translate: 28px 0;
-    scale: 0.94;
-    transition:
-      opacity 0.7s var(--ease) 0.15s,
-      translate 0.8s var(--ease) 0.15s,
-      scale 0.8s var(--ease) 0.15s;
-  }
-  .js [data-reveal] .node {
-    opacity: 0;
-    scale: 0.2;
-    transition:
-      opacity 0.3s var(--ease),
-      scale 0.5s var(--pop);
-  }
-  .js [data-reveal].is-tag .tag {
-    opacity: 0;
-    translate: -14px 0;
-    scale: 0.92;
-    transform-origin: left center;
-    transition:
-      opacity 0.5s var(--ease),
-      translate 0.6s var(--ease),
-      scale 0.6s var(--pop);
-  }
-  .js [data-reveal].is-tag::before {
-    scale: 0;
-    transition: scale 0.45s var(--pop);
-  }
-  .js [data-reveal].in .body > *,
-  .js [data-reveal].in .thumb,
-  .js [data-reveal].in .node,
-  .js [data-reveal].is-tag.in .tag {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-  .js [data-reveal].is-tag.in::before {
-    scale: 1;
-  }
-  .js [data-reveal].in .node:is(:hover, :focus-visible) {
-    scale: 1.35;
-    transition-duration: 0.18s;
-  }
-
-  /* HEAD: a slow, quiet pulse on the newest commit. */
-  .is-head .node {
-    animation: pulse 2.8s ease-out infinite;
-  }
-
-  /* Hover: the entry under the cursor lifts, the others recede a little. */
-  .entry {
-    transition: opacity 0.25s var(--ease);
-  }
-  .entries:hover .row:not(:hover) .entry {
-    opacity: 0.55;
-  }
-  .js [data-reveal].in:hover .thumb {
-    scale: 1.03;
-    translate: 0 -3px;
-  }
-  .row:hover .title {
-    color: var(--c);
-  }
-  .title {
-    transition: color 0.2s var(--ease);
-  }
-
-  /* Switching views crossfades the whole page. */
   @view-transition {
     navigation: auto;
   }
-
-  /* Opening "Earlier" fades its contents in. */
-  .earlier[open] > .year {
-    animation: rise 0.45s var(--ease) both;
-  }
-
-  /* Micro-interactions */
-  .chip,
-  .links a,
-  .toggle a,
-  .icons a,
-  .c-index a,
-  .tag,
-  a {
-    transition:
-      color 0.18s var(--ease),
-      border-color 0.18s var(--ease),
-      background-color 0.18s var(--ease),
-      text-decoration-color 0.18s var(--ease);
-  }
-  .chip .arrow {
-    display: inline-block;
-    transition:
-      translate 0.22s var(--pop),
-      color 0.18s var(--ease);
-  }
-  .chip:hover .arrow {
-    translate: 4px 0;
-  }
-  .links .ext {
-    transition: translate 0.22s var(--pop);
-  }
-  .links a:hover .ext {
-    translate: 2px -2px;
-  }
-  .node {
-    transition: scale 0.18s var(--pop);
-  }
-  .earlier > summary:hover .tag {
-    border-color: var(--muted);
-  }
-  .tip {
-    transition:
-      opacity 0.14s var(--ease),
-      translate 0.14s var(--ease),
-      visibility 0.14s;
-    translate: 0 4px;
-  }
-  .node:is(:hover, :focus):not(.tip-off) + .tip {
-    translate: 0 0;
-  }
+}
+.t-hero,
+.hero h1 {
+  view-transition-name: name;
+}
+.tagline,
+.hero p:first-of-type {
+  view-transition-name: tagline;
+}
+::view-transition-group(*) {
+  animation-duration: var(--t-slow);
+  animation-timing-function: var(--ease);
+}
+::view-transition-group(toggle-pill) {
+  animation-duration: var(--t-base);
 }
 
-/* ---------- Classic: jump menu on the left (wide screens only) ---------- */
-
-@media (min-width: 1200px) {
-  .c-index {
-    position: fixed;
-    z-index: 5;
-    top: 8rem;
-    left: calc(50% - var(--col) / 2 - var(--pad) - 9.5rem);
-    width: 8.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    overflow: visible;
-  }
-  .c-index ol {
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  .c-index a {
-    display: block;
-    padding: 0.35rem 0 0.35rem 0.75rem;
-    border-left: 1px solid var(--line);
-  }
-  .c-index a.on {
-    border-left-color: var(--main);
+/* Reduced motion: everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
