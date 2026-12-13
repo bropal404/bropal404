@@ -85,9 +85,7 @@ html {
 }
 
 body {
-  margin: 0 auto;
-  max-width: calc(var(--col) + 2 * var(--pad));
-  padding: 0 var(--pad);
+  margin: 0;
   color: var(--fg-2);
   font: 400 var(--fs-body)/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -97,10 +95,11 @@ body {
 /* Text links: a 1px grey underline 3px below the text; on hover a light one
    draws over it from left to right. Controls (buttons, nav, icons) opt out. */
 a {
+  --ul: var(--fg-3); /* resting underline */
   padding-bottom: 3px;
   background:
     linear-gradient(var(--fg), var(--fg)) left bottom / 0% 1px no-repeat,
-    linear-gradient(var(--fg-3), var(--fg-3)) left bottom / 100% 1px no-repeat;
+    linear-gradient(var(--ul), var(--ul)) left bottom / 100% 1px no-repeat;
   color: var(--fg);
   text-decoration: none;
   transition: background-size var(--t-fast) var(--ease);
@@ -112,7 +111,7 @@ a {
       100% 1px;
   }
 }
-:is(.btn, .toggle a, .icons a, .logo, .c-nav a, .c-index a, .skip) {
+:is(.btn, .toggle a, .icons a, .logo, .c-nav a, .skip) {
   padding-bottom: 0;
   background: none;
 }
@@ -262,14 +261,70 @@ time,
   z-index: 10;
 }
 
+/* ---------- Page frame ----------
+   Phone: one column with 20px (or safe-area) sides. Tablet: one centred
+   640px column. Desktop: nav | content | air (the graph lives in the left
+   column in both views). */
+
+.site-head,
+main,
+.site-foot {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--side-l) var(--side-r);
+}
+:root {
+  --side-l: max(20px, env(safe-area-inset-left));
+  --side-r: max(20px, env(safe-area-inset-right));
+  --page-max: 100%;
+  --head-h: 56px;
+  --bar-h: 40px;
+}
+@media (min-width: 640px) {
+  :root {
+    --page-max: calc(640px + var(--side-l) + var(--side-r));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --side-l: var(--s-5);
+    --side-r: var(--s-5);
+    --page-max: 1200px;
+    --head-h: 72px;
+  }
+  .classic {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 720px) 1fr;
+    column-gap: var(--s-6);
+  }
+  .classic > .c-sec {
+    grid-column: 2;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .site-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0;
+  gap: var(--s-3);
+  height: var(--head-h);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 1024px) {
+  .site-head {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .logo {
@@ -298,19 +353,20 @@ time,
 /* View toggle: one highlight slides under the current label. Between pages it
    glides via a cross-document view transition (see Motion). */
 .toggle {
+  --pad: 2px;
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 3px;
+  padding: var(--pad);
   border: var(--hair);
   border-radius: var(--r-pill);
-  font: 400 14px/1 var(--font-mono);
+  font: 400 13px/1 var(--font-mono);
 }
 .toggle::before {
   content: '';
   position: absolute;
-  inset: 3px auto 3px 3px;
-  width: calc(50% - 3px);
+  inset: var(--pad) auto var(--pad) var(--pad);
+  width: calc(50% - var(--pad));
   border-radius: var(--r-pill);
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -324,13 +380,29 @@ time,
   position: relative;
   display: grid;
   place-items: center;
-  height: 32px;
-  padding-inline: var(--s-3);
+  height: 26px; /* 32px track on phone */
+  padding-inline: 12px;
   color: var(--fg-3);
   transition: color var(--t-fast) var(--ease);
 }
 .toggle a[aria-current='page'] {
   color: var(--fg);
+}
+.toggle a::after {
+  /* 44px-tall tap target around the compact label */
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+@media (min-width: 640px) {
+  .toggle {
+    --pad: 3px;
+    font-size: 14px;
+  }
+  .toggle a {
+    height: 32px;
+    padding-inline: var(--s-3);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .toggle a:hover {
@@ -341,8 +413,22 @@ time,
   }
 }
 
+/* Item titles: no resting underline, only the hover one. */
+h3 a,
+h4 a {
+  --ul: transparent;
+}
+
+/* Phone: the social links live in the footer, not the header. */
 .icons {
-  display: flex;
+  display: none;
+}
+@media (min-width: 640px) {
+  .icons {
+    display: flex;
+  }
+}
+.icons {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -404,6 +490,12 @@ time,
 }
 
 /* ---------- Timeline ---------- */
+
+#timeline,
+.site-foot > * {
+  max-width: var(--col);
+  margin-inline: auto;
+}
 
 .year,
 .entries {
@@ -714,7 +806,12 @@ time,
 
 html[data-page='classic'] {
   scroll-snap-type: y proximity;
-  scroll-padding-top: 3rem;
+  scroll-padding-top: calc(var(--head-h) + var(--bar-h));
+}
+@media (min-width: 1024px) {
+  html[data-page='classic'] {
+    scroll-padding-top: var(--s-5);
+  }
 }
 /* The top of the page is a snap point too, or snapping would pull the
    first section up and push the header (and view toggle) off screen. */
@@ -757,36 +854,202 @@ html[data-page='classic'] .site-head {
   margin-top: var(--s-5);
 }
 
-.c-index {
+/* ---------- Classic nav: a mini branch ----------
+   Phone/tablet: a sticky 40px bar under the header, the line running left to
+   right, the active section's name at the left. Desktop: a vertical branch in
+   the left column. Either way a light line grows over the grey one with
+   scroll progress, and the active node fills with its lane colour. */
+
+.c-nav {
   position: sticky;
-  top: 0;
+  top: var(--head-h);
   z-index: 5;
-  margin: 0 calc(-1 * var(--pad));
-  padding: 0.75rem var(--pad);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  overflow-x: auto;
-}
-.c-index ol {
   display: flex;
-  gap: 1.4rem;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--bar-h);
+  margin-inline: calc(-1 * var(--side-l)) calc(-1 * var(--side-r));
+  padding-left: var(--side-l);
+  overflow-x: clip; /* tap targets may poke past the screen edge */
+  border-bottom: var(--hair);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.c-nav-now {
+  flex: none;
+  width: 11ch;
+  margin: 0;
+  color: var(--fg);
+  font: 400 12px/1 var(--font-mono);
+}
+.c-nav-branch {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+}
+.c-nav ol {
+  position: relative;
+  display: flex;
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+}
+.c-nav li {
+  flex: 1;
+  min-width: 40px;
+}
+.c-nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--fg-3);
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+}
+.c-nav a::before {
+  /* 44px tap target, wider than the 40px bar */
+  content: '';
+  position: absolute;
+  inset: -2px 50% auto auto;
+  width: 44px;
+  height: 44px;
+  translate: 50% 0;
+}
+.c-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
-.c-index a {
-  color: var(--fg-3);
-  text-decoration: none;
+.c-nav-node {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--c);
+  border-radius: 50%;
+  background: var(--bg);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
 }
-.c-index a.on,
-.c-index a:hover {
+.c-nav a[aria-current='true'] .c-nav-node {
+  background: var(--c);
+}
+.c-nav a[aria-current='true'] {
   color: var(--fg);
 }
-.c-index .num {
-  margin-right: 0.4rem;
-  opacity: 0.6;
+@media (hover: hover) and (pointer: fine) {
+  .c-nav a:hover {
+    color: var(--fg-2);
+  }
+  .c-nav a:hover .c-nav-node {
+    transform: scale(1.25);
+  }
+}
+/* The line, from the first node's centre to the last's. */
+.c-nav-line {
+  position: absolute;
+  top: 50%;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 1px;
+  background: var(--line);
+}
+.c-nav-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fg-2);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  .c-nav-fill {
+    animation: fill-x linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-nav {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: start;
+    top: var(--s-7);
+    display: block;
+    height: auto;
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .c-nav-now {
+    display: none;
+  }
+  .c-nav ol {
+    flex-direction: column;
+  }
+  .c-nav li {
+    flex: none;
+  }
+  .c-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    height: 36px;
+  }
+  .c-nav a::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    translate: none;
+  }
+  .c-nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .c-nav-line {
+    top: 18px;
+    bottom: 18px;
+    left: 3.5px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .c-nav-fill {
+    transform: scaleY(var(--p, 0));
+    transform-origin: top;
+  }
+  @supports (animation-timeline: scroll()) {
+    .c-nav-fill {
+      animation-name: fill-y;
+    }
+  }
 }
 
 .c-sec {
@@ -1048,7 +1311,6 @@ html[data-page='classic'] .site-head {
   .links a,
   .toggle a,
   .icons a,
-  .c-index a,
   .tag,
   a {
     transition:
@@ -1078,34 +1340,5 @@ html[data-page='classic'] .site-head {
   }
   .node:is(:hover, :focus):not(.tip-off) + .tip {
     translate: 0 0;
-  }
-}
-
-/* ---------- Classic: jump menu on the left (wide screens only) ---------- */
-
-@media (min-width: 1200px) {
-  .c-index {
-    position: fixed;
-    z-index: 5;
-    top: 8rem;
-    left: calc(50% - var(--col) / 2 - var(--pad) - 9.5rem);
-    width: 8.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    overflow: visible;
-  }
-  .c-index ol {
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  .c-index a {
-    display: block;
-    padding: 0.35rem 0 0.35rem 0.75rem;
-    border-left: 1px solid var(--line);
-  }
-  .c-index a.on {
-    border-left-color: var(--fg);
   }
 }

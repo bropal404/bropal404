@@ -23,19 +23,23 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
 
 <Base page="classic" title={`${site.name} — Classic`}>
   <div id="classic" class="classic">
-    <nav class="c-index" aria-label="Sections">
-      <ol>
-        {
-          sections.map((s, i) => (
-            <li>
-              <a href={`#${s.id}`}>
-                <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                {s.title}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+    <nav class="c-nav" aria-label="Sections">
+      <p class="c-nav-now" aria-hidden="true">{sections[0].title.toLowerCase()}</p>
+      <div class="c-nav-branch">
+        <span class="c-nav-line" aria-hidden="true"><span class="c-nav-fill"></span></span>
+        <ol>
+          {
+            sections.map((s) => (
+              <li style={`--c:var(--${s.lane})`}>
+                <a href={`#${s.id}`}>
+                  <span class="c-nav-node" aria-hidden="true" />
+                  <span class="c-nav-label">{s.title.toLowerCase()}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </nav>
 
     <ClassicSection {...byId['c-about']}>
