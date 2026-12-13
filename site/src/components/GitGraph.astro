@@ -3,7 +3,7 @@
 // absolutely positioned divs (so calc() works for their ends); fork/merge
 // curves sit in a fixed-height box at the bottom of the row. Lane spacing
 // comes from CSS (--gap), so the same markup compresses on mobile.
-import { lanes } from '../data/timeline';
+import { laneCols, lanes } from '../data/timeline';
 import { CURVE_H, laneIndex, laneOrder, type Rail } from '../lib/graph';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 }
 const { rail } = Astro.props;
 const { nodeY, curveTop, segments } = rail;
-const n = laneOrder.length;
+const n = laneCols;
 const H = CURVE_H;
 
 const ux = (lane: (typeof laneOrder)[number]) => laneIndex(lane) + 0.5; // curve box units

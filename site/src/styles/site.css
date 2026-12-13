@@ -59,7 +59,7 @@
   --col: 800px;
   --pad: 1.25rem;
   --gap: 24px; /* lane spacing */
-  --rail: calc(var(--gap) * 5);
+  --rail: calc(var(--gap) * 4); /* four lane columns */
   --gutter: calc(var(--rail) + 2.5rem);
 
   color-scheme: dark;
@@ -700,7 +700,7 @@ html[data-page='classic'] .site-head {
   gap: 0.15rem;
 }
 .switch-kicker {
-  color: var(--research);
+  color: var(--fg-3);
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
 }
 .switch-arrow {
@@ -999,12 +999,6 @@ html[data-page='classic'] .site-head {
   .js [data-reveal].in:hover .thumb {
     scale: 1.03;
     translate: 0 -3px;
-  }
-  .row:hover .title {
-    color: var(--c);
-  }
-  .title {
-    transition: color 0.2s var(--ease);
   }
 
   /* Switching views crossfades the whole page. */

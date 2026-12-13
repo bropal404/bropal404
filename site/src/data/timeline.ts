@@ -1,7 +1,7 @@
 // All site copy lives here. Edit years, text and links in this one file;
 // the graph layout, Timeline view and Classic view are all derived from it.
 
-export type Lane = 'main' | 'school' | 'build' | 'work' | 'research';
+export type Lane = 'main' | 'research' | 'work' | 'projects' | 'school';
 export type Kind = 'commit' | 'merge' | 'note' | 'head';
 export type Section = 'research' | 'ai-ml' | 'systems' | 'early' | 'experience';
 /** Illustrations drawn in src/components/Art.astro. */
@@ -50,14 +50,17 @@ export interface Entry {
   paper?: { authors: string[] }; // marks the highlighted paper merge
 }
 
-/** Lanes in gutter order (left to right) with their colors. */
-export const lanes: Record<Lane, { color: string; label: string }> = {
-  main: { color: 'var(--main)', label: 'main' },
-  school: { color: 'var(--school)', label: 'school' },
-  build: { color: 'var(--proj)', label: 'build' },
-  work: { color: 'var(--work)', label: 'work' },
-  research: { color: 'var(--research)', label: 'research' },
+/** Lanes with their colour token and gutter column (left to right). `school`
+ *  (2019–2023) ends before `projects` starts (2024), so they share a column. */
+export const lanes: Record<Lane, { color: string; label: string; col: number }> = {
+  main: { color: 'var(--main)', label: 'main', col: 0 },
+  research: { color: 'var(--research)', label: 'research', col: 1 },
+  work: { color: 'var(--work)', label: 'work', col: 2 },
+  projects: { color: 'var(--proj)', label: 'projects', col: 3 },
+  school: { color: 'var(--school)', label: 'school', col: 3 },
 };
+/** Number of gutter columns. */
+export const laneCols = 4;
 
 export const site = {
   name: 'Gopal Kataria',
@@ -129,7 +132,7 @@ export const entries: Entry[] = [
   {
     id: 'bf-interpreter',
     year: 2024,
-    lane: 'build',
+    lane: 'projects',
     kind: 'commit',
     text: 'Kept building cool stuff, like a Brainf**k interpreter.',
     links: [gh('brainf--kinterpreter')],
@@ -223,7 +226,7 @@ export const entries: Entry[] = [
     id: 'landrop',
     heading: 'LAN file transfer',
     year: 2025,
-    lane: 'build',
+    lane: 'projects',
     kind: 'commit',
     text: 'A LAN file-transfer CLI in C, a Landrop clone.',
     links: [gh('Landrop-clone')],
@@ -275,7 +278,7 @@ export const entries: Entry[] = [
     id: 'gcip',
     heading: 'Green customer insights',
     year: 2026,
-    lane: 'build',
+    lane: 'projects',
     kind: 'commit',
     text: "Came back to college and won runner-up at Hyderabad's largest hackathon.",
     links: [gh('green-customer-insights-platform')],
@@ -292,7 +295,7 @@ export const entries: Entry[] = [
     id: 'indic-lm',
     heading: 'Indic language model',
     year: 2026,
-    lane: 'research',
+    lane: 'projects',
     kind: 'commit',
     text: 'Built my own small language model (Hindi and Nepali) from scratch. Even the data was scraped by me.',
     links: [gh('indic-lm')],
@@ -309,7 +312,7 @@ export const entries: Entry[] = [
     id: 'dip-codec',
     heading: 'Image codec',
     year: 2026,
-    lane: 'research',
+    lane: 'projects',
     kind: 'commit',
     text: "A new way to save images that beats JPEG while keeping JPEG's natural feel.",
     links: [gh('dip-project')],
@@ -357,7 +360,7 @@ export const entries: Entry[] = [
     kind: 'head',
     text: "That's it so far. Working on more cool stuff, like my dotfiles.",
     links: [{ label: 'github/dotfiles', href: 'https://github.com/bropal404/dotfiles/tree/main', kind: 'Code' }],
-    commitMsg: "merge: branches 'build' and 'work' into main",
+    commitMsg: "merge: branches 'projects' and 'work' into main",
     title: 'dotfiles',
     lang: 'QML',
     summary: 'A Hyprland and Quickshell desktop environment themed after Dune.',

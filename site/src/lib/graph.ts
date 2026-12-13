@@ -9,7 +9,8 @@ import { createHash } from 'node:crypto';
 import { entries as allEntries, lanes, type Entry, type Lane } from '../data/timeline';
 
 export const laneOrder = Object.keys(lanes) as Lane[];
-export const laneIndex = (lane: Lane) => laneOrder.indexOf(lane);
+/** Gutter column of a lane (lanes that never overlap may share one). */
+export const laneIndex = (lane: Lane) => lanes[lane].col;
 
 /** Node centre, in px from the row top. */
 export const NODE_Y = { plain: 9, tag: 22 } as const;
