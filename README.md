@@ -1,17 +1,17 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-f728b07125.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
 <a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-435cabd8ef.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/dotfiles/commit/5bb22926f52bd8f6639c7d26d26fc8016bbcd469"><img src="assets/card-push-c6175bdec7.svg" alt="Last push: dotfiles"></a>
+<a href="https://github.com/bropal404/dotfiles/commit/5bb22926f52bd8f6639c7d26d26fc8016bbcd469"><img src="assets/card-push-767c3255eb.svg" alt="Last push: dotfiles"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "struggling with a deadline",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "29°C",
+    "temperature": "23°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-19 16:32 IST"
+  "updated": "2026-12-19 21:33 IST"
 }
 ```
 -->
