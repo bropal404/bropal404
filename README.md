@@ -1,17 +1,17 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-f728b07125.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-06c70fd28e.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-406d799772.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-b39648673a.svg" alt="Last push: anki-cards"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-71f43ba843.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-70fa150656.svg" alt="Last push: anki-cards"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "struggling with a deadline",
+  "status": "am I dreaming",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "20°C",
+    "temperature": "18°C",
     "condition": "Smoky haze",
     "icon": "fog"
   },
@@ -67,7 +67,6 @@
     "contributions_1y": 480,
     "daily_contributions_30d": [
       1,
-      1,
       5,
       7,
       5,
@@ -95,6 +94,7 @@
       0,
       3,
       0,
+      0,
       0
     ],
     "commits_last_7_days": 6,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-21 21:47 IST"
+  "updated": "2026-12-22 04:45 IST"
 }
 ```
 -->
