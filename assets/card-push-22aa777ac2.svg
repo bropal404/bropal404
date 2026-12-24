@@ -35,5 +35,5 @@ text   { fill:var(--ink); font-family:'Inter', -apple-system, 'Segoe UI', Roboto
 @keyframes fade { from { opacity:0 } to { opacity:1 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
-<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">5d ago · updated 23:01 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">anki-cards</tspan></text><path d="M130.3,29l7,-7m-5,0h5v5" class="arrow"/><text x="146.3" y="30" class="meta">Minimal sky blue theme: outlines only, no rounded corners, ASCII-only UI, footer</text></g>
+<rect width="960" height="46" class="bg"/><g class="in" style="--d:.35s"><line x1="0" y1="0.5" x2="960" y2="0.5" class="rule"/><text x="960" y="30" class="meta" text-anchor="end">5d ago · updated 03:42 IST</text><text x="0" y="30" class="meta" xml:space="preserve">Last push  <tspan class="push">anki-cards</tspan></text><path d="M130.3,29l7,-7m-5,0h5v5" class="arrow"/><text x="146.3" y="30" class="meta">Minimal sky blue theme: outlines only, no rounded corners, ASCII-only UI, footer</text></g>
 </svg>
