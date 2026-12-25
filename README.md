@@ -1,17 +1,17 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-f728b07125.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
 <a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-a8c86d7e10.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-49f4547d98.svg" alt="Last push: anki-cards"></a>
+<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-a549abf23d.svg" alt="Last push: anki-cards"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "struggling with a deadline",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "27°C",
+    "temperature": "20°C",
     "condition": "Partly Cloudy",
     "icon": "cloud"
   },
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-25 15:03 IST"
+  "updated": "2026-12-25 22:22 IST"
 }
 ```
 -->
