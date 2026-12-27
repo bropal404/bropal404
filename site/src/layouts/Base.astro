@@ -19,10 +19,27 @@ import { contactLinks } from '../lib/contact';
 import { url } from '../lib/url';
 
 interface Props {
-  page: 'timeline' | 'classic';
+  page: 'timeline' | 'classic' | 'none'; // none: the 404 page
   title: string;
+  description?: string;
 }
-const { page, title } = Astro.props;
+const { page, title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Tells search engines who this page is about and which profiles are the same person.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.name,
+    url: new URL(url(), Astro.site),
+    image: new URL(url('gopal.jpg'), Astro.site),
+    description: site.description,
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'IIIT Hyderabad', url: 'https://www.iiit.ac.in/' },
+    knowsAbout: ['Change-point detection', 'Statistical signal processing', 'Machine learning', 'Speech synthesis'],
+    sameAs: [site.contact.github, site.contact.linkedin],
+  },
+};
 const favicon =
   // The commit node from the logo, on a transparent background.
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23EDEAE6'/%3E%3C/svg%3E";
@@ -34,7 +51,18 @@ const favicon =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
+    {page === 'none' && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('og.png'), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {page === 'classic' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0F0E0D" />
     <link rel="icon" href={favicon} />
@@ -66,7 +94,7 @@ const favicon =
             contactLinks().map((l) => (
               <li>
                 <a href={l.href} aria-label={l.label}>
-                  <Icon name={l.key} />
+                  {l.key === 'cv' ? <span class="cv-link">CV</span> : <Icon name={l.key} />}
                 </a>
               </li>
             ))
@@ -92,8 +120,6 @@ const favicon =
       import { trackSections } from '../scripts/view';
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
-      import { destroySmoothScroll, initSmoothScroll } from '../scripts/smooth';
-      import { destroyElastic, initElastic } from '../scripts/elastic';
       import { destroyArtZoom, initArtZoom } from '../scripts/art-zoom';
       import { destroyToTop, initToTop } from '../scripts/to-top';
 
@@ -102,8 +128,6 @@ const favicon =
 
       const initPage = (instantInView: boolean) => {
         initFold();
-        initSmoothScroll();
-        initElastic();
         initArtZoom();
         initToTop();
         initMotion(instantInView);
@@ -116,8 +140,6 @@ const favicon =
         cleanupNav?.();
         cleanupNav = undefined;
         cleanupMotion();
-        destroySmoothScroll();
-        destroyElastic();
         destroyArtZoom();
         destroyToTop();
         document.documentElement.style.scrollBehavior = 'auto';

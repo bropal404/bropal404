@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/timeline';
 import { url } from '../lib/url';
+import RichText from './RichText.astro';
 import SplitName from './SplitName.astro';
 
 const g = site.heroGuide;
@@ -8,8 +9,7 @@ const g = site.heroGuide;
 
 <header class="hero">
   <h1><SplitName text={site.name} /></h1>
-  <p>{site.heroText}</p>
-  <p class="affil">IIIT Hyderabad</p>
+  <p><RichText text={site.intro} /></p>
   <p class="guide">
     {g.before}<a href={url()}>{g.link}</a>{g.after}
   </p>

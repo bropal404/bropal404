@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
+  site: 'https://bropal404.github.io', // absolute URLs for link previews
   output: 'static',
   base,
   trailingSlash: 'ignore',

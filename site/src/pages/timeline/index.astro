@@ -1,5 +1,4 @@
 ---
-import Arrow from '../../components/Arrow.astro';
 // Timeline view (default): the story as a git log --graph, newest first.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
@@ -7,7 +6,6 @@ import GitGraph from '../../components/GitGraph.astro';
 import YearGroup from '../../components/YearGroup.astro';
 import { site } from '../../data/timeline';
 import { layout, type Row } from '../../lib/graph';
-import { url } from '../../lib/url';
 
 type YearRow = Extract<Row, { type: 'year' }>;
 type EntryRow = Extract<Row, { type: 'entry' }>;
@@ -29,14 +27,9 @@ for (const row of layout()) {
 const earlierCount = earlier.reduce((n, g) => n + g.rows.length, 0);
 ---
 
-<Base page="timeline" title={`${site.name}`}>
+<Base page="timeline" title={`Timeline | ${site.name}`} description={`Research, internships and projects by ${site.name}, newest first, from a first browser game in 2019 to a change-point detection paper in 2026.`}>
   <div id="timeline">
     <Hero />
-    <p class="blog">
-      <a class="btn" href={url('blog/latest')}>
-        latest blog <Arrow kind="to" />
-      </a>
-    </p>
     <div class="log">
       {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {

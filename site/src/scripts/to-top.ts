@@ -1,6 +1,6 @@
 // "Back to top" button: appears after about a screen of scrolling and hides
 // again near the top. Uses native smooth scrolling (instant under
-// prefers-reduced-motion); smooth.ts follows along via its scroll listener.
+// prefers-reduced-motion).
 
 let cleanup: (() => void) | undefined;
 

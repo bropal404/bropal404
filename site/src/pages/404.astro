@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { site } from '../data/timeline';
+import { url } from '../lib/url';
+---
+
+<Base page="none" title={`Page not found | ${site.name}`}>
+  <div class="hero">
+    <h1>Page not found</h1>
+    <p>There is nothing at this address.</p>
+    <p class="guide"><a class="btn" href={url()}>go to the home page <Arrow kind="to" /></a></p>
+  </div>
+</Base>

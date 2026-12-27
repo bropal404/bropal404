@@ -3,6 +3,8 @@ import Arrow from '../components/Arrow.astro';
 // Classic view (the default landing page): the same data, section by section.
 // The timeline lives at /timeline/.
 import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import RichText from '../components/RichText.astro';
 import SplitName from '../components/SplitName.astro';
 import ClassicSection from '../components/ClassicSection.astro';
 import ItemRow from '../components/ItemRow.astro';
@@ -16,7 +18,7 @@ const sections = [
   { id: 'c-research', title: 'Research', lane: 'research', label: 'research/paper' },
   { id: 'c-projects', title: 'Projects', lane: 'proj' },
   { id: 'c-experience', title: 'Experience', lane: 'work', label: 'work/experience' },
-  { id: 'c-hackathons', title: 'Hackathons', lane: 'proj', label: 'projects/hackathons' },
+  { id: 'c-hackathons', title: 'Hackathons', lane: 'proj', label: 'life/hackathons' },
   { id: 'c-contact', title: 'Contact', lane: 'main' }, // the shared footer
 ] as const;
 const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
@@ -24,7 +26,7 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
 // so cross-view transitions glide cleanly without flying off-screen rows.
 ---
 
-<Base page="classic" title={`${site.name} — Classic`}>
+<Base page="classic" title={`${site.name} | Signal processing and ML at IIIT Hyderabad`}>
   <div id="classic" class="classic">
     <nav class="c-nav" aria-label="Sections">
       <p class="c-nav-now" aria-hidden="true">{sections[0].title.toLowerCase()}</p>
@@ -57,9 +59,9 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
           fetchpriority="high"
         />
       </div>
-      <p class="t-lead tagline">{site.heroText}</p>
+      <p class="t-lead tagline"><RichText text={site.intro} /></p>
       <div class="facts" data-reveal style="--reveal-delay:80ms">
-        {site.about.map((line) => <p>{line}</p>)}
+        {site.about.map((line) => <p><RichText text={line} /></p>)}
       </div>
       <p class="switch" data-reveal style="--reveal-delay:120ms">
         <a class="btn" href={url('timeline/')}>
@@ -74,12 +76,14 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
           <article class="c-paper" data-reveal style={`--reveal-delay:${Math.min(i, 4) * 40}ms`}>
             <h3>{p.text}</h3>
             <p class="authors">{p.paper.authors.join(', ')}</p>
+            <p>{p.summary}</p>
             {p.links?.map((l) => (
               <a class="mono-link" href={l.href}>
                 {l.label}
                 <Arrow />
               </a>
             ))}
+            {p.art && <div class="item-art"><Art name={p.art} accent="var(--research)" /></div>}
           </article>
         ))
       }
@@ -92,6 +96,9 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
               href={e.links?.[0]?.href}
               meta={e.lang}
               summary={e.summary ?? e.text}
+              team={e.team}
+              art={e.art}
+              accent="var(--research)"
               revealDelay={Math.min(i, 5) * 40}
             />
           ))
@@ -111,6 +118,8 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
                   href={p.href}
                   meta={p.lang}
                   summary={p.summary}
+                  team={p.team}
+                  art={p.section === 'ai-ml' ? p.art : undefined}
                   revealDelay={Math.min(i, 5) * 40}
                 />
               ))}
@@ -126,9 +135,12 @@ const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
           experience.map((e, i) => (
             <ItemRow
               title={e.org!}
+              href={e.links?.[0]?.href}
               role={e.role}
               meta={e.period ?? String(e.year)}
               summary={e.summary}
+              art={e.art === 'tts' ? e.art : undefined}
+              accent="var(--work)"
               level={3}
               revealDelay={Math.min(i, 5) * 40}
             />

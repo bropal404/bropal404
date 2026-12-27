@@ -1,0 +1,12 @@
+---
+// Renders copy with [text](url) links.
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)]+\))/).map((t) => {
+  const m = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  return m ? { t: m[1], href: m[2] } : { t };
+});
+---
+
+{parts.map((p) => (p.href ? <a href={p.href}>{p.t}</a> : p.t))}

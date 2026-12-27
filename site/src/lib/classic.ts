@@ -20,6 +20,8 @@ function projects(): Listed[] {
         lang: e.lang,
         summary: e.summary,
         section: e.section,
+        team: e.team,
+        art: e.art,
         rank,
       },
     ];
@@ -46,7 +48,7 @@ export const papers = entries.filter((e): e is Entry & { paper: NonNullable<Entr
 export const researchWork = entries.filter((e) => e.lane === 'research').reverse();
 
 /** Work-lane entries, in a hand-picked order (anything not listed goes last, newest first). */
-const experienceOrder = ['ixigo-tts', 'osdg', 'felicity-gateway', 'ecell', 'dfl'];
+const experienceOrder = ['ixigo-tts', 'osdg', 'ecell', 'felicity-gateway', 'dfl'];
 const rank = (e: Entry) => {
   const i = experienceOrder.indexOf(e.id);
   return i === -1 ? experienceOrder.length : i;
