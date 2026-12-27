@@ -1,8 +1,8 @@
 <p>
 <a href="https://bropal404.github.io"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-c274127ee2.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-80734f458c.svg" alt="Last push: anki-cards"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-d2689c0818.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-fe8d719de6.svg" alt="Last push: anki-cards"></a>
 </p>
 
 <!--
@@ -62,9 +62,9 @@
     "last_commit_branch": "main",
     "last_commit_sha": "3e956bf",
     "last_commit_url": "https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392",
-    "current_streak": 0,
+    "current_streak": 1,
     "longest_streak": 12,
-    "contributions_1y": 480,
+    "contributions_1y": 483,
     "daily_contributions_30d": [
       1,
       0,
@@ -95,7 +95,7 @@
       0,
       0,
       0,
-      0
+      3
     ],
     "commits_last_7_days": 0,
     "open_issues": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-27 15:11 IST"
+  "updated": "2026-12-27 15:33 IST"
 }
 ```
 -->
