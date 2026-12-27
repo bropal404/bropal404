@@ -1,52 +1,35 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Dependencies
+node_modules/
 
-*.log
-/var
+# Site build output (Astro)
+dist/
+.astro/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-
-
-# production
-/build
-
-# misc
-.DS_Store
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-bootstrap/css/bootstrap-grid.css
-bootstrap/css/bootstrap-grid.min.css
-bootstrap/css/bootstrap-grid.css
-bootstrap/css/aos.css
-bootstrap/css/bootstrap-grid.css.map
-bootstrap/css/bootstrap-grid.min.css.map
-bootstrap/css/bootstrap-grid.min.css.map
-bootstrap/css/bootstrap-reboot.css.map
-bootstrap/css/bootstrap-reboot.css.map
-.gitignore
-
-.gitignore
-out copy/
+# README script: --test output
 test-out/
 
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Claude Code (local only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
