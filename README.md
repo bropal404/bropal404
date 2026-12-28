@@ -1,19 +1,19 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-95ec293748.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-882b4c70f6.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-f10bf3bb5e.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392"><img src="assets/card-push-8d3cb4b399.svg" alt="Last push: anki-cards"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-c8959ccc4a.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb"><img src="assets/card-push-764de574e7.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "biriyani time",
+  "status": "having a chai without sugar",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "28°C",
-    "condition": "Sunny",
-    "icon": "sun"
+    "temperature": "20°C",
+    "condition": "Clear",
+    "icon": "moon"
   },
   "github": {
     "top_languages": [
@@ -56,17 +56,16 @@
         "url": "https://github.com/bropal404/dip-project"
       }
     ],
-    "latest_active_repo": "anki-cards",
-    "last_commit": "2026-12-19T16:23:46Z",
-    "last_commit_message": "Minimal sky blue theme: outlines only, no rounded corners, ASCII-only UI, footer",
+    "latest_active_repo": "bropal404.github.io",
+    "last_commit": "2026-12-27T10:03:11Z",
+    "last_commit_message": "Deploy 78e96df from bropal404/bropal404",
     "last_commit_branch": "main",
-    "last_commit_sha": "3e956bf",
-    "last_commit_url": "https://github.com/bropal404/anki-cards/commit/3e956bf6fe2a0b54eb2435cee8b45ccb5f7c0ca75505ff3bd111f9543016c392",
+    "last_commit_sha": "3dff191",
+    "last_commit_url": "https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb",
     "current_streak": 0,
     "longest_streak": 12,
     "contributions_1y": 483,
     "daily_contributions_30d": [
-      0,
       0,
       8,
       5,
@@ -95,6 +94,7 @@
       0,
       0,
       3,
+      0,
       0
     ],
     "commits_last_7_days": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-28 14:22 IST"
+  "updated": "2026-12-29 01:08 IST"
 }
 ```
 -->
