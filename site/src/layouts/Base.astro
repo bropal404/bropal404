@@ -11,6 +11,7 @@ import '../styles/site.css';
 import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import title400 from '@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
+import Caterpillar from '../components/Caterpillar.astro';
 import Loader from '../components/Loader.astro';
 import Icon from '../components/Icon.astro';
 import Tabs from '../components/Tabs.astro';
@@ -116,6 +117,7 @@ const favicon =
     </main>
 
     <Footer />
+    <Caterpillar />
 
     <button type="button" class="to-top" aria-label="Scroll to top" hidden>
       <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -142,24 +144,32 @@ const favicon =
         copyEmail();
       };
 
-      // A page that takes a moment to arrive gets a live signal along the top.
-      let wire: HTMLElement | undefined;
-      let wireTimer = 0;
-      const unwire = () => {
-        clearTimeout(wireTimer);
-        wire?.remove();
-        wire = undefined;
+      // Between pages the caterpillar crawls by (components/Caterpillar.astro).
+      // Pages arrive almost at once, so it is given a moment to be seen; under
+      // reduced motion it only shows, still, when a page really is slow.
+      const CRAWL_MS = 900;
+      const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+      const hideCrawl = () => document.querySelectorAll('body > .crawl').forEach((el) => el.remove());
+      const showCrawl = () => {
+        hideCrawl();
+        const t = document.querySelector<HTMLTemplateElement>('#crawl');
+        if (t) document.body.append(t.content.cloneNode(true));
       };
-      document.addEventListener('astro:before-preparation', () => {
-        unwire();
-        wireTimer = window.setTimeout(() => {
-          wire = document.createElement('div');
-          wire.className = 'wire';
-          document.body.append(wire);
-        }, 150);
+      document.addEventListener('astro:before-preparation', (e) => {
+        const load = e.loader;
+        e.loader = async () => {
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const slow = setTimeout(showCrawl, 400);
+            await load();
+            clearTimeout(slow);
+            return;
+          }
+          showCrawl();
+          await Promise.all([load(), wait(CRAWL_MS)]);
+        };
       });
-      document.addEventListener('astro:after-preparation', unwire);
-      document.addEventListener('astro:page-load', unwire);
+      document.addEventListener('astro:page-load', hideCrawl);
+      addEventListener('pagehide', hideCrawl);
 
       document.addEventListener('astro:before-swap', (e) => {
         cleanupMotion();

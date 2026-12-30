@@ -1,0 +1,23 @@
+---
+// Loading screen between pages: the word "loading" crawls by as a caterpillar,
+// its green underline being the body. Kept in a <template>; the script in
+// layouts/Base.astro clones it on each page switch.
+---
+
+<template id="crawl">
+  <div class="crawl" aria-hidden="true">
+    <div class="cat">
+      {[...'loading'].map((c, i) => <span class="cat-seg" style={`--i:${i}`}>{c}</span>)}
+      <svg class="cat-head" style="--i:7" viewBox="0 0 60 70" focusable="false">
+        <path d="M22 26C20 14 14 8 8 7M36 25C38 13 44 7 51 8" />
+        <circle class="ink" cx="8" cy="7" r="3.5" /><circle class="ink" cx="51" cy="8" r="3.5" />
+        <path class="cat-face" d="M30 23C46 22 55 32 54 45C53 59 43 67 29 66C14 65 6 57 7 44C8 31 16 24 30 23Z" />
+        <circle class="ink" cx="26" cy="41" r="3.6" /><circle class="ink" cx="43" cy="41" r="3.6" />
+        <path d="M27 52C31 57 39 57 43 51" />
+      </svg>
+    </div>
+    <svg class="crawl-ground" viewBox="0 0 1200 12" preserveAspectRatio="none" focusable="false">
+      <path d="M0 6C150 2 260 10 420 6S700 3 840 7S1080 4 1200 6" />
+    </svg>
+  </div>
+</template>

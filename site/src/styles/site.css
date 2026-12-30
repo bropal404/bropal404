@@ -2087,25 +2087,109 @@ html[data-astro-transition='back']::view-transition-new(root) {
   }
 }
 
-/* Slow page load: a signal runs along the top edge until the page arrives. */
-.wire {
+/* Between pages: a sheet of paper with a caterpillar on it, spelling
+   "loading" (components/Caterpillar.astro). Each letter carries its piece of
+   green underline; a hump runs through them from tail to head. */
+.crawl {
+  --leaf: #6fb53d;
   position: fixed;
-  z-index: 50;
-  inset: 0 0 auto;
-  height: 22px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 22'%3E%3Cpath d='M0 12L10 9L18 14L27 8L36 13L45 10L53 15L60 3L67 19L74 5L82 14L92 10L101 13L110 8L120 14L130 9L140 13L150 10L160 12' fill='none' stroke='%23c8240f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 160px 22px repeat-x;
-  pointer-events: none;
-  animation: wire 700ms linear infinite;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  background: radial-gradient(rgb(22 21 19 / 0.09) 22%, transparent 24%) 0 0 / 16px 16px, var(--bg);
+  animation: crawl-in 240ms var(--ease-out) backwards;
 }
-@keyframes wire {
+.cat {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  color: var(--fg);
+  font: 400 clamp(52px, 8vw, 92px)/1 var(--font-chunk);
+  animation: cat-crawl 3200ms linear -640ms infinite;
+}
+.cat-seg {
+  position: relative;
+  padding: 0 0.05em 0.36em;
+}
+.cat-seg,
+.cat-head {
+  animation: cat-hump 480ms ease-in-out calc(var(--i) * -135ms) infinite alternate;
+}
+/* the underline */
+.cat-seg::after {
+  content: '';
+  position: absolute;
+  inset: auto -0.07em 0.09em;
+  height: 0.21em;
+  border-radius: 0.11em;
+  background: var(--leaf);
+}
+/* two little feet */
+.cat-seg::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 28%;
+  width: 44%;
+  height: 0.14em;
+  border: solid var(--fg);
+  border-width: 0 0.045em;
+}
+.cat-head {
+  width: 0.95em;
+  margin: 0 0 0.02em -0.08em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.cat-head .cat-face {
+  fill: var(--leaf);
+}
+.cat-head .ink {
+  fill: var(--fg);
+  stroke: none;
+}
+.crawl-ground {
+  width: 100%;
+  height: 12px;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat {
+    justify-self: center;
+  }
+}
+@keyframes crawl-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes cat-crawl {
+  from {
+    transform: translateX(-100%);
+  }
   to {
-    background-position-x: 160px;
+    transform: translateX(100vw);
+  }
+}
+@keyframes cat-hump {
+  30% {
+    transform: none;
+  }
+  to {
+    transform: translateY(-0.42em);
   }
 }
 
 /* ---------- Opener (components/Loader.astro) ----------
-   0-0.8s calm signal, 0.8-1.05s it jumps the limit, 1.0s sticker,
-   1.25s folders rush in, 1.8s they peel away. While html.loading is set the
+   Panels land at 0, 0.55, 0.9 and 1.25s; the pow fills the screen from 1.65s
+   and opens as a star-shaped hole from 2.05s. While html.loading is set the
    page's own intro is held on its first frame. */
 .loader {
   display: none;
@@ -2114,6 +2198,8 @@ html.loader-on {
   overflow: hidden;
 }
 html.loader-on .loader {
+  --cx: 50%;
+  --cy: 80%;
   position: fixed;
   z-index: 100;
   inset: 0;
@@ -2124,191 +2210,253 @@ html.loading body > :not(.loader),
 html.loading body > :not(.loader) :is(*, *::before, *::after) {
   animation-play-state: paused !important;
 }
-.loader-stage {
+.comic {
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--s-4);
+  grid-template: 'draw draw' 1fr 'fish roar' 1.1fr 'pow pow' 1.25fr / 1fr 1.15fr;
+  gap: 12px;
+  padding: 14px;
   background: var(--desk);
-  /* opacity, not visibility: it runs with the sheets even if the main thread is busy */
-  animation: loader-fade 1ms linear 1780ms forwards;
+  animation: loader-fade 1ms linear 2040ms forwards;
   will-change: opacity;
 }
-.loader-scope {
+.panel {
   position: relative;
-  width: max(100vw, 760px);
-  animation: loader-shake 260ms linear 1000ms;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 4px solid var(--fg);
+  border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px; /* a wobbly ruled frame */
+  background: radial-gradient(rgb(22 21 19 / 0.17) 26%, transparent 28%) 0 0 / 13px 13px, var(--pc);
+  animation: panel-in 300ms cubic-bezier(0.3, 1.7, 0.5, 1) var(--at) backwards;
 }
-.loader-scope > svg {
-  display: block;
-  width: 100%;
-  max-height: 52vh;
+.panel-draw {
+  --pc: var(--card);
+  --at: 0ms;
+  grid-area: draw;
+  background: var(--pc);
+  rotate: -0.6deg;
+}
+.panel-fish {
+  --pc: var(--proj);
+  --at: 550ms;
+  grid-area: fish;
+  rotate: 0.8deg;
+}
+.panel-roar {
+  --pc: var(--about);
+  --at: 900ms;
+  grid-area: roar;
+  rotate: -0.9deg;
+}
+.panel-pow {
+  --pc: var(--research);
+  --at: 1250ms;
+  grid-area: pow;
+  rotate: 0.5deg;
+}
+/* speed lines behind the loud panels */
+.panel-roar::before,
+.panel-pow::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.6) 0 5deg, transparent 5deg 15deg);
+  animation: comic-spin 1600ms linear infinite;
+}
+.panel > * {
+  position: relative;
+}
+.panel-draw svg {
+  width: min(86%, 620px);
+  max-height: 72%;
+  margin-top: 26px;
   overflow: visible;
 }
-.loader-scope path {
-  fill: none;
+.panel-draw path {
   stroke: var(--fg);
-  stroke-width: 5;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.loader-scope .loader-limit {
-  stroke: var(--line-2);
-  stroke-width: 3;
-  stroke-dasharray: 14 12;
-}
-.loader-calm,
-.loader-jump,
-.loader-ray {
+.panel-draw .comic-line {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 6;
   stroke-dasharray: 1 1.1;
-  stroke-dashoffset: 1.05;
+  animation: comic-draw 1000ms cubic-bezier(0.4, 0, 0.5, 1) 120ms backwards;
 }
-.loader-calm,
-.loader-jump {
-  opacity: 0; /* no stray dot from the round cap before it starts */
-}
-.loader-calm {
-  animation: loader-draw 800ms linear forwards;
-}
-.loader-scope .loader-jump {
-  stroke: var(--pen);
-  stroke-width: 7;
-  animation: loader-draw 320ms ease-out 800ms forwards;
-}
-.loader-scope .loader-ray {
-  stroke: var(--pen);
-  animation: loader-ray 420ms var(--ease-out) 960ms both;
-}
-.loader-pen {
-  fill: var(--fg);
+.comic-pencil {
+  offset-distance: 100%;
   offset-rotate: 0deg;
-  opacity: 0;
+  animation: comic-pencil 1000ms cubic-bezier(0.4, 0, 0.5, 1) 120ms backwards;
 }
-.loader-pen-calm {
-  animation: loader-pen 800ms linear;
-}
-.loader-pen-jump {
-  fill: var(--pen);
-  animation: loader-pen 320ms ease-out 800ms;
-}
-.loader-scope .loader-burst {
+.panel-draw .comic-caption {
   position: absolute;
-  top: 49%;
-  left: 61.6%;
-  width: clamp(140px, 17vw, 210px);
-  translate: -50% -50%;
-  animation: loader-pop 420ms cubic-bezier(0.3, 1.9, 0.5, 1) 980ms both;
-}
-.loader-burst svg {
-  fill: var(--marker);
-}
-.loader-burst b {
-  font-size: clamp(27px, 3.2vw, 40px);
-}
-.loader-burst small {
-  font-size: clamp(17px, 1.9vw, 24px);
-}
-.loader-note {
-  margin: 0;
+  top: 0;
+  left: 0;
+  padding: 7px 14px 8px;
+  border: solid var(--fg);
+  border-width: 0 3px 3px 0;
+  background: var(--time);
   color: var(--fg);
-  font: 400 clamp(26px, 2.6vw, 36px)/1 var(--font-hand);
-  animation: loader-gone 1ms linear 960ms forwards;
+  font: 400 clamp(20px, 2vw, 27px)/1 var(--font-hand);
 }
-.loader-note i {
-  animation: loader-blink 480ms steps(2, jump-none) infinite alternate;
+.comic .critter {
+  width: min(66%, 34vh);
 }
-.loader-note i:nth-child(2) {
-  animation-delay: 120ms;
+.comic .critter-fish {
+  margin-top: 34%;
+  animation: comic-swim 420ms var(--ease-out) 620ms backwards;
 }
-.loader-note i:nth-child(3) {
-  animation-delay: 240ms;
+.comic .critter-noise {
+  width: min(82%, 38vh);
+  animation: comic-rage 130ms linear 900ms infinite;
 }
-/* Same silhouette as the folders on the page, one screen tall. */
-.loader-sheet {
+.comic-bubble {
   position: absolute;
-  inset: 0 0 -2px;
-  background: var(--tc);
-  transform: translateY(calc(100% + 90px));
+  top: 9%;
+  left: 9%;
+  padding: 12px 20px 14px;
+  border: 3px solid var(--fg);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--fg);
+  font: 400 clamp(23px, 2.6vw, 36px)/1 var(--font-hand);
+  transform-origin: 70% 120%;
+  animation: comic-pop 260ms cubic-bezier(0.3, 1.9, 0.5, 1) 720ms backwards;
+}
+.comic-bubble::after {
+  content: '';
+  position: absolute;
+  right: 24%;
+  bottom: -14px;
+  width: 16px;
+  height: 16px;
+  border: solid var(--fg);
+  border-width: 0 3px 3px 0;
+  background: inherit;
+  transform: skewX(35deg);
+}
+.comic-sfx,
+.panel-pow .burst b {
+  color: var(--card);
+  font: 400 clamp(36px, 6vw, 84px)/1 var(--font-chunk);
+  -webkit-text-stroke: 0.17em var(--fg);
+  paint-order: stroke fill;
+}
+.panel .comic-sfx {
+  position: absolute;
+  right: 5%;
+  bottom: 7%;
+  rotate: -8deg;
+  animation: comic-pop 260ms cubic-bezier(0.3, 1.9, 0.5, 1) 1000ms backwards;
+}
+.panel-pow .burst {
+  width: min(92%, 46vh);
+  animation: comic-pop 340ms cubic-bezier(0.3, 1.9, 0.5, 1) 1300ms backwards;
+}
+.panel-pow .burst svg {
+  fill: var(--time);
+  stroke-width: 2;
+}
+.panel-pow .burst b {
+  color: var(--pen);
+  font-size: min(13vw, 9vh, 92px);
+  white-space: nowrap;
+}
+.pow,
+.iris {
+  position: absolute;
+  inset: 0;
+  background: var(--time);
+}
+.pow-ink,
+.iris-ink {
+  background: var(--fg);
+}
+.pow {
+  clip-path: var(--from);
   animation:
-    loader-in 400ms var(--ease-out) calc(1250ms + var(--i) * 65ms) forwards,
-    loader-out 460ms cubic-bezier(0.6, 0, 0.75, 0.2) calc(1800ms + var(--r) * 70ms) forwards;
+    pow-open 420ms cubic-bezier(0.6, 0, 0.9, 0.5) 1650ms forwards,
+    loader-fade 1ms linear 2060ms forwards;
 }
-.loader-sheet svg {
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: calc(4% + var(--i) * 11%);
-  width: min(46%, 400px);
-  height: 64px;
-  fill: var(--tc);
+.pow-yellow {
+  animation-delay: 1690ms, 2060ms;
 }
-.loader-sheet .marker {
-  position: absolute;
-  top: -44px;
-  left: calc(4% + var(--i) * 11% + min(9%, 72px));
-  color: var(--fg);
-  font-size: clamp(42px, 6vw, 60px);
+/* The hole: ink opens a beat after yellow, which leaves a thick outline. */
+.iris {
+  opacity: 0;
+  animation:
+    loader-show 1ms linear 2030ms forwards,
+    pow-open 640ms cubic-bezier(0.5, 0, 0.8, 0.4) 2090ms backwards;
 }
-@keyframes loader-draw {
-  from {
-    stroke-dashoffset: 1; /* in step with the pen */
-    opacity: 1;
+.iris-yellow {
+  animation-delay: 2030ms, 2050ms;
+}
+.iris {
+  clip-path: var(--to);
+}
+@media (min-width: 720px) and (min-aspect-ratio: 1) {
+  html.loader-on .loader {
+    --cx: 70%;
+    --cy: 74%;
   }
-  to {
-    opacity: 1;
-    stroke-dashoffset: 0;
+  .comic {
+    grid-template: 'draw draw fish' 1fr 'roar pow pow' 1.15fr / 1fr 0.45fr 1fr;
+    gap: 16px;
+    padding: 20px;
   }
-}
-@keyframes loader-pen {
-  from {
-    offset-distance: 0%;
-    opacity: 1;
-  }
-  to {
-    offset-distance: 100%;
-    opacity: 1;
+  .comic .critter-fish {
+    margin-top: 12%;
   }
 }
-@keyframes loader-ray {
-  from {
-    stroke-dashoffset: 1.05;
-  }
-  50% {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -1.05;
-  }
-}
-@keyframes loader-pop {
-  from {
-    scale: 0;
-    rotate: -60deg;
-  }
-}
-@keyframes loader-shake {
-  20% { translate: -9px 5px; }
-  40% { translate: 8px -6px; }
-  60% { translate: -6px -3px; }
-  80% { translate: 4px 3px; }
-}
-@keyframes loader-blink {
+@keyframes panel-in {
   from {
     opacity: 0;
+    scale: 0.7;
+    translate: 0 40px;
   }
 }
-@keyframes loader-in {
-  to {
-    transform: none;
-  }
-}
-@keyframes loader-out {
+@keyframes comic-draw {
   from {
-    transform: none;
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes comic-pencil {
+  from {
+    offset-distance: 0%;
+  }
+}
+@keyframes comic-swim {
+  from {
+    translate: -120% 20%;
+    rotate: -25deg;
+  }
+}
+@keyframes comic-rage {
+  0% { translate: -3px 2px; rotate: -2deg; }
+  50% { translate: 3px -2px; rotate: 2deg; }
+  100% { translate: -3px 2px; rotate: -2deg; }
+}
+@keyframes comic-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+@keyframes comic-spin {
+  to {
+    rotate: 45deg;
+  }
+}
+@keyframes pow-open {
+  from {
+    clip-path: var(--from);
   }
   to {
-    transform: translateY(calc(-100% - 10px));
+    clip-path: var(--to);
   }
 }
 @keyframes loader-fade {
@@ -2316,9 +2464,9 @@ html.loading body > :not(.loader) :is(*, *::before, *::after) {
     opacity: 0;
   }
 }
-@keyframes loader-gone {
+@keyframes loader-show {
   to {
-    visibility: hidden;
+    opacity: 1;
   }
 }
 
