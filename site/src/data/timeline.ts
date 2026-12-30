@@ -144,7 +144,7 @@ export const folders: Folder[] = [
     label: 'Work',
     fill: 'var(--work)',
     title: 'Work',
-    hint: 'Ixigo, SPCRC, clubs',
+    hint: 'SPCRC, Ixigo, open source and entrepreneurship',
     blurb: "An AI internship, research and a student portal at college, and ==the clubs and fests I've helped run==.",
     note: 'kept me busy',
     glyphs: ['suitcase', 'headphone', 'megaphone'],
