@@ -1,0 +1,78 @@
+---
+// First-visit opener on the home page: a noisy signal is watched until it
+// changes, then the folders rush past and the page is underneath. Runs once
+// per tab, any input skips it, and it never shows without JS or under reduced
+// motion (the head script in layouts/Base.astro decides). Timings: site.css.
+import { folders } from '../data/timeline';
+import Burst from './Burst.astro';
+
+// Seeded noise, so every build draws the same signal.
+let seed = 7;
+const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
+const CHANGE = 610;
+const walk = (from: number, to: number, y: number, amp: number) => {
+  const pts: string[] = [];
+  for (let x = from; x <= to; x += 13) pts.push(`${x} ${(y + noise() * amp).toFixed(1)}`);
+  return pts;
+};
+const before = walk(0, CHANGE, 215, 24);
+const after = walk(CHANGE + 14, 1000, 82, 24);
+const calm = `M${before.join('L')}`;
+const jump = `M${before.at(-1)}L${after.join('L')}`;
+const rays = Array.from({ length: 12 }, (_, i) => {
+  const a = (i * Math.PI) / 6 + 0.2;
+  const r = i % 2 ? 150 : 175;
+  return `M${(100 * Math.cos(a)).toFixed(1)} ${(100 * Math.sin(a)).toFixed(1)}L${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+});
+---
+
+<div class="loader" aria-hidden="true">
+  <div class="loader-stage">
+    <div class="loader-scope">
+      <svg viewBox="0 0 1000 300" focusable="false">
+        <path class="loader-limit" d="M0 148L1000 145" />
+        <path class="loader-calm" d={calm} pathLength="1" />
+        <path class="loader-jump" d={jump} pathLength="1" />
+        <circle class="loader-pen loader-pen-calm" r="9" style={`offset-path:path('${calm}')`} />
+        <circle class="loader-pen loader-pen-jump" r="9" style={`offset-path:path('${jump}')`} />
+        <g transform={`translate(${CHANGE + 6} 148)`}>
+          {rays.map((d) => <path class="loader-ray" d={d} pathLength="1" />)}
+        </g>
+      </svg>
+      <Burst big="change" small="detected!" class="loader-burst" />
+    </div>
+    <p class="loader-note">listening for a change<i>.</i><i>.</i><i>.</i></p>
+  </div>
+  {
+    folders.map((f, i) => (
+      <div class="loader-sheet" style={`--tc:${f.fill};--i:${i};--r:${folders.length - 1 - i}`}>
+        <svg viewBox="0 0 400 64" preserveAspectRatio="none" focusable="false">
+          <path d="M0 64C36 64 24 0 64 0H336C376 0 364 64 400 64Z" />
+        </svg>
+        <span class="marker">{f.label}</span>
+      </div>
+    ))
+  }
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const el = document.querySelector('.loader');
+    if (!el || !root.classList.contains('loader-on')) return;
+    const inputs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    const open = () => root.classList.remove('loading'); // lets the page's own intro start
+    const end = () => {
+      open();
+      root.classList.remove('loader-on');
+      el.remove();
+      inputs.forEach((t) => removeEventListener(t, skip));
+    };
+    const skip = () => {
+      open();
+      el.animate({ opacity: [1, 0] }, { duration: 180, fill: 'forwards' }).onfinish = end;
+    };
+    inputs.forEach((t) => addEventListener(t, skip, { passive: true }));
+    setTimeout(open, 2200);
+    setTimeout(end, 2620);
+  })();
+</script>

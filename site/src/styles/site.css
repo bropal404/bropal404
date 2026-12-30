@@ -2050,21 +2050,268 @@ html:not(.js) .earlier-body,
     navigation: auto;
   }
 }
+/* The next page is a sheet pulled up over this one; going back drops it again. */
+::view-transition {
+  background: var(--fg);
+}
 ::view-transition-old(root) {
-  animation: vt-fade-out 180ms var(--ease) both;
+  animation: vt-sink 520ms var(--ease) both;
 }
 ::view-transition-new(root) {
-  animation: vt-page-in var(--t-slow) var(--ease) both;
+  animation: vt-sheet-up 520ms var(--ease) both;
 }
-@keyframes vt-fade-out {
+html[data-astro-transition='back']::view-transition-old(root) {
+  z-index: 1;
+  animation: vt-sheet-up 420ms cubic-bezier(0.6, 0, 0.8, 0.3) reverse both;
+}
+html[data-astro-transition='back']::view-transition-new(root) {
+  animation: vt-sink 420ms var(--ease) reverse both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@keyframes vt-sink {
   to {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+}
+@keyframes vt-sheet-up {
+  from {
+    translate: 0 100%;
+    clip-path: inset(0 round 48px 48px 0 0);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+/* Slow page load: a signal runs along the top edge until the page arrives. */
+.wire {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 22'%3E%3Cpath d='M0 12L10 9L18 14L27 8L36 13L45 10L53 15L60 3L67 19L74 5L82 14L92 10L101 13L110 8L120 14L130 9L140 13L150 10L160 12' fill='none' stroke='%23c8240f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 160px 22px repeat-x;
+  pointer-events: none;
+  animation: wire 700ms linear infinite;
+}
+@keyframes wire {
+  to {
+    background-position-x: 160px;
+  }
+}
+
+/* ---------- Opener (components/Loader.astro) ----------
+   0-0.8s calm signal, 0.8-1.05s it jumps the limit, 1.0s sticker,
+   1.25s folders rush in, 1.8s they peel away. While html.loading is set the
+   page's own intro is held on its first frame. */
+.loader {
+  display: none;
+}
+html.loader-on {
+  overflow: hidden;
+}
+html.loader-on .loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+html.loading body > :not(.loader),
+html.loading body > :not(.loader) :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+.loader-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-4);
+  background: var(--desk);
+  animation: loader-gone 1ms linear 1780ms forwards;
+}
+.loader-scope {
+  position: relative;
+  width: max(100vw, 760px);
+  animation: loader-shake 260ms linear 1000ms;
+}
+.loader-scope > svg {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  overflow: visible;
+}
+.loader-scope path {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loader-scope .loader-limit {
+  stroke: var(--line-2);
+  stroke-width: 3;
+  stroke-dasharray: 14 12;
+}
+.loader-calm,
+.loader-jump,
+.loader-ray {
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1.05;
+}
+.loader-calm,
+.loader-jump {
+  opacity: 0; /* no stray dot from the round cap before it starts */
+}
+.loader-calm {
+  animation: loader-draw 800ms linear forwards;
+}
+.loader-scope .loader-jump {
+  stroke: var(--pen);
+  stroke-width: 7;
+  animation: loader-draw 320ms ease-out 800ms forwards;
+}
+.loader-scope .loader-ray {
+  stroke: var(--pen);
+  animation: loader-ray 420ms var(--ease-out) 960ms both;
+}
+.loader-pen {
+  fill: var(--fg);
+  offset-rotate: 0deg;
+  opacity: 0;
+}
+.loader-pen-calm {
+  animation: loader-pen 800ms linear;
+}
+.loader-pen-jump {
+  fill: var(--pen);
+  animation: loader-pen 320ms ease-out 800ms;
+}
+.loader-scope .loader-burst {
+  position: absolute;
+  top: 49%;
+  left: 61.6%;
+  width: clamp(140px, 17vw, 210px);
+  translate: -50% -50%;
+  animation: loader-pop 420ms cubic-bezier(0.3, 1.9, 0.5, 1) 980ms both;
+}
+.loader-burst svg {
+  fill: var(--marker);
+}
+.loader-burst b {
+  font-size: clamp(27px, 3.2vw, 40px);
+}
+.loader-burst small {
+  font-size: clamp(17px, 1.9vw, 24px);
+}
+.loader-note {
+  margin: 0;
+  color: var(--fg);
+  font: 400 clamp(26px, 2.6vw, 36px)/1 var(--font-hand);
+  animation: loader-gone 1ms linear 960ms forwards;
+}
+.loader-note i {
+  animation: loader-blink 480ms steps(2, jump-none) infinite alternate;
+}
+.loader-note i:nth-child(2) {
+  animation-delay: 120ms;
+}
+.loader-note i:nth-child(3) {
+  animation-delay: 240ms;
+}
+/* Same silhouette as the folders on the page, one screen tall. */
+.loader-sheet {
+  position: absolute;
+  inset: 0 0 -2px;
+  background: var(--tc);
+  transform: translateY(calc(100% + 90px));
+  animation:
+    loader-in 400ms var(--ease-out) calc(1250ms + var(--i) * 65ms) forwards,
+    loader-out 460ms cubic-bezier(0.6, 0, 0.75, 0.2) calc(1800ms + var(--r) * 70ms) forwards;
+}
+.loader-sheet svg {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(4% + var(--i) * 11%);
+  width: min(46%, 400px);
+  height: 64px;
+  fill: var(--tc);
+}
+.loader-sheet .marker {
+  position: absolute;
+  top: -44px;
+  left: calc(4% + var(--i) * 11% + min(9%, 72px));
+  color: var(--fg);
+  font-size: clamp(42px, 6vw, 60px);
+}
+@keyframes loader-draw {
+  from {
+    stroke-dashoffset: 1; /* in step with the pen */
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes loader-pen {
+  from {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+@keyframes loader-ray {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1.05;
+  }
+}
+@keyframes loader-pop {
+  from {
+    scale: 0;
+    rotate: -60deg;
+  }
+}
+@keyframes loader-shake {
+  20% { translate: -9px 5px; }
+  40% { translate: 8px -6px; }
+  60% { translate: -6px -3px; }
+  80% { translate: 4px 3px; }
+}
+@keyframes loader-blink {
+  from {
     opacity: 0;
   }
 }
-@keyframes vt-page-in {
+@keyframes loader-in {
+  to {
+    transform: none;
+  }
+}
+@keyframes loader-out {
   from {
-    opacity: 0;
-    translate: 0 24px;
+    transform: none;
+  }
+  to {
+    transform: translateY(calc(-100% - 10px));
+  }
+}
+@keyframes loader-gone {
+  to {
+    visibility: hidden;
   }
 }
 
