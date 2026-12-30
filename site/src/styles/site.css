@@ -2132,7 +2132,9 @@ html.loading body > :not(.loader) :is(*, *::before, *::after) {
   justify-items: center;
   gap: var(--s-4);
   background: var(--desk);
-  animation: loader-gone 1ms linear 1780ms forwards;
+  /* opacity, not visibility: it runs with the sheets even if the main thread is busy */
+  animation: loader-fade 1ms linear 1780ms forwards;
+  will-change: opacity;
 }
 .loader-scope {
   position: relative;
@@ -2307,6 +2309,11 @@ html.loading body > :not(.loader) :is(*, *::before, *::after) {
   }
   to {
     transform: translateY(calc(-100% - 10px));
+  }
+}
+@keyframes loader-fade {
+  to {
+    opacity: 0;
   }
 }
 @keyframes loader-gone {
