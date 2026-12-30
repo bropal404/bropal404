@@ -2,7 +2,7 @@
 <a href="https://bropal404.github.io"><img src="assets/card-head-882b4c70f6.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
 <a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-51d9cd410f.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb"><img src="assets/card-push-5ac3d3ba65.svg" alt="Last push: bropal404.github.io"></a>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb"><img src="assets/card-push-d460a19377.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
@@ -24,9 +24,9 @@
       "TypeScript"
     ],
     "language_share": {
-      "Jupyter Notebook": 87.0,
+      "Jupyter Notebook": 86.8,
       "Python": 6.9,
-      "HTML": 2.5,
+      "HTML": 2.7,
       "C": 1.2,
       "TypeScript": 0.7
     },
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-31 00:10 IST"
+  "updated": "2026-12-31 01:25 IST"
 }
 ```
 -->
