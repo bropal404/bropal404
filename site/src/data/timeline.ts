@@ -74,7 +74,7 @@ export const site = {
     'Gopal Kataria researches change-point detection at IIIT Hyderabad and builds speech and language models.',
   // Copy marks: [text](https://…) becomes a link, ==text== a highlighter stroke.
   intro:
-    "Hi! I'm Gopal, an ECE dual-degree student at [IIIT Hyderabad](https://www.iiit.ac.in/), interested in statistical signal processing, machine learning, and building intelligent systems.",
+    "Hi! I'm Gopal, an undergrad researcher at [SPCRC](https://spcrc.iiit.ac.in/), [IIIT Hyderabad](https://www.iiit.ac.in/). I work on [change-point detection](https://arxiv.org/abs/2610.14208). Previously, I was an AI research intern at [ixigo](https://www.ixigo.com/).",
   status: 'open to remote, part-time work', // handwritten on the home page
   about: [
     "At [SPCRC](https://spcrc.iiit.ac.in/), I study how to detect changes in communication signals when the underlying distributions are unknown. That led to a [research paper](https://arxiv.org/abs/2610.14208), and I'm now exploring a setup where we assume nothing about the system.",
