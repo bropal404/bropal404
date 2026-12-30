@@ -1,8 +1,8 @@
 <p>
 <a href="https://bropal404.github.io"><img src="assets/card-head-882b4c70f6.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-665723c243.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb"><img src="assets/card-push-f965a189e3.svg" alt="Last push: bropal404.github.io"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-51d9cd410f.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb"><img src="assets/card-push-5ac3d3ba65.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
@@ -64,7 +64,7 @@
     "last_commit_url": "https://github.com/bropal404/bropal404.github.io/commit/3dff19128316383079eef44f3f7e58199e384aeb",
     "current_streak": 0,
     "longest_streak": 12,
-    "contributions_1y": 488,
+    "contributions_1y": 489,
     "daily_contributions_30d": [
       5,
       1,
@@ -94,7 +94,7 @@
       3,
       0,
       0,
-      5,
+      6,
       0
     ],
     "commits_last_7_days": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-31 00:04 IST"
+  "updated": "2026-12-31 00:10 IST"
 }
 ```
 -->
