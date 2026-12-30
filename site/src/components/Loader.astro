@@ -1,0 +1,76 @@
+---
+// First-visit opener on the home page: a comic page doodles itself in, panel by
+// panel, then a KA-POW! bursts open onto the site. Runs once per tab, any input
+// skips it, and it never shows without JS or under reduced motion (the head
+// script in layouts/Base.astro decides). Timings: site.css.
+import Burst from './Burst.astro';
+import Critter from './Critter.astro';
+
+const doodle =
+  'M10 92C40 40 78 40 74 78C70 108 40 96 58 66C80 30 122 34 116 76C112 106 82 96 100 64C124 28 166 34 160 76C156 106 126 94 144 64C164 34 196 40 214 62C228 80 250 84 288 58';
+// Jagged star, as clip-path points around the burst (--cx, --cy).
+const star = (size: number) =>
+  Array.from({ length: 28 }, (_, i) => {
+    const a = (i * Math.PI) / 14 + 0.1;
+    const r = size * (i % 2 ? 0.68 : 1 + ((i * 7) % 5) * 0.04);
+    return `calc(var(--cx) + ${(r * Math.cos(a)).toFixed(1)}vmax) calc(var(--cy) + ${(r * Math.sin(a)).toFixed(1)}vmax)`;
+  });
+const blob = (size: number) => `polygon(${star(size).join(',')})`;
+const hole = (size: number) => {
+  const p = star(size);
+  return `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${[...p, p[0]].join(',')},0 0)`;
+};
+const layers = ['ink', 'yellow'];
+---
+
+<div class="loader" aria-hidden="true">
+  <div class="comic">
+    <div class="panel panel-draw">
+      <span class="comic-caption">Meanwhile, on the internet...</span>
+      <svg viewBox="0 0 345 130" focusable="false">
+        <path class="comic-line" d={doodle} pathLength="1" />
+        <g class="comic-pencil" style={`offset-path:path('${doodle}')`}>
+          <path d="M0 0L7 -17L17 -9Z" fill="var(--card)" />
+          <path d="M7 -17L43 -62L53 -54L17 -9Z" fill="var(--time)" />
+          <path d="M43 -62L49 -69Q56 -72 59 -62L53 -54Z" fill="var(--contact)" />
+          <path d="M0 0L2.5 -6L6 -3.2Z" fill="var(--fg)" />
+        </g>
+      </svg>
+    </div>
+    <div class="panel panel-fish">
+      <Critter name="fish" />
+      <span class="comic-bubble">uh-oh</span>
+    </div>
+    <div class="panel panel-roar">
+      <Critter name="noise" />
+      <span class="comic-sfx">RAWR!</span>
+    </div>
+    <div class="panel panel-pow">
+      <Burst big="KA-POW!" />
+    </div>
+  </div>
+  {layers.map((l) => <div class={`pow pow-${l}`} style={`--from:${blob(0)};--to:${blob(170)}`} />)}
+  {layers.map((l) => <div class={`iris iris-${l}`} style={`--from:${hole(0)};--to:${hole(170)}`} />)}
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const el = document.querySelector('.loader');
+    if (!el || !root.classList.contains('loader-on')) return;
+    const inputs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    const open = () => root.classList.remove('loading'); // lets the page's own intro start
+    const end = () => {
+      open();
+      root.classList.remove('loader-on');
+      el.remove();
+      inputs.forEach((t) => removeEventListener(t, skip));
+    };
+    const skip = () => {
+      open();
+      el.animate({ opacity: [1, 0] }, { duration: 180, fill: 'forwards' }).onfinish = end;
+    };
+    inputs.forEach((t) => addEventListener(t, skip, { passive: true }));
+    setTimeout(open, 2200);
+    setTimeout(end, 2750);
+  })();
+</script>

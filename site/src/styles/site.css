@@ -2050,21 +2050,423 @@ html:not(.js) .earlier-body,
     navigation: auto;
   }
 }
+/* The next page is a sheet pulled up over this one; going back drops it again. */
+::view-transition {
+  background: var(--fg);
+}
 ::view-transition-old(root) {
-  animation: vt-fade-out 180ms var(--ease) both;
+  animation: vt-sink 520ms var(--ease) both;
 }
 ::view-transition-new(root) {
-  animation: vt-page-in var(--t-slow) var(--ease) both;
+  animation: vt-sheet-up 520ms var(--ease) both;
 }
-@keyframes vt-fade-out {
+html[data-astro-transition='back']::view-transition-old(root) {
+  z-index: 1;
+  animation: vt-sheet-up 420ms cubic-bezier(0.6, 0, 0.8, 0.3) reverse both;
+}
+html[data-astro-transition='back']::view-transition-new(root) {
+  animation: vt-sink 420ms var(--ease) reverse both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@keyframes vt-sink {
+  to {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+}
+@keyframes vt-sheet-up {
+  from {
+    translate: 0 100%;
+    clip-path: inset(0 round 48px 48px 0 0);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+/* Between pages: a sheet of paper with a caterpillar on it, spelling
+   "loading" (components/Caterpillar.astro). Each letter carries its piece of
+   green underline; a hump runs through them from tail to head. */
+.crawl {
+  --leaf: #6fb53d;
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  background: radial-gradient(rgb(22 21 19 / 0.09) 22%, transparent 24%) 0 0 / 16px 16px, var(--bg);
+  animation: crawl-in 240ms var(--ease-out) backwards;
+}
+.cat {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  color: var(--fg);
+  font: 400 clamp(52px, 8vw, 92px)/1 var(--font-chunk);
+  animation: cat-crawl 3200ms linear -640ms infinite;
+}
+.cat-seg {
+  position: relative;
+  padding: 0 0.05em 0.36em;
+}
+.cat-seg,
+.cat-head {
+  animation: cat-hump 480ms ease-in-out calc(var(--i) * -135ms) infinite alternate;
+}
+/* the underline */
+.cat-seg::after {
+  content: '';
+  position: absolute;
+  inset: auto -0.07em 0.09em;
+  height: 0.21em;
+  border-radius: 0.11em;
+  background: var(--leaf);
+}
+/* two little feet */
+.cat-seg::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 28%;
+  width: 44%;
+  height: 0.14em;
+  border: solid var(--fg);
+  border-width: 0 0.045em;
+}
+.cat-head {
+  width: 0.95em;
+  margin: 0 0 0.02em -0.08em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.cat-head .cat-face {
+  fill: var(--leaf);
+}
+.cat-head .ink {
+  fill: var(--fg);
+  stroke: none;
+}
+.crawl-ground {
+  width: 100%;
+  height: 12px;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat {
+    justify-self: center;
+  }
+}
+@keyframes crawl-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes cat-crawl {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+@keyframes cat-hump {
+  30% {
+    transform: none;
+  }
+  to {
+    transform: translateY(-0.42em);
+  }
+}
+
+/* ---------- Opener (components/Loader.astro) ----------
+   Panels land at 0, 0.55, 0.9 and 1.25s; the pow fills the screen from 1.65s
+   and opens as a star-shaped hole from 2.05s. While html.loading is set the
+   page's own intro is held on its first frame. */
+.loader {
+  display: none;
+}
+html.loader-on {
+  overflow: hidden;
+}
+html.loader-on .loader {
+  --cx: 50%;
+  --cy: 80%;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+html.loading body > :not(.loader),
+html.loading body > :not(.loader) :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+.comic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 'draw draw' 1fr 'fish roar' 1.1fr 'pow pow' 1.25fr / 1fr 1.15fr;
+  gap: 12px;
+  padding: 14px;
+  background: var(--desk);
+  animation: loader-fade 1ms linear 2040ms forwards;
+  will-change: opacity;
+}
+.panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 4px solid var(--fg);
+  border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px; /* a wobbly ruled frame */
+  background: radial-gradient(rgb(22 21 19 / 0.17) 26%, transparent 28%) 0 0 / 13px 13px, var(--pc);
+  animation: panel-in 300ms cubic-bezier(0.3, 1.7, 0.5, 1) var(--at) backwards;
+}
+.panel-draw {
+  --pc: var(--card);
+  --at: 0ms;
+  grid-area: draw;
+  background: var(--pc);
+  rotate: -0.6deg;
+}
+.panel-fish {
+  --pc: var(--proj);
+  --at: 550ms;
+  grid-area: fish;
+  rotate: 0.8deg;
+}
+.panel-roar {
+  --pc: var(--about);
+  --at: 900ms;
+  grid-area: roar;
+  rotate: -0.9deg;
+}
+.panel-pow {
+  --pc: var(--research);
+  --at: 1250ms;
+  grid-area: pow;
+  rotate: 0.5deg;
+}
+/* speed lines behind the loud panels */
+.panel-roar::before,
+.panel-pow::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.6) 0 5deg, transparent 5deg 15deg);
+  animation: comic-spin 1600ms linear infinite;
+}
+.panel > * {
+  position: relative;
+}
+.panel-draw svg {
+  width: min(86%, 620px);
+  max-height: 72%;
+  margin-top: 26px;
+  overflow: visible;
+}
+.panel-draw path {
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel-draw .comic-line {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 6;
+  stroke-dasharray: 1 1.1;
+  animation: comic-draw 1000ms cubic-bezier(0.4, 0, 0.5, 1) 120ms backwards;
+}
+.comic-pencil {
+  offset-distance: 100%;
+  offset-rotate: 0deg;
+  animation: comic-pencil 1000ms cubic-bezier(0.4, 0, 0.5, 1) 120ms backwards;
+}
+.panel-draw .comic-caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 7px 14px 8px;
+  border: solid var(--fg);
+  border-width: 0 3px 3px 0;
+  background: var(--time);
+  color: var(--fg);
+  font: 400 clamp(20px, 2vw, 27px)/1 var(--font-hand);
+}
+.comic .critter {
+  width: min(66%, 34vh);
+}
+.comic .critter-fish {
+  margin-top: 34%;
+  animation: comic-swim 420ms var(--ease-out) 620ms backwards;
+}
+.comic .critter-noise {
+  width: min(82%, 38vh);
+  animation: comic-rage 130ms linear 900ms infinite;
+}
+.comic-bubble {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  padding: 12px 20px 14px;
+  border: 3px solid var(--fg);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--fg);
+  font: 400 clamp(23px, 2.6vw, 36px)/1 var(--font-hand);
+  transform-origin: 70% 120%;
+  animation: comic-pop 260ms cubic-bezier(0.3, 1.9, 0.5, 1) 720ms backwards;
+}
+.comic-bubble::after {
+  content: '';
+  position: absolute;
+  right: 24%;
+  bottom: -14px;
+  width: 16px;
+  height: 16px;
+  border: solid var(--fg);
+  border-width: 0 3px 3px 0;
+  background: inherit;
+  transform: skewX(35deg);
+}
+.comic-sfx,
+.panel-pow .burst b {
+  color: var(--card);
+  font: 400 clamp(36px, 6vw, 84px)/1 var(--font-chunk);
+  -webkit-text-stroke: 0.17em var(--fg);
+  paint-order: stroke fill;
+}
+.panel .comic-sfx {
+  position: absolute;
+  right: 5%;
+  bottom: 7%;
+  rotate: -8deg;
+  animation: comic-pop 260ms cubic-bezier(0.3, 1.9, 0.5, 1) 1000ms backwards;
+}
+.panel-pow .burst {
+  width: min(92%, 46vh);
+  animation: comic-pop 340ms cubic-bezier(0.3, 1.9, 0.5, 1) 1300ms backwards;
+}
+.panel-pow .burst svg {
+  fill: var(--time);
+  stroke-width: 2;
+}
+.panel-pow .burst b {
+  color: var(--pen);
+  font-size: min(13vw, 9vh, 92px);
+  white-space: nowrap;
+}
+.pow,
+.iris {
+  position: absolute;
+  inset: 0;
+  background: var(--time);
+}
+.pow-ink,
+.iris-ink {
+  background: var(--fg);
+}
+.pow {
+  clip-path: var(--from);
+  animation:
+    pow-open 420ms cubic-bezier(0.6, 0, 0.9, 0.5) 1650ms forwards,
+    loader-fade 1ms linear 2060ms forwards;
+}
+.pow-yellow {
+  animation-delay: 1690ms, 2060ms;
+}
+/* The hole: ink opens a beat after yellow, which leaves a thick outline. */
+.iris {
+  opacity: 0;
+  animation:
+    loader-show 1ms linear 2030ms forwards,
+    pow-open 640ms cubic-bezier(0.5, 0, 0.8, 0.4) 2090ms backwards;
+}
+.iris-yellow {
+  animation-delay: 2030ms, 2050ms;
+}
+.iris {
+  clip-path: var(--to);
+}
+@media (min-width: 720px) and (min-aspect-ratio: 1) {
+  html.loader-on .loader {
+    --cx: 70%;
+    --cy: 74%;
+  }
+  .comic {
+    grid-template: 'draw draw fish' 1fr 'roar pow pow' 1.15fr / 1fr 0.45fr 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+  .comic .critter-fish {
+    margin-top: 12%;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 40px;
+  }
+}
+@keyframes comic-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes comic-pencil {
+  from {
+    offset-distance: 0%;
+  }
+}
+@keyframes comic-swim {
+  from {
+    translate: -120% 20%;
+    rotate: -25deg;
+  }
+}
+@keyframes comic-rage {
+  0% { translate: -3px 2px; rotate: -2deg; }
+  50% { translate: 3px -2px; rotate: 2deg; }
+  100% { translate: -3px 2px; rotate: -2deg; }
+}
+@keyframes comic-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+@keyframes comic-spin {
+  to {
+    rotate: 45deg;
+  }
+}
+@keyframes pow-open {
+  from {
+    clip-path: var(--from);
+  }
+  to {
+    clip-path: var(--to);
+  }
+}
+@keyframes loader-fade {
   to {
     opacity: 0;
   }
 }
-@keyframes vt-page-in {
-  from {
-    opacity: 0;
-    translate: 0 24px;
+@keyframes loader-show {
+  to {
+    opacity: 1;
   }
 }
 
