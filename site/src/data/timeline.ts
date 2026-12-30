@@ -1,5 +1,6 @@
 // All site copy lives here. Edit years, text and links in this one file;
-// the graph layout, Timeline view and Classic view are all derived from it.
+// the folders on the home page, the section pages and the timeline graph all
+// derive from it.
 
 export type Lane = 'main' | 'research' | 'work' | 'projects' | 'school';
 export type Kind = 'commit' | 'merge' | 'note' | 'head';
@@ -8,7 +9,8 @@ export type Section = 'research' | 'ai-ml' | 'systems' | 'early' | 'experience';
 export type ArtKey =
   | 'changepoint'
   | 'bouncy' | 'covid' | 'bf' | 'gateway' | 'landrop' | 'forgetting'
-  | 'tts' | 'green' | 'lm' | 'codec' | 'rag' | 'osdg' | 'dfl';
+  | 'tts' | 'green' | 'lm' | 'codec' | 'rag' | 'osdg' | 'dfl'
+  | 'ecell' | 'shell' | 'swarm';
 
 export interface Link {
   label: string; // repo path or host, used as accessible context
@@ -16,7 +18,7 @@ export interface Link {
   kind?: 'Code' | 'Demo' | 'Paper' | 'Website'; // visible label on the timeline
 }
 
-/** A project as listed in the Classic view. */
+/** A project as listed on the Projects page. */
 export interface Project {
   name: string;
   href?: string;
@@ -37,14 +39,14 @@ export interface Entry {
   links?: Link[];
   art?: ArtKey; // SVG illustration shown under the entry
   commitMsg: string; // e.g. "feat: train a language model from scratch"
-  section?: Section; // where it appears in Classic
+  section?: Section; // which section page lists it
 
   // Optional extras
   heading?: string; // short title shown on the timeline
-  title?: string; // project name, used in Classic
-  lang?: string; // main language, used in Classic
-  summary?: string; // Classic one-liner
-  rank?: number; // order inside a Classic group (lower first)
+  title?: string; // project name, used on the section pages
+  lang?: string; // main language, used on the section pages
+  summary?: string; // one-liner for the section pages
+  rank?: number; // order inside a group (lower first)
   org?: string; // Experience heading, for `work` entries
   role?: string; // e.g. 'AI Research Intern', shown with the org
   period?: string; // e.g. 'May – Jul 2026', shown in Experience
@@ -54,14 +56,14 @@ export interface Entry {
   paper?: { authors: string[] }; // marks the highlighted paper merge
 }
 
-/** Lanes with their colour token and gutter column (left to right). `school`
+/** Lanes with their ink (lines, text), folder fill (panels) and gutter column (left to right). `school`
  *  (2019–2023) ends before `projects` starts (2024), so they share a column. */
-export const lanes: Record<Lane, { color: string; label: string; col: number }> = {
-  main: { color: 'var(--main)', label: 'main', col: 0 },
-  research: { color: 'var(--research)', label: 'research', col: 1 },
-  work: { color: 'var(--work)', label: 'work', col: 2 },
-  projects: { color: 'var(--proj)', label: 'projects', col: 3 },
-  school: { color: 'var(--school)', label: 'school', col: 3 },
+export const lanes: Record<Lane, { color: string; fill: string; label: string; col: number }> = {
+  main: { color: 'var(--main)', fill: 'var(--time)', label: 'main', col: 0 },
+  research: { color: 'var(--research-ink)', fill: 'var(--research)', label: 'research', col: 1 },
+  work: { color: 'var(--work-ink)', fill: 'var(--work)', label: 'work', col: 2 },
+  projects: { color: 'var(--proj-ink)', fill: 'var(--proj)', label: 'projects', col: 3 },
+  school: { color: 'var(--school)', fill: 'var(--time)', label: 'school', col: 3 },
 };
 /** Number of gutter columns. */
 export const laneCols = 4;
@@ -70,15 +72,10 @@ export const site = {
   name: 'Gopal Kataria',
   description:
     'Gopal Kataria researches change-point detection at IIIT Hyderabad and builds speech and language models.',
-  // Intro copy. [text](https://…) becomes a link. The first paragraph opens both views.
+  // Copy marks: [text](https://…) becomes a link, ==text== a highlighter stroke.
   intro:
     "Hi! I'm Gopal, an ECE dual-degree student at [IIIT Hyderabad](https://www.iiit.ac.in/), interested in statistical signal processing, machine learning, and building intelligent systems.",
-  // Second hero line, timeline only; `link` opens the Classic view.
-  heroGuide: {
-    before: "Here's a scrollable timeline of things I've done and built. Rather view it ",
-    link: 'section-wise',
-    after: '?',
-  },
+  status: 'open to remote, part-time work', // handwritten on the home page
   about: [
     "At [SPCRC](https://spcrc.iiit.ac.in/), I study how to detect changes in communication signals when the underlying distributions are unknown. That led to a [research paper](https://arxiv.org/abs/2610.14208), and I'm now exploring a setup where we assume nothing about the system.",
     'At [ixigo](https://www.ixigo.com/), I fine-tuned a Hindi/Hinglish speech model that begins speaking in around 140 ms.',
@@ -95,6 +92,74 @@ export const site = {
     email: 'gopal.kataria@research.iiit.ac.in',
   },
 };
+
+/** The folders: home page stack and the tabs on every other page, in order. */
+import type glyphs from '../lib/glyphs.json';
+export type GlyphName = keyof typeof glyphs;
+
+export type FolderKey = 'research' | 'projects' | 'work' | 'timeline' | 'about';
+export interface Folder {
+  key: FolderKey; // also the page's address
+  label: string;
+  fill: string; // folder colour token
+  title: string; // page heading
+  hint: string; // one line on the folder
+  blurb: string; // beside the page heading
+  note: string; // handwritten beside the heading
+  glyphs: [GlyphName, GlyphName, GlyphName]; // the first also marks the folder on phones
+}
+export const folders: Folder[] = [
+  {
+    key: 'about',
+    label: 'About',
+    fill: 'var(--about)',
+    title: 'About me',
+    hint: 'Who I am, and my CV',
+    blurb: 'Signals, speech, Linux, and ==far too much configuring==.',
+    note: 'hi!',
+    glyphs: ['waveRight', 'coffeeCup1', 'bug'],
+  },
+  {
+    key: 'timeline',
+    label: 'Timeline',
+    fill: 'var(--time)',
+    title: 'Timeline',
+    hint: 'All of it, as a git log',
+    blurb: "A scrollable timeline of things I've done and built, ==newest first==.",
+    note: 'since 2019',
+    glyphs: ['clock', 'shuffle', 'flag'],
+  },
+  {
+    key: 'research',
+    label: 'Research',
+    fill: 'var(--research)',
+    title: 'Research',
+    hint: 'Change-point detection, CUSUM',
+    blurb: 'Noticing when a signal changes, ==quickly and without false alarms==.',
+    note: 'spot the change',
+    glyphs: ['signal', 'unhide', 'target'],
+  },
+  {
+    key: 'work',
+    label: 'Work',
+    fill: 'var(--work)',
+    title: 'Work',
+    hint: 'Ixigo, SPCRC, clubs',
+    blurb: "An AI internship, research and a student portal at college, and ==the clubs and fests I've helped run==.",
+    note: 'kept me busy',
+    glyphs: ['suitcase', 'headphone', 'megaphone'],
+  },
+  {
+    key: 'projects',
+    label: 'Projects',
+    fill: 'var(--proj)',
+    title: 'Projects',
+    hint: 'Language models, codecs, a shell',
+    blurb: 'Language models, an image codec, file sharing and a shell, ==many of them from scratch==.',
+    note: 'built these',
+    glyphs: ['puzzle', 'chip', 'rocket'],
+  },
+];
 
 const gh = (repo: string): Link => ({
   label: `github/${repo}`,
@@ -167,12 +232,23 @@ export const entries: Entry[] = [
     commitMsg: 'docs: third year starts here',
   },
   {
+    id: 'spcrc',
+    heading: 'Research at SPCRC',
+    year: 2025,
+    lane: 'research',
+    kind: 'commit',
+    text: 'Started working with Dr. Arti Yardi on change-point detection for wireless signals.',
+    links: [{ label: 'spcrc.iiit.ac.in', href: 'https://spcrc.iiit.ac.in/', kind: 'Website' }],
+    commitMsg: 'feat(spcrc): start on change-point detection',
+  },
+  {
     id: 'dfl',
     heading: 'Flexible Learning portal',
     year: 2025,
     lane: 'work',
     kind: 'commit',
     text: "Built and ran the student portal for IIIT Hyderabad's Division of Flexible Learning: courses, fee payments and student services for 200+ students.",
+    links: [{ label: 'dfl.iiit.ac.in', href: 'https://dfl.iiit.ac.in/', kind: 'Website' }],
     commitMsg: 'feat(dfl): ship the student portal to production',
     art: 'dfl',
     org: 'Division of Flexible Learning, IIIT Hyderabad',
@@ -204,6 +280,7 @@ export const entries: Entry[] = [
     lane: 'work',
     kind: 'commit',
     text: 'Built the registrations gateway for Felicity, our college fest, on Azure — 11,000+ registrations through a 1,500% traffic spike.',
+    links: [{ label: 'felicity.iiit.ac.in', href: 'https://felicity.iiit.ac.in/', kind: 'Website' }],
     commitMsg: 'feat(felicity): registrations gateway on Azure',
     art: 'gateway',
     title: 'Felicity ticketing under a 1,500% surge',
@@ -224,6 +301,7 @@ export const entries: Entry[] = [
     text: "Headed events and operations at E-Cell, IIIT Hyderabad: a 10-member team running Megathon, Hyderabad's largest student-run hackathon, for 1,500+ participants.",
     links: [{ label: 'ecell.iiit.ac.in', href: 'https://ecell.iiit.ac.in/', kind: 'Website' }],
     commitMsg: 'feat(ecell): run Megathon for 1,500+ hackers',
+    art: 'ecell',
     org: 'E-Cell, IIIT Hyderabad',
     role: 'Head, Events & Operations',
     featured: true,
@@ -252,13 +330,13 @@ export const entries: Entry[] = [
     team: true,
     heading: 'Forgetting Harry Potter',
     year: 2026,
-    lane: 'research',
+    lane: 'projects',
     kind: 'commit',
     text: 'Made Llama 2 forget Harry Potter with sparse autoencoders: direct recall fell from 43% of test prompts to 11%, for a 3.7% rise in perplexity.',
     links: [gh('forgetting-harry-potter')],
     commitMsg: 'feat: make Llama forget Harry Potter with SAEs',
     art: 'forgetting',
-    section: 'research',
+    section: 'ai-ml',
     title: 'Forgetting Harry Potter',
     lang: 'Python',
     summary:
@@ -341,13 +419,13 @@ export const entries: Entry[] = [
     team: true,
     heading: "RAG that doesn't retrieve half the time",
     year: 2026,
-    lane: 'research',
+    lane: 'projects',
     kind: 'commit',
     text: "Gated RAG with sparse autoencoders: 31.5% accuracy against 31.9% when always retrieving, with half the retrievals.",
     links: [gh('lma-sae-rag-proj')],
     commitMsg: 'feat: gate RAG retrieval with SAE features',
     art: 'rag',
-    section: 'research',
+    section: 'ai-ml',
     title: "RAG that doesn't retrieve half the time",
     lang: 'Python',
     summary:
@@ -371,7 +449,7 @@ export const entries: Entry[] = [
   },
 ];
 
-/** Projects shown only in the Classic view (not on the timeline). */
+/** Projects shown only on the Projects page (not on the timeline). */
 export const extraProjects: Project[] = [
   {
     name: 'Dockerized AI agent swarm',
@@ -379,6 +457,7 @@ export const extraProjects: Project[] = [
     lang: 'Python',
     summary:
       'Agent workflow orchestration: a FastAPI control plane dispatches work to Docker workers that exchange artifacts over Kafka.',
+    art: 'swarm',
     section: 'systems',
   },
   {
@@ -386,11 +465,43 @@ export const extraProjects: Project[] = [
     href: 'https://github.com/bropal404/bropesh',
     lang: 'C',
     summary: 'A small Linux shell in C, written for the Operating Systems course.',
+    art: 'shell',
     section: 'systems',
   },
 ];
 
-/** Hackathons and contests, for the Classic view. */
+/** The Work page: sections and the jobs in them, in order. A string is the id of
+ *  an entry above; anything written out here is not on the timeline. */
+export interface Job {
+  org: string;
+  href?: string;
+  role?: string; // may contain [text](url) links
+  period?: string;
+  summary?: string;
+  art?: ArtKey;
+}
+export const workGroups: { label: string; glyph: GlyphName; jobs: (string | Job)[] }[] = [
+  { label: 'Corporate Majdoori', glyph: 'suitcase', jobs: ['ixigo-tts'] },
+  {
+    label: 'College Majdoori',
+    glyph: 'signal',
+    jobs: [
+      {
+        org: 'SPCRC, IIIT Hyderabad',
+        href: 'https://spcrc.iiit.ac.in/',
+        role: 'Undergraduate Researcher, working with [Dr. Arti Yardi](https://sites.google.com/view/artiyardi/home)',
+        period: 'May 2025 – Present',
+        summary:
+          'Working on sequential change-point detection for wireless signals: noticing when a transmitter changes what it is doing, with theoretical guarantees checked against simulations. It has led to a paper on PSK modulation switching.',
+        art: 'changepoint',
+      },
+      'dfl',
+    ],
+  },
+  { label: 'Clubs & Student Bodies', glyph: 'flag', jobs: ['osdg', 'felicity-gateway', 'ecell'] },
+];
+
+/** Hackathons and contests, for the Projects page. */
 export const awards: { result: string; event: string; note?: string }[] = [
   { result: '2nd', event: 'Megathon 2026', note: 'Lloyds problem statement' },
   { result: '20th', event: 'ANRF AISEHack', note: 'IBM theme, flood detection; 18th in pre-finals' },

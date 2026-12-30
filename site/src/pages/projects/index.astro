@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Burst from '../../components/Burst.astro';
+import Glyph from '../../components/Glyph.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { awards, site } from '../../data/timeline';
+import { projectGroups } from '../../lib/sections';
+---
+
+<Base page="projects" title={`Projects | ${site.name}`} description={`Projects by ${site.name}: Hindi and Nepali language models, a JPEG-style codec, LAN file sharing, a Linux shell and more.`}>
+  <PageHead page="projects" />
+  {
+    projectGroups.map((g) => (
+      <section>
+        <h2 class="group">{g.label} <Glyph name={g.section === 'systems' ? 'server' : 'bot'} /></h2>
+        <ul class="cards">
+          {g.items.map((p) => (
+            <ProjectCard
+              title={p.name}
+              href={p.href}
+              meta={p.lang}
+              summary={p.summary}
+              team={p.team}
+              art={p.art}
+              panel="var(--proj)"
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <h2 class="group">Hackathons <Glyph name="trophy" /></h2>
+  <ul class="awards">
+    {
+      awards.map((a) => (
+        <li data-reveal>
+          <Burst big={a.result} />
+          <div>
+            <h3>{a.event}</h3>
+            {a.note && <p>{a.note}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

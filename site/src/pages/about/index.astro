@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Faces from '../../components/Faces.astro';
+import PageHead from '../../components/PageHead.astro';
+import RichText from '../../components/RichText.astro';
+import { site } from '../../data/timeline';
+import { url } from '../../lib/url';
+---
+
+<Base page="about" title={`About | ${site.name}`}>
+  <PageHead page="about" />
+  <div class="about">
+    <figure class="polaroid taped">
+      <Faces label="Portrait of Gopal Kataria" />
+      <figcaption class="hand">{site.name}</figcaption>
+    </figure>
+    <div class="about-text">
+      <p class="lead"><RichText text={site.intro} /></p>
+      {site.about.map((line) => <p><RichText text={line} /></p>)}
+      <p><a class="btn" href={url(site.contact.cv)}>Read my CV <Arrow kind="to" /></a></p>
+    </div>
+  </div>
+</Base>

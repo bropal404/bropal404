@@ -1,0 +1,21 @@
+---
+// Top of a section page: big title with a brush underline, a handwritten
+// note and a short blurb. All copy comes from `folders` in the data file.
+import { folders, type FolderKey } from '../data/timeline';
+import Glyph from './Glyph.astro';
+import RichText from './RichText.astro';
+
+interface Props {
+  page: FolderKey;
+}
+const f = folders.find((x) => x.key === Astro.props.page)!;
+---
+
+<header class="page-head">
+  <h1 class="marker brush">{f.title}</h1>
+  <p class="scrawl" aria-hidden="true">
+    <span class="hand">{f.note}</span>
+    <span class="glyph-row">{f.glyphs.map((g) => <Glyph name={g} />)}</span>
+  </p>
+  <p class="blurb"><RichText text={f.blurb} /></p>
+</header>

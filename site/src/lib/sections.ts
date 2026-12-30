@@ -1,5 +1,5 @@
-// Derives the Classic view's sections from the same timeline data.
-import { entries, extraProjects, type Entry, type Project, type Section } from '../data/timeline';
+// Derives the section pages from the same timeline data.
+import { entries, extraProjects, workGroups, type Entry, type Job, type Project, type Section } from '../data/timeline';
 
 export interface Listed extends Project {
   id: string;
@@ -30,8 +30,8 @@ function projects(): Listed[] {
 
 export const projectGroups: { section: Section; label: string; items: Listed[] }[] = (
   [
-    ['ai-ml', 'projects/ai-ml'],
-    ['systems', 'projects/systems'],
+    ['ai-ml', 'AI and ML'],
+    ['systems', 'Systems'],
   ] as const
 ).map(([section, label]) => ({
   section,
@@ -44,16 +44,13 @@ export const projectGroups: { section: Section; label: string; items: Listed[] }
 /** The highlighted paper(s). */
 export const papers = entries.filter((e): e is Entry & { paper: NonNullable<Entry['paper']> } => !!e.paper);
 
-/** Other work on the research branch, newest first. */
-export const researchWork = entries.filter((e) => e.lane === 'research').reverse();
-
-/** Work-lane entries, in a hand-picked order (anything not listed goes last, newest first). */
-const experienceOrder = ['ixigo-tts', 'osdg', 'ecell', 'felicity-gateway', 'dfl'];
-const rank = (e: Entry) => {
-  const i = experienceOrder.indexOf(e.id);
-  return i === -1 ? experienceOrder.length : i;
-};
-export const experience = entries
-  .filter((e) => e.lane === 'work' && e.org)
-  .reverse()
-  .sort((a, b) => rank(a) - rank(b));
+/** Work page sections, with entry ids filled in from the timeline. */
+export const workSections = workGroups.map((g) => ({
+  ...g,
+  jobs: g.jobs.map((j): Job => {
+    if (typeof j !== 'string') return j;
+    const e = entries.find((x) => x.id === j);
+    if (!e?.org) throw new Error(`workGroups: no work entry called "${j}"`);
+    return { org: e.org, href: e.links?.[0]?.href, role: e.role, period: e.period, summary: e.summary, art: e.art };
+  }),
+}));

@@ -1,12 +1,14 @@
 ---
-// Renders copy with [text](url) links.
+// Renders copy with [text](url) links and ==highlighted== phrases.
 interface Props {
   text: string;
 }
-const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)]+\))/).map((t) => {
-  const m = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-  return m ? { t: m[1], href: m[2] } : { t };
+const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)]+\)|==[^=]+==)/).map((t) => {
+  const link = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  if (link) return { t: link[1], href: link[2] };
+  const mark = t.match(/^==(.+)==$/);
+  return mark ? { t: mark[1], mark: true } : { t };
 });
 ---
 
-{parts.map((p) => (p.href ? <a href={p.href}>{p.t}</a> : p.t))}
+{parts.map((p) => (p.href ? <a href={p.href}>{p.t}</a> : p.mark ? <mark>{p.t}</mark> : p.t))}

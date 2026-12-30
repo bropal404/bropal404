@@ -1,0 +1,17 @@
+---
+// Gopal's photo: two crops side by side in one sprite; hovering swaps
+// them once a second (CSS only). Drawn as a background rather than an <img>,
+// and /photos/ is disallowed in robots.txt, so image scrapers have less to find.
+import { url } from '../lib/url';
+
+interface Props {
+  label?: string; // leave out where the photo is decoration
+}
+const { label } = Astro.props;
+---
+
+<span
+  class="faces"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  style={`background-image:url(${url('photos/faces.webp')})`}></span>

@@ -1,0 +1,68 @@
+---
+import 'katex/dist/katex.min.css';
+import '@fontsource/ibm-plex-serif/latin-400.css'; // long reading
+import '@fontsource/ibm-plex-serif/latin-600.css';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Art from '../../components/Art.astro';
+import CusumFig from '../../components/CusumFig.astro';
+import CusumLab from '../../components/CusumLab.astro';
+import PageHead from '../../components/PageHead.astro';
+import RichText from '../../components/RichText.astro';
+import Tex from '../../components/Tex.astro';
+import { cusum } from '../../data/cusum';
+import { site } from '../../data/timeline';
+import { papers } from '../../lib/sections';
+---
+
+<Base page="research" title={`Research | ${site.name}`} description={`Research by ${site.name} on change-point detection for communication signals, with an illustrated derivation of the CUSUM procedure.`}>
+  <PageHead page="research" />
+  {
+    papers.map((p) => (
+      <article class="paper" data-reveal>
+        {p.art && <Art name={p.art} panel="var(--research)" />}
+        <div class="paper-text">
+          <h2>{p.text}</h2>
+          <div>
+            <p class="authors">{p.paper.authors.join(', ')}</p>
+            <p>{p.summary}</p>
+            {p.links?.map((l) => (
+              <a class="btn" href={l.href}>
+                {l.label} <Arrow />
+              </a>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))
+  }
+  <section class="explain" aria-labelledby="explain">
+    <h2 class="group" id="explain">{cusum.title}</h2>
+    <p class="intro-text"><Tex text={cusum.intro} /></p>
+    <ol class="steps">
+      {
+        cusum.steps.map((s, i) => (
+          <li class:list={{ 'has-lab': s.lab }}>
+            <div class="step-text">
+              <h3><span aria-hidden="true">{i + 1}.</span> {s.title}</h3>
+              {s.body.map((b) => ('eq' in b ? <Tex eq={b.eq} /> : <p><Tex text={b.text} /></p>))}
+            </div>
+            {s.fig && <CusumFig name={s.fig} label={s.alt!} caption={s.caption} />}
+            {s.lab && <CusumLab />}
+          </li>
+        ))
+      }
+    </ol>
+    <h3 class="refs-title">References</h3>
+    <ol class="refs">
+      {cusum.refs.map((r) => <li id={`ref-${r.id}`}><RichText text={r.text} /></li>)}
+    </ol>
+    <div class="doubt">
+      <p><RichText text={cusum.doubt} /></p>
+      <p>
+        {cusum.stillInDoubt}{' '}
+        <a href={`mailto:${site.contact.email}`} data-copy={site.contact.email}><span class="email-text" aria-live="polite">{site.contact.email}</span></a>
+      </p>
+    </div>
+  </section>
+</Base>

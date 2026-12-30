@@ -1,0 +1,46 @@
+---
+// Chunky marker creatures (and one shovel), decorative. Drawn for this site; the shared
+// #rough filter (layouts/Base.astro) gives them their crayon edge.
+interface Props {
+  name: 'noise' | 'fish' | 'totem' | 'skull' | 'shovel';
+}
+const { name } = Astro.props;
+---
+
+<svg class:list={['critter', `critter-${name}`]} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g filter="url(#rough)">
+    {name === 'noise' && (
+      <>
+        <path d="M50 6L58 22L74 10L74 28L94 28L82 44L96 56L78 60L84 80L66 74L56 94L46 76L28 88L28 68L8 66L20 50L6 36L26 34L26 14L42 24Z" />
+        <circle class="ink" cx="38" cy="44" r="6.5" /><circle class="ink" cx="63" cy="43" r="6.5" />
+        <path d="M34 61H67M41 56V67M50 56V67M59 56V67" />
+      </>
+    )}
+    {name === 'fish' && (
+      <>
+        <path d="M92 40C90 22 66 14 50 28C40 38 30 44 18 40L6 34L14 50L4 66L22 60C30 64 36 72 46 76L44 64C62 74 82 66 88 54L96 50L86 47Z" />
+        <circle class="ink" cx="72" cy="38" r="6" /><path d="M50 40C46 46 46 52 50 58" />
+      </>
+    )}
+    {name === 'totem' && (
+      <>
+        <path d="M50 4L78 40H64L62 96H38L36 40H22Z" /><path d="M50 18L56 32H44Z" />
+        <path d="M37 50L63 58L38 66L62 74L38 82L62 90M37 48H63" />
+      </>
+    )}
+    {name === 'shovel' && (
+      <>
+        <path d="M46 20H54V58H46Z" />
+        <path d="M28 2H72L61 25H39Z" />
+        <path d="M29 53L44 55H56L71 53C73 72 66 88 50 98C34 88 27 72 29 53Z" /><path d="M50 57V78" />
+      </>
+    )}
+    {name === 'skull' && (
+      <>
+        <path d="M32 8L62 6L86 24L94 50L84 72L70 78L68 94L34 95L31 79L14 70L6 46L14 22Z" />
+        <circle class="ink" cx="33" cy="44" r="10" /><circle class="ink" cx="66" cy="43" r="10" />
+        <path class="ink" d="M50 56L57 69H43Z" /><path d="M43 82V93M51 82V93M59 82V93" />
+      </>
+    )}
+  </g>
+</svg>

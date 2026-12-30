@@ -1,0 +1,102 @@
+---
+// Still figures for the CUSUM explainer, all drawn from the example in
+// lib/cusum.ts.
+import type { CusumFigName } from '../data/cusum';
+import { N, START, TAU, example, f1 as f, glr, normals } from '../lib/cusum';
+import Tex from './Tex.astro';
+
+interface Props {
+  name: CusumFigName;
+  label: string;
+  caption?: string;
+}
+const { name, label, caption } = Astro.props;
+const { x, llr, sum, cusum } = example();
+
+const X = (n: number) => f(24 + ((n - 1) * 432) / (N - 1)); // sample number to px
+const scale = (lo: number, hi: number, top: number, bottom: number) => (v: number) => f(bottom - ((v - lo) / (hi - lo)) * (bottom - top));
+const line = (ys: number[], y: (v: number) => number) => ys.map((v, i) => `${i ? 'L' : 'M'}${X(i + 1)} ${y(v)}`).join('');
+const change = X(TAU - 0.5);
+
+const yx = scale(-3.2, 4.2, 40, 240);
+const yl = scale(-4, 4, 36, 240);
+const low = sum.indexOf(Math.min(...sum));
+const yS = scale(sum[low], 0, 50, 214);
+const yW = scale(0, 22, 40, 232);
+const gain = glr(x);
+const best = gain.indexOf(Math.max(...gain));
+const yG = scale(0, gain[best] * 1.1, 40, 232);
+
+// received symbols: phases of QPSK and BPSK as in the paper, plus noise
+const z = normals(7);
+const cloud = (phases: number, cx: number) =>
+  Array.from({ length: 96 }, (_, i) => {
+    const a = (2 * Math.PI * (i % phases)) / phases;
+    return [f(cx + 62 * (Math.cos(a) + 0.17 * z())), f(134 - 62 * (Math.sin(a) + 0.17 * z()))];
+  });
+---
+
+<figure class="fig">
+  <svg viewBox="0 0 480 260" role="img" aria-label={label}>
+    {name !== 'psk' && (
+      <>
+        <path class="pen" d={`M${change} 34V246`} />
+        <text class="m" x={change + 7} y="28">τ</text>
+      </>
+    )}
+    {name === 'signal' && (
+      <>
+        <path class="faint" d={line(x, yx)} />
+        {x.map((v, i) => <circle class="dot" cx={X(i + 1)} cy={yx(v)} r="2.4" />)}
+        <path class="thick" d={`M${X(1)} ${yx(0)}H${change}M${change} ${yx(START.mu)}H${X(N)}`} />
+        <text x="24" y="28">mean 0</text>
+        <text x="456" y="28" text-anchor="end">mean 1</text>
+      </>
+    )}
+    {name === 'scores' && (
+      <>
+        {llr.map((v, i) => <path class={v > 0 ? 'bar up' : 'bar'} d={`M${X(i + 1)} ${yl(0)}V${yl(v)}`} />)}
+        <path d={`M24 ${yl(0)}H456`} />
+        <text x="24" y="28">favours new</text>
+        <text x="24" y="250">favours old</text>
+      </>
+    )}
+    {name === 'sum' && (
+      <>
+        <path d={`M24 ${yS(0)}H456`} class="guide" />
+        <text x="456" y={yS(0) - 10} text-anchor="end">0</text>
+        <path class="thick" d={line(sum, yS)} />
+        <circle class="pen-dot" cx={X(low + 1)} cy={yS(sum[low])} r="6" />
+        <text x={X(low + 1) - 12} y="244" text-anchor="end">minimum</text>
+      </>
+    )}
+    {name === 'reset' && (
+      <>
+        <path d={`M24 ${yW(0)}H456`} />
+        <path class="thick" d={line(cusum, yW)} />
+        <text x="40" y="160">keeps resetting to 0</text>
+      </>
+    )}
+    {name === 'glr' && (
+      <>
+        <path d={`M24 ${yG(0)}H456`} />
+        <path class="thick" d={line(gain, yG)} />
+        <circle class="pen-dot" cx={X(best + 1)} cy={yG(gain[best])} r="6" />
+        <text x={X(best + 1) - 12} y={yG(gain[best]) + 4} text-anchor="end">best split</text>
+      </>
+    )}
+    {name === 'psk' && (
+      <>
+        {[[4, 118, 'QPSK'], [2, 362, 'BPSK']].map(([m, cx, t]) => (
+          <>
+            <path class="guide" d={`M${+cx - 96} 134H${+cx + 96}M${cx} 40V228`} />
+            {cloud(+m, +cx).map(([a, b]) => <circle class="dot" cx={a} cy={b} r="2.8" />)}
+            <text x={cx} y="26" text-anchor="middle">{t}</text>
+          </>
+        ))}
+        <path class="pen" d="M224 134H256M248 126L256 134L248 142" />
+      </>
+    )}
+  </svg>
+  {caption && <figcaption><Tex text={caption} /></figcaption>}
+</figure>

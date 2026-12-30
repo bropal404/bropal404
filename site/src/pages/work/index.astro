@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Glyph from '../../components/Glyph.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../data/timeline';
+import { workSections } from '../../lib/sections';
+---
+
+<Base page="work" title={`Work | ${site.name}`} description={`Where ${site.name} has worked: AI research at Ixigo, SPCRC and DFL at IIIT Hyderabad, and student clubs.`}>
+  <PageHead page="work" />
+  {
+    workSections.map((g) => (
+      <section>
+        <h2 class="group">{g.label} <Glyph name={g.glyph} /></h2>
+        <ul class="cards rows">
+          {g.jobs.map((j) => (
+            <ProjectCard
+              wide
+              title={j.org}
+              href={j.href}
+              role={j.role}
+              meta={j.period}
+              summary={j.summary}
+              art={j.art}
+              panel="var(--work)"
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

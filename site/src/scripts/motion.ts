@@ -1,15 +1,12 @@
-// Scroll reveals (Classic sections/rows, Timeline entries/tags) and tooltip dismissal.
+// Scroll reveals (cards, rows, Timeline entries/tags), drawings and tooltip dismissal.
 // CSS only hides [data-reveal] under html.js and prefers-reduced-motion: no-preference.
 
-import { createScrambler } from './view';
 import { setupLoop, stopLoops, syncLoop } from './art-loops';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let activeObserver: IntersectionObserver | undefined;
 let globalsBound = false;
 let artObserver: IntersectionObserver | undefined;
-let labelObserver: IntersectionObserver | undefined;
-const scrambler = createScrambler();
 
 /** Illustrations only run their idle loops while on screen (data-live). */
 function liveArt(root: ParentNode) {
@@ -117,23 +114,6 @@ function drawArt(root: ParentNode) {
   arts.forEach((a) => drawObserver?.observe(a));
 }
 
-/** Path-style labels (aria-hidden) decode once as they scroll in. */
-function scrambleLabels(root: ParentNode) {
-  if (reduced() || !('IntersectionObserver' in window)) return;
-  labelObserver = new IntersectionObserver(
-    (seen) => {
-      for (const e of seen) {
-        if (!e.isIntersecting) continue;
-        const el = e.target as HTMLElement;
-        labelObserver?.unobserve(el);
-        scrambler.run(el, el.textContent ?? '', 420);
-      }
-    },
-    { threshold: 1 },
-  );
-  root.querySelectorAll('.sec-label[aria-hidden], .foot-label').forEach((el) => labelObserver?.observe(el));
-}
-
 /** Mark [data-reveal] elements with .in as they scroll into view. */
 export function reveal(root: ParentNode = document, instantInView = false) {
   const els = [...root.querySelectorAll<HTMLElement>('[data-reveal]:not(.in)')];
@@ -180,14 +160,10 @@ function dismissibleTips() {
   document.addEventListener('mouseout', reset);
 }
 
-/** Fallback for the header hairline where scroll-driven animations are missing. */
-const syncScrolled = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
-
 function bindGlobals() {
   if (globalsBound) return;
   globalsBound = true;
   dismissibleTips();
-  addEventListener('scroll', syncScrolled, { passive: true });
 }
 
 export function cleanupMotion() {
@@ -200,17 +176,12 @@ export function cleanupMotion() {
   stopLoops();
   drawObserver = undefined;
   artObserver = undefined;
-  labelObserver?.disconnect();
-  labelObserver = undefined;
-  scrambler.cancelAll();
 }
 
 export function initMotion(instantInView = false) {
   cleanupMotion();
   bindGlobals();
-  syncScrolled();
   reveal(document, instantInView);
   liveArt(document);
   drawArt(document);
-  scrambleLabels(document);
 }

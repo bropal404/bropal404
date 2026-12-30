@@ -1,7 +1,7 @@
 ---
-// Timeline view (default): the story as a git log --graph, newest first.
+// Timeline: the story as a git log --graph, newest first.
 import Base from '../../layouts/Base.astro';
-import Hero from '../../components/Hero.astro';
+import PageHead from '../../components/PageHead.astro';
 import GitGraph from '../../components/GitGraph.astro';
 import YearGroup from '../../components/YearGroup.astro';
 import { site } from '../../data/timeline';
@@ -28,8 +28,8 @@ const earlierCount = earlier.reduce((n, g) => n + g.rows.length, 0);
 ---
 
 <Base page="timeline" title={`Timeline | ${site.name}`} description={`Research, internships and projects by ${site.name}, newest first, from a first browser game in 2019 to a change-point detection paper in 2026.`}>
+  <PageHead page="timeline" />
   <div id="timeline">
-    <Hero />
     <div class="log">
       {recent.map((g) => <YearGroup tag={g.tag} rows={g.rows} />)}
       {

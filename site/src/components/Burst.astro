@@ -1,0 +1,21 @@
+---
+// A starburst sticker with one or two short lines of text.
+interface Props {
+  big: string;
+  small?: string;
+  class?: string;
+}
+const { big, small, class: cls } = Astro.props;
+const n = 16;
+const points = Array.from({ length: n * 2 }, (_, i) => {
+  const r = i % 2 ? 42 : 49;
+  const a = (i * Math.PI) / n;
+  return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+---
+
+<span class:list={['burst', cls]}>
+  <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points={points} /></svg>
+  <b>{big}</b>
+  {small && <small>{small}</small>}
+</span>

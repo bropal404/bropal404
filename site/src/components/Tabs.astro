@@ -1,0 +1,30 @@
+---
+// Folder tabs across the top of every page except home: plain links, the
+// current one is paper-coloured so it joins the page below it.
+import { folders } from '../data/timeline';
+import { url } from '../lib/url';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+---
+
+<nav class="tabs" aria-label="Pages">
+  <ul>
+    {
+      folders.map((f) => (
+        <li>
+          <a
+            class="tab"
+            href={url(`${f.key}/`)}
+            style={`--tc:${f.fill}`}
+            aria-current={f.key === current ? 'page' : undefined}
+          >
+            {f.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -20,6 +20,7 @@ const tipId = `tip-${entry.id}`;
 const shape = paper ? 'paper' : entry.featured ? 'featured' : kind;
 // Merge nodes take the color of the branch they pull in.
 const color = lanes[entry.mergeFrom ?? entry.lane].color;
+const fill = lanes[entry.mergeFrom ?? entry.lane].fill;
 const title = entry.heading ?? (entry.featured ? (entry.org ?? entry.title) : paper ? entry.text : entry.title);
 const kicker = paper ? 'merged: research' : entry.featured ? [entry.role, entry.period].filter(Boolean).join(' · ') : entry.team ? 'Team project' : undefined;
 const showArt = thumbs && !!entry.art;
@@ -87,7 +88,7 @@ const showArt = thumbs && !!entry.art;
     {
       showArt && (
         <div class="art-slot">
-          <Art name={entry.art!} accent={color} />
+          <Art name={entry.art!} panel={fill} />
         </div>
       )
     }

@@ -103,7 +103,7 @@ export function cellStripes(i: number) {
 }
 
 /* ---------- green: KNN over a leaf scatter ---------- */
-export const LEAF_COLORS = ['#8fae6f', '#cf9a5c', '#c46e62']; // muted green, orange, red
+export const LEAF_COLORS = ['#2f7d32', '#f08a24', '#d3301f']; // green, orange, red
 export const LEAF = 'M-3.4 0Q0 -2.8 3.4 0Q0 2.8 -3.4 0Z';
 const halton = (i: number, b: number) => {
   let fr = 1,

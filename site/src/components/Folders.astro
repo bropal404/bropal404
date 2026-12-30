@@ -1,0 +1,57 @@
+---
+// Home page: the stack of folders. Each is one link; the next folder covers
+// the lower part of the one before it. Whatever is tucked in is decoration.
+import { folders } from '../data/timeline';
+import { url } from '../lib/url';
+import Art from './Art.astro';
+import Burst from './Burst.astro';
+import Faces from './Faces.astro';
+import Critter from './Critter.astro';
+import Doodle from './Doodle.astro';
+import Glyph from './Glyph.astro';
+---
+
+<nav aria-label="Pages">
+  <ol class="folders">
+    {
+      folders.map((f) => (
+        <li>
+          <a class="folder" href={url(`${f.key}/`)} style={`--tc:${f.fill}`}>
+            <span class="folder-tab tab" />
+            <span class="folder-body" />
+            <span class="folder-text">
+              <span class="folder-label marker">{f.label}</span>
+              <span class="folder-hint">{f.hint}</span>
+            </span>
+            <Glyph name={f.glyphs[0]} class="folder-glyph" />
+            <span class="folder-extra" aria-hidden="true">
+              {f.key === 'research' && (
+                <span class="slip">
+                  <Doodle name="clip" />
+                  <Art name="changepoint" panel="var(--card)" />
+                </span>
+              )}
+              {f.key === 'projects' && (
+                <span class="slip taped">
+                  <Art name="codec" panel="var(--card)" />
+                </span>
+              )}
+              {f.key === 'work' && (
+                <>
+                  <Critter name="shovel" />
+                  <Burst big="140 ms" small="first audio" />
+                </>
+              )}
+              {f.key === 'timeline' && <Doodle name="branch" />}
+              {f.key === 'about' && (
+                <span class="polaroid taped">
+                  <Faces />
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

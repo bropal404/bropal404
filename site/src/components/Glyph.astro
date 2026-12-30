@@ -1,0 +1,18 @@
+---
+// Hand-inked pictograms, decorative. The paths in lib/glyphs.json come from
+// Doodle Icons by Khushmeen Sidhu (khushmeen.gumroad.com/l/doodleicons):
+// free for personal and commercial use, no attribution needed.
+import glyphs from '../lib/glyphs.json';
+
+interface Props {
+  name: keyof typeof glyphs;
+  class?: string;
+}
+const { name, class: cls } = Astro.props;
+const g = glyphs[name];
+const rule = (g.rule ?? undefined) as 'evenodd' | undefined;
+---
+
+<svg class:list={['glyph', cls]} viewBox={g.box} fill="currentColor" aria-hidden="true" focusable="false">
+  {g.d.map((d) => <path d={d} fill-rule={rule} />)}
+</svg>

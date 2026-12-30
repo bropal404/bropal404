@@ -1,16 +1,14 @@
 ---
-// Inline SVG illustrations, one per commit, drawn in the style of the SAE
-// unlearning panel: thin 1.5px grey strokes on the --bg-2 panel (the panel is
-// the element's CSS background), no clip-art fills, 16:9.
+// Inline SVG illustrations, one per commit: thin 1.5px ink strokes on a flat
+// panel in the commit's folder colour (the element's CSS background), 16:9.
 //
-// Colour: each drawing has ONE element in the commit's lane colour (--a),
-// EXCEPT these deliberate exceptions, where colour carries the story:
-//   - green:      leaves are muted green / orange / red, because the KNN
-//                 classes ARE colours (the query leaf takes the majority one).
+// Colour: each drawing has ONE element in red pen (--a), EXCEPT:
+//   - green:      leaves are green / orange / red, because the KNN classes ARE
+//                 colours (the query leaf takes the majority one).
 //   - forgetting: the ablated "Potter" features and the changed letters of
 //                 "Perry Hotter" are red, to show what unlearning removed.
-//   - osdg:       a blue teacher and green students, to tell mentor from
-//                 mentees at thumbnail size.
+//   - osdg:       a red teacher and ink students, to tell mentor from mentees
+//                 at thumbnail size.
 // Text: no <text> elements, except in lm (Devanagari output) and forgetting
 // (the model's output). Both are aria-hidden; the svg's aria-label describes
 // them. rag's caption is drawn with stroked letter paths instead.
@@ -44,9 +42,9 @@ import {
 
 interface Props {
   name: ArtKey;
-  accent: string; // a lane colour token, e.g. 'var(--research)'
+  panel: string; // a folder colour token, e.g. 'var(--research)'
 }
-const { name, accent } = Astro.props;
+const { name, panel } = Astro.props;
 
 const labels: Record<ArtKey, string> = {
   changepoint:
@@ -65,6 +63,9 @@ const labels: Record<ArtKey, string> = {
   bouncy: 'A ball bouncing along a dashed path',
   covid: 'A checkers board, a heart and a calendar',
   bf: 'A tape of memory cells with the head on one cell',
+  ecell: 'A megaphone calling out over a row of heads',
+  shell: 'A terminal window with a prompt and a pipe between two commands',
+  swarm: 'A control box sending work to three containers that share one log',
 };
 
 // changepoint: still frame = the moment of detection.
@@ -107,7 +108,7 @@ const students = [58, 80, 102, 124];
   height="360"
   role="img"
   aria-label={labels[name]}
-  style={`--a:${accent}`}
+  style={`--panel:${panel}`}
   fill="none"
   stroke="var(--fg-3)"
   stroke-width="1.5"
@@ -460,6 +461,46 @@ const students = [58, 80, 102, 124];
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <rect x={19 + 18 * i} y="50" width="14" height="14" rx="2" stroke={i === 3 ? 'var(--a)' : undefined} />
         ))}
+      </g>
+    )
+  }
+
+  {
+    name === 'ecell' && (
+      <g>
+        <path d="M58 30L98 14V54L58 40Z" />
+        <path d="M58 30H50Q46 30 46 35Q46 40 50 40H58M54 40L58 54H65L62 41.5" />
+        <path d="M106 24L118 18M108 34H122M106 44L118 50" stroke="var(--a)" />
+        {[34, 52, 70, 88, 106, 124].map((x) => (
+          <path d={`M${x - 6} 84Q${x - 6} 76 ${x} 76Q${x + 6} 76 ${x + 6} 84M${x - 3} 70a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`} />
+        ))}
+      </g>
+    )
+  }
+
+  {
+    name === 'shell' && (
+      <g>
+        <rect x="34" y="14" width="92" height="62" rx="4" />
+        <path d="M34 25H126M40 19.5H40.1M45 19.5H45.1M50 19.5H50.1" />
+        <path d="M42 34L47 38L42 42M53 38H68M82 38H102M42 52H74M42 59H64" />
+        <path d="M75 33V43" stroke="var(--a)" />
+        <path d="M42 66L47 70L42 74" transform="translate(0 -2)" />
+      </g>
+    )
+  }
+
+  {
+    name === 'swarm' && (
+      <g>
+        <rect x="14" y="33" width="26" height="24" rx="3" />
+        <path d="M20 41H34M20 48H29" />
+        <path d="M40 45H60M50 45V20H60M50 45V70H60" />
+        {[20, 45, 70].map((y) => (
+          <path d={`M60 ${y - 8}H86V${y + 8}H60ZM67 ${y - 4}V${y + 4}M73 ${y - 4}V${y + 4}M79 ${y - 4}V${y + 4}`} />
+        ))}
+        <path d="M86 20H110M86 45H110M86 70H110" stroke-dasharray="2 3" />
+        <path d="M110 12H124V78H110ZM110 23H124M110 34H124M110 45H124M110 56H124M110 67H124" stroke="var(--a)" />
       </g>
     )
   }

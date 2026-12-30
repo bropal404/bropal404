@@ -1,0 +1,36 @@
+---
+// A drawing on a coloured panel, with the title, tag and summary under it
+// (or beside it, for `wide` cards on larger screens).
+import Arrow from './Arrow.astro';
+import Art from './Art.astro';
+import RichText from './RichText.astro';
+import { strikeParts } from '../lib/strike';
+import type { ArtKey } from '../data/timeline';
+
+interface Props {
+  title: string;
+  href?: string;
+  role?: string; // Work: shown under the title; may contain links
+  meta?: string; // language or period
+  summary?: string;
+  team?: boolean;
+  art?: ArtKey;
+  panel: string; // folder colour token
+  wide?: boolean;
+}
+const { title, href, role, meta, summary, team, art, panel, wide } = Astro.props;
+const tag = [team && 'Team project', meta].filter(Boolean).join(' · ');
+---
+
+<li class:list={['card', { wide }]} data-reveal>
+  <div class="card-text">
+    <div class="card-head">
+      <h3 class="card-title">{href ? <a href={href}>{title}<Arrow /></a> : title}</h3>
+      {tag && <span class="card-meta">{tag}</span>}
+    </div>
+    {role && <p class="role"><RichText text={role} /></p>}
+    {summary && <p>{strikeParts(summary).map((p) => (p.s ? <s>{p.t}</s> : p.t))}</p>}
+    <slot />
+  </div>
+  {art && <div class="card-art"><Art name={art} panel={panel} /></div>}
+</li>

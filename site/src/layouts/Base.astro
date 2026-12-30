@@ -1,25 +1,25 @@
 ---
-// IBM Plex, latin only, just the weights in use (fontsource sets font-display: swap).
+// IBM Plex for reading, three hand-drawn faces for everything loud, latin only, just the weights in use (fontsource sets font-display: swap).
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import '@fontsource/ibm-plex-serif/latin-400-italic.css';
+import '@fontsource/yesteryear/latin-400.css'; // name, page titles
+import '@fontsource/delicious-handrawn/latin-400.css'; // card titles, notes
+import '@fontsource/darumadrop-one/latin-400.css'; // tabs, buttons, stickers
 import '../styles/site.css';
 import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import sans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
+import title400 from '@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
-import ViewToggle from '../components/ViewToggle.astro';
+import Tabs from '../components/Tabs.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/timeline';
+import { site, type FolderKey } from '../data/timeline';
 import { contactLinks } from '../lib/contact';
 import { url } from '../lib/url';
 
 interface Props {
-  page: 'timeline' | 'classic' | 'none'; // none: the 404 page
+  page: FolderKey | 'home' | 'none'; // none: the 404 page
   title: string;
   description?: string;
 }
@@ -33,7 +33,6 @@ const person = {
     '@type': 'Person',
     name: site.name,
     url: new URL(url(), Astro.site),
-    image: new URL(url('gopal.jpg'), Astro.site),
     description: site.description,
     affiliation: { '@type': 'CollegeOrUniversity', name: 'IIIT Hyderabad', url: 'https://www.iiit.ac.in/' },
     knowsAbout: ['Change-point detection', 'Statistical signal processing', 'Machine learning', 'Speech synthesis'],
@@ -41,8 +40,8 @@ const person = {
   },
 };
 const favicon =
-  // The commit node from the logo, on a transparent background.
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23EDEAE6'/%3E%3C/svg%3E";
+  // A folder in the Projects blue.
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 13V4q0-1 1-1h4l2 2h6q1 0 1 1v7q0 1-1 1H2q-1 0-1-1z' fill='%238FB2F5' stroke='%23161513'/%3E%3C/svg%3E";
 ---
 
 <!doctype html>
@@ -52,7 +51,7 @@ const favicon =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {page === 'none' && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={`${page === 'none' ? 'noindex, ' : ''}noimageindex, noai, noimageai`} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -62,45 +61,39 @@ const favicon =
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    {page === 'classic' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0F0E0D" />
+    {page === 'home' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#EFEDE8" />
     <link rel="icon" href={favicon} />
     <script is:inline>
       document.documentElement.classList.add('js', 'intro');
-      // Touch-first device? Width alone misjudges broad foldables/tablets.
-      (function () {
-        var d = document.documentElement;
-        var ua = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean'
-          ? navigator.userAgentData.mobile
-          : /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
-            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        var touch = matchMedia('(pointer: coarse) and (hover: none)').matches;
-        if (ua || touch) d.setAttribute('data-device', 'mobile');
-      })();
     </script>
     <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={title400} as="font" type="font/woff2" crossorigin />
     <ClientRouter fallback="animate" />
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="4" />
+      </filter>
+    </svg>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
-      <a class="logo" href={url()} aria-label="gk: Gopal Kataria, home">gk</a>
-      <div class="head-right">
-        <ViewToggle current={page} />
-        <ul class="icons">
-          {
-            contactLinks().map((l) => (
-              <li>
-                <a href={l.href} aria-label={l.label}>
-                  {l.key === 'cv' ? <span class="cv-link">CV</span> : <Icon name={l.key} />}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <a class="logo" href={url()} aria-label={`${site.name}, home`}>{site.name}</a>
+      {page !== 'home' && <Tabs current={page} />}
+      <ul class="icons">
+        {
+          contactLinks().map((l) => (
+            <li>
+              <a href={l.href} aria-label={l.label}>
+                {l.key === 'cv' ? <span class="cv-link">CV</span> : <Icon name={l.key} />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </header>
 
     <main id="main">
@@ -117,35 +110,30 @@ const favicon =
 
     <script>
       import { cleanupMotion, initMotion } from '../scripts/motion';
-      import { trackSections } from '../scripts/view';
+      import { destroyCusum, initCusum } from '../scripts/cusum';
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
       import { destroyArtZoom, initArtZoom } from '../scripts/art-zoom';
       import { destroyToTop, initToTop } from '../scripts/to-top';
 
-      let cleanupNav: (() => void) | undefined;
       let initializedForSwap = false;
 
       const initPage = (instantInView: boolean) => {
         initFold();
         initArtZoom();
         initToTop();
+        initCusum();
         initMotion(instantInView);
-        cleanupNav?.();
-        cleanupNav = trackSections(document);
         copyEmail();
       };
 
       document.addEventListener('astro:before-swap', (e) => {
-        cleanupNav?.();
-        cleanupNav = undefined;
         cleanupMotion();
         destroyArtZoom();
         destroyToTop();
+        destroyCusum();
         document.documentElement.style.scrollBehavior = 'auto';
         e.newDocument.documentElement.classList.add('js');
-        const device = document.documentElement.getAttribute('data-device');
-        if (device) e.newDocument.documentElement.setAttribute('data-device', device);
       });
 
       document.addEventListener('astro:after-swap', () => {

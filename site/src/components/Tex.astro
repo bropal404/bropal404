@@ -1,0 +1,20 @@
+---
+// LaTeX set at build time by KaTeX (HTML for the eye, MathML for screen
+// readers), so no script reaches the browser. `text` is copy with $...$
+// inline math; `eq` is one display equation.
+import katex from 'katex';
+import RichText from './RichText.astro';
+
+interface Props {
+  text?: string;
+  eq?: string;
+}
+const { text, eq } = Astro.props;
+const parts = text?.split(/(\$[^$]+\$[.,;:)]*)/).map((p) => {
+  const m = p.match(/^\$([^$]+)\$(.*)$/);
+  // punctuation stays on the line of a short formula it follows
+  return m ? { html: katex.renderToString(m[1]) + m[2], keep: !!m[2] && m[1].length < 40 } : { text: p };
+}) ?? [];
+---
+
+{eq && <div class="eq" tabindex="0" role="group" aria-label="Equation" set:html={katex.renderToString(eq, { displayMode: true })} />}{parts.map((p) => (p.html ? <span class:list={{ keep: p.keep }} set:html={p.html} /> : <RichText text={p.text!} />))}

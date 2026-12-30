@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
+import { folders } from '../data/timeline';
 import { url } from '../lib/url';
 
 /** Pages worth indexing. */
-const pages = ['', 'timeline/'];
+const pages = ['', ...folders.map((f) => `${f.key}/`)];
 
 export const GET: APIRoute = ({ site }) =>
   new Response(
