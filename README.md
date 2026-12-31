@@ -1,8 +1,8 @@
 <p>
 <a href="https://bropal404.github.io"><img src="assets/card-head-d67fe4e7f0.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-0cd9f91a93.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e"><img src="assets/card-push-2b48592f68.svg" alt="Last push: bropal404.github.io"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-a4d78ef2bd.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e"><img src="assets/card-push-186309bbed.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
@@ -64,7 +64,7 @@
     "last_commit_url": "https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e",
     "current_streak": 2,
     "longest_streak": 12,
-    "contributions_1y": 490,
+    "contributions_1y": 493,
     "daily_contributions_30d": [
       5,
       1,
@@ -95,10 +95,10 @@
       0,
       0,
       6,
-      1
+      4
     ],
     "commits_last_7_days": 0,
-    "open_issues": 0,
+    "open_issues": 2,
     "open_prs": 4,
     "merged_prs": 51,
     "total_repos": 51,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-31 11:26 IST"
+  "updated": "2026-12-31 11:37 IST"
 }
 ```
 -->
