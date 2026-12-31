@@ -1,18 +1,18 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-47729bc67e.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-d67fe4e7f0.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
-<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-51d9cd410f.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/bropal404.github.io/commit/64a62be145579c303bae26a62186a31d679e3a15"><img src="assets/card-push-5983744d67.svg" alt="Last push: bropal404.github.io"></a>
+<a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-0cd9f91a93.svg" alt="Contribution summary"></a><br>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e"><img src="assets/card-push-2b48592f68.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "at the gym",
+  "status": "good morning, time to ship",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "20°C",
-    "condition": "Clear",
+    "temperature": "25°C",
+    "condition": "Sunny",
     "icon": "sun"
   },
   "github": {
@@ -57,14 +57,14 @@
       }
     ],
     "latest_active_repo": "bropal404.github.io",
-    "last_commit": "2026-12-30T18:40:45Z",
-    "last_commit_message": "Deploy 4f26311 from bropal404/bropal404",
+    "last_commit": "2026-12-30T18:02:26Z",
+    "last_commit_message": "Deploy 18a94fa from bropal404/bropal404",
     "last_commit_branch": "main",
-    "last_commit_sha": "64a62be",
-    "last_commit_url": "https://github.com/bropal404/bropal404.github.io/commit/64a62be145579c303bae26a62186a31d679e3a15",
-    "current_streak": 0,
+    "last_commit_sha": "bb2d0df",
+    "last_commit_url": "https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e",
+    "current_streak": 2,
     "longest_streak": 12,
-    "contributions_1y": 489,
+    "contributions_1y": 490,
     "daily_contributions_30d": [
       5,
       1,
@@ -95,7 +95,7 @@
       0,
       0,
       6,
-      0
+      1
     ],
     "commits_last_7_days": 0,
     "open_issues": 0,
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-31 06:17 IST"
+  "updated": "2026-12-31 11:26 IST"
 }
 ```
 -->
