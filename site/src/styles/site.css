@@ -116,6 +116,7 @@
 }
 
 html {
+  -webkit-tap-highlight-color: transparent; /* no blue flash on tap; keyboard focus rings stay */
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
