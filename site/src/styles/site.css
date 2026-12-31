@@ -425,6 +425,19 @@ html[data-page='home'] .foot-body {
     padding-inline: 6px;
   }
 }
+/* Phones: too tight for every tab. Contact goes first (its folder closes each
+   page), then Timeline; the page you are on always keeps its tab. */
+@media (max-width: 599px) {
+  .tab-contact:not(:has([aria-current])),
+  .tabs:has(.tab-contact [aria-current]) .tab-timeline {
+    display: none;
+  }
+}
+@media (max-width: 389px) {
+  .tab-timeline:not(:has([aria-current])) {
+    display: none;
+  }
+}
 @media (max-width: 359px) {
   .logo {
     padding-inline: 10px;
