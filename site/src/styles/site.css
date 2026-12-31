@@ -2770,12 +2770,28 @@ html[data-nav='prev'] {
   view-transition-name: crawl;
   animation: crawl-lean 300ms var(--ease-out);
 }
+@keyframes crawl-walk {
+  from {
+    translate: calc(-100% - 30px) 0;
+  }
+}
 ::view-transition-old(crawl) {
   animation: crawl-lean 300ms var(--ease) reverse both;
 }
 @keyframes crawl-lean {
   from {
     translate: -70% 0;
+  }
+}
+/* Phones: there is room for all of it, so the whole word walks in. */
+@media (max-width: 719px) {
+  .crawl {
+    --cat-w: min(100vw - 40px, 400px);
+    left: 18px;
+    animation: crawl-walk 600ms var(--ease-out);
+  }
+  ::view-transition-old(crawl) {
+    animation: crawl-walk 300ms var(--ease) reverse both;
   }
 }
 .cat {
