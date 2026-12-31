@@ -14,6 +14,8 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "30 21 * * *" # daily, so the About page shows my latest commit
   workflow_dispatch:
 
 permissions:
@@ -43,6 +45,7 @@ jobs:
         working-directory: site
         env:
           BASE_PATH: / # user site: served from the domain root
+          GITHUB_TOKEN: ${{ github.token }} # read-only; src/lib/latest-commit.ts
         run: |
           npm ci
           npm run build
@@ -58,7 +61,9 @@ jobs:
           git clone --depth 1 --branch "$TARGET_BRANCH" \
             "https://x-access-token:${TOKEN}@github.com/${TARGET_REPO}.git" out
           # Replace the published files with the new build (keep .git).
-          rsync -a --delete --exclude '.git' site/dist/ out/
+          # --checksum: by default rsync skips files whose size and time match, and a
+          # page whose script names changed can have both, so it would stay stale.
+          rsync -a --checksum --delete --exclude '.git' site/dist/ out/
           touch out/.nojekyll
           cd out
           git config user.name "github-actions[bot]"

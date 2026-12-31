@@ -69,6 +69,9 @@ const favicon =
     <link rel="icon" href={favicon} />
     <script is:inline>
       document.documentElement.classList.add('js', 'intro');
+      // If the page script never ran (missing file, bad network), drop .js so that
+      // content waiting to be revealed shows anyway.
+      addEventListener('load', () => setTimeout(() => window.pageReady || document.documentElement.classList.remove('js'), 1000));
       // The opener (components/Loader.astro): home page, once per tab.
       (() => {
         const root = document.documentElement;
@@ -140,6 +143,7 @@ const favicon =
       let initializedForSwap = false;
 
       const initPage = (instantInView: boolean) => {
+        Object.assign(window, { pageReady: true }); // see the head script
         initFold();
         initArtZoom();
         initToTop();
