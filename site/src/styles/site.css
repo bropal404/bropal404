@@ -2757,10 +2757,10 @@ html[data-nav='prev'] {
   }
 }
 
-/* A page that takes a while: the caterpillar walks in from the left and
-   marches on the spot, all of it in view, then backs out when the page arrives. */
+/* A page that takes a while: the caterpillar slips in from the left and
+   inches along, all of it in view (scripts/caterpillar.ts). */
 .crawl {
-  --cat-w: min(100vw - 40px, clamp(400px, 40vw, 600px));
+  --cat-w: clamp(210px, 62vw, 420px);
   position: fixed;
   z-index: 90;
   bottom: 0;
@@ -2768,7 +2768,7 @@ html[data-nav='prev'] {
   width: var(--cat-w);
   pointer-events: none;
   view-transition-name: crawl;
-  animation: crawl-walk 600ms var(--ease-out);
+  animation: crawl-walk 350ms var(--ease-out);
 }
 ::view-transition-old(crawl) {
   animation: crawl-walk 300ms var(--ease) reverse both;
@@ -2843,41 +2843,10 @@ html[data-nav='prev'] {
   stroke: none;
   opacity: 0.75;
 }
-/* A wave runs from tail to head: bodies rise and stretch, legs step under
-   them. Boots stay on the ground because legs are not part of the wave. */
-.cat-seg {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: cat-hump 230ms ease-in-out calc(var(--i) * -90ms) infinite alternate;
-}
-.cat-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: cat-step 230ms ease-in-out calc(var(--i) * -90ms) infinite alternate;
-}
-.cat-leg.far {
-  animation-delay: calc(var(--i) * -90ms - 230ms);
-}
 .cat-feelers {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: cat-feel 230ms ease-in-out -60ms infinite alternate;
-}
-@keyframes cat-hump {
-  from {
-    transform: translateY(3px) scale(1.03, 0.97);
-  }
-  to {
-    transform: translateY(-17px) scale(0.97, 1.03);
-  }
-}
-@keyframes cat-step {
-  from {
-    transform: rotate(20deg);
-  }
-  to {
-    transform: rotate(-20deg);
-  }
 }
 @keyframes cat-feel {
   from {

@@ -1,7 +1,8 @@
 ---
 // Loading indicator: a grumpy caterpillar spelling "loading". Only shown when
 // the next page takes a while. Kept in a <template>; layouts/Base.astro clones
-// it, and it is styled under "Switching pages" in site.css.
+// it, scripts/caterpillar.ts moves it, and it is styled under "Switching pages"
+// in site.css.
 const segs = [...'loading'].map((c, i) => ({ c, x: 62 + i * 66, r: [35, 41, 45, 47, 47, 46, 44][i], tone: i % 2 }));
 const GROUND = 214;
 ---
@@ -16,8 +17,8 @@ const GROUND = 214;
           </radialGradient>
         ))}
       </defs>
-      {segs.map(({ c, x, r, tone }, i) => (
-        <g style={`--i:${i}`}>
+      {segs.map(({ c, x, r, tone }) => (
+        <g class="cat-joint">
           {[14, -10].map((dx, k) => (
             <g class:list={['cat-leg', { far: !k }]}>
               <path class="cat-shin" d={`M${x + dx} 150V${GROUND - 12}`} />
@@ -33,7 +34,14 @@ const GROUND = 214;
           </g>
         </g>
       ))}
-      <g style="--i:7">
+      <g class="cat-joint">
+        {[18, -16].map((dx, k) => (
+          <g class:list={['cat-leg', { far: !k }]}>
+            <path class="cat-shin" d={`M${530 + dx} 165V${GROUND - 12}`} />
+            <path class="cat-shin in" d={`M${530 + dx} 165V${GROUND - 12}`} />
+            <path class="cat-boot" d={`M${530 + dx - 9} ${GROUND - 20}H${530 + dx + 8}V${GROUND - 13}Q${530 + dx + 20} ${GROUND - 13} ${530 + dx + 20} ${GROUND - 2}H${530 + dx - 9}Z`} />
+          </g>
+        ))}
         <g class="cat-seg">
           <g class="cat-feelers">
             <path d="M512 72C508 46 496 32 478 30M548 70C550 42 562 28 582 30" />

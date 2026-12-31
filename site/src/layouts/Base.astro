@@ -130,6 +130,7 @@ const favicon =
 
     <script>
       import { cleanupMotion, initMotion } from '../scripts/motion';
+      import { crawl } from '../scripts/caterpillar';
       import { destroyCusum, initCusum } from '../scripts/cusum';
       import { destroyFootTab, initFootTab } from '../scripts/foot-tab';
       import { sayHello } from '../scripts/hello';
@@ -178,7 +179,9 @@ const favicon =
       const hideCrawl = () => document.querySelectorAll('body > .crawl').forEach((el) => el.remove());
       const showCrawl = () => {
         const t = document.querySelector<HTMLTemplateElement>('#crawl');
-        if (t) document.body.append(t.content.cloneNode(true));
+        if (!t) return;
+        document.body.append(t.content.cloneNode(true));
+        crawl(document.querySelector<HTMLElement>('body > .crawl')!);
       };
       document.addEventListener('astro:before-preparation', (e) => {
         const load = e.loader;
