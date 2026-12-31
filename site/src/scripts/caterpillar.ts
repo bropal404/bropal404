@@ -2,8 +2,8 @@
 // inchworm. The head stays put while the tail slides up and the middle folds
 // into an arch; then the tail stays put while the head reaches forward.
 // Every joint keeps its distance from the next, so nothing stretches.
-const XS = [62, 128, 194, 260, 326, 392, 458, 530]; // joints, tail to head, in svg units
-const VIEW = 612; // svg width
+import { JOINTS as XS, VIEW } from '../lib/caterpillar';
+
 const STEP = 180; // how far one step carries it
 const STEP_MS = 800;
 const FRAMES = 32;
@@ -50,8 +50,7 @@ function step() {
     return arch(LENGTH + head - tail).map((p, i) => ({
       x: XS[0] + tail + p.x - XS[i] - STEP * t,
       y: -p.y,
-      turn: (-p.slope * 180 * 0.3) / Math.PI,
-      tuck: -Math.min(1, p.y / 70) * 20, // lifted feet are pulled in
+      turn: (-p.slope * 180 * 0.55) / Math.PI,
     }));
   });
 }
@@ -60,15 +59,14 @@ export function crawl(el: HTMLElement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const frames = step();
   const loop = { duration: STEP_MS, iterations: Infinity };
-  el.querySelectorAll<SVGGElement>('.cat-joint').forEach((g, i) => {
+  el.querySelectorAll<SVGElement>('.cat-joint').forEach((g, i) => {
     g.style.transformOrigin = `${XS[i]}px 148px`;
     g.animate(frames.map((f) => ({ transform: `translate(${f[i].x.toFixed(1)}px, ${f[i].y.toFixed(1)}px) rotate(${f[i].turn.toFixed(1)}deg)` })), loop);
-    g.querySelectorAll('.cat-leg').forEach((leg) => leg.animate(frames.map((f) => ({ transform: `translateY(${f[i].tuck.toFixed(1)}px)` })), loop));
   });
-  // It crosses the screen at walking pace, so planted feet stay planted, and
+  // It crosses the screen at walking pace, so the planted end stays planted, and
   // keeps stepping on the spot at the far side: always all in view.
   const width = el.offsetWidth;
   const room = Math.max(0, innerWidth - width - 2 * el.offsetLeft);
-  const duration = (room / ((STEP * width) / VIEW)) * STEP_MS;
+  const duration = (room / ((STEP * width) / VIEW.w)) * STEP_MS;
   el.querySelector('.cat')!.animate([{ transform: 'none' }, { transform: `translateX(${room}px)` }], { duration, fill: 'forwards' });
 }

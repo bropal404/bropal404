@@ -1,63 +1,37 @@
 ---
-// Loading indicator: a grumpy caterpillar spelling "loading". Only shown when
-// the next page takes a while. Kept in a <template>; layouts/Base.astro clones
-// it, scripts/caterpillar.ts moves it, and it is styled under "Switching pages"
-// in site.css.
-const segs = [...'loading'].map((c, i) => ({ c, x: 62 + i * 66, r: [35, 41, 45, 47, 47, 46, 44][i], tone: i % 2 }));
-const GROUND = 214;
+// Loading indicator: a caterpillar whose body is the word "loading", behind a
+// grumpy face. Only shown when the next page takes a while. Kept in a
+// <template>; layouts/Base.astro clones it, scripts/caterpillar.ts moves it,
+// and it is styled under "Switching pages" in site.css.
+import { GROUND, JOINTS, VIEW, WORD } from '../lib/caterpillar';
 ---
 
 <template id="crawl">
   <div class="crawl" aria-hidden="true">
-    <svg class="cat" viewBox="0 0 612 220" focusable="false">
+    <svg class="cat" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} focusable="false">
       <defs>
-        {[['#c3e873', '#7fbf3f', '#4b8a2a'], ['#a5da62', '#62aa36', '#37742a']].map((t, i) => (
-          <radialGradient id={`cat-${i}`} cx="0.38" cy="0.26" r="0.82">
-            <stop offset="0" stop-color={t[0]} /><stop offset="0.52" stop-color={t[1]} /><stop offset="1" stop-color={t[2]} />
-          </radialGradient>
-        ))}
+        <radialGradient id="cat-0" cx="0.38" cy="0.26" r="0.82">
+          <stop offset="0" stop-color="#c3e873" /><stop offset="0.52" stop-color="#7fbf3f" /><stop offset="1" stop-color="#4b8a2a" />
+        </radialGradient>
       </defs>
-      {segs.map(({ c, x, r, tone }) => (
-        <g class="cat-joint">
-          {[14, -10].map((dx, k) => (
-            <g class:list={['cat-leg', { far: !k }]}>
-              <path class="cat-shin" d={`M${x + dx} 150V${GROUND - 12}`} />
-              <path class="cat-shin in" d={`M${x + dx} 150V${GROUND - 12}`} />
-              <path class="cat-boot" d={`M${x + dx - 9} ${GROUND - 20}H${x + dx + 8}V${GROUND - 13}Q${x + dx + 20} ${GROUND - 13} ${x + dx + 20} ${GROUND - 2}H${x + dx - 9}Z`} />
-            </g>
-          ))}
-          <g class="cat-seg">
-            <path class="cat-hair" d={`M${x - 11} ${150 - r}l-5 -13M${x + 1} ${148 - r}l1 -15M${x + 13} ${150 - r}l7 -12`} />
-            <ellipse class="cat-ball" cx={x} cy="148" rx={r} ry={r - 1} fill={`url(#cat-${tone})`} />
-            <path class="cat-shine" d={`M${x - r * 0.62} ${148 - r * 0.38}Q${x - r * 0.42} ${148 - r * 0.72} ${x - r * 0.08} ${148 - r * 0.78}`} />
-            <text x={x - 3} y="166" text-anchor="middle">{c}</text>
-          </g>
-        </g>
+      {[...WORD].map((c, i) => (
+        <text class="cat-joint" x={JOINTS[i]} y={GROUND} text-anchor="middle">{c}</text>
       ))}
       <g class="cat-joint">
-        {[18, -16].map((dx, k) => (
-          <g class:list={['cat-leg', { far: !k }]}>
-            <path class="cat-shin" d={`M${530 + dx} 165V${GROUND - 12}`} />
-            <path class="cat-shin in" d={`M${530 + dx} 165V${GROUND - 12}`} />
-            <path class="cat-boot" d={`M${530 + dx - 9} ${GROUND - 20}H${530 + dx + 8}V${GROUND - 13}Q${530 + dx + 20} ${GROUND - 13} ${530 + dx + 20} ${GROUND - 2}H${530 + dx - 9}Z`} />
-          </g>
-        ))}
-        <g class="cat-seg">
-          <g class="cat-feelers">
-            <path d="M512 72C508 46 496 32 478 30M548 70C550 42 562 28 582 30" />
-            <circle cx="476" cy="30" r="8" /><circle cx="584" cy="30" r="8" />
-          </g>
-          <path class="cat-ball" d="M530 62C570 60 596 88 595 124C594 162 568 184 530 183C490 183 466 160 466 123C466 88 491 63 530 62Z" fill="url(#cat-0)" />
-          <path class="cat-shine" d="M480 104C484 88 495 78 509 74" />
-          <ellipse class="cat-blush" cx="492" cy="149" rx="11" ry="7" /><ellipse class="cat-blush" cx="581" cy="149" rx="8" ry="7" />
-          <ellipse class="cat-eye" cx="517" cy="121" rx="16" ry="18" /><ellipse class="cat-eye" cx="560" cy="121" rx="15" ry="18" />
-          <circle class="ink" cx="523" cy="125" r="7.5" /><circle class="ink" cx="565" cy="125" r="7.5" />
-          <circle class="glint" cx="525.5" cy="122" r="2.4" /><circle class="glint" cx="567.5" cy="122" r="2.4" />
-          <!-- heavy lids, then brows -->
-          <path class="cat-lid" d="M499 117C500 98 524 96 534 119ZM544 119C552 96 575 98 577 117Z" />
-          <path class="cat-brow" d="M494 98L533 114M583 98L546 114" />
-          <path class="cat-mouth" d="M521 164C530 150 553 150 561 162" />
+        <g class="cat-feelers">
+          <path d="M512 72C508 46 496 32 478 30M548 70C550 42 562 28 582 30" />
+          <circle cx="476" cy="30" r="8" /><circle cx="584" cy="30" r="8" />
         </g>
+        <path class="cat-ball" d="M530 62C570 60 596 88 595 124C594 162 568 184 530 183C490 183 466 160 466 123C466 88 491 63 530 62Z" fill="url(#cat-0)" />
+        <path class="cat-shine" d="M480 104C484 88 495 78 509 74" />
+        <ellipse class="cat-blush" cx="492" cy="149" rx="11" ry="7" /><ellipse class="cat-blush" cx="581" cy="149" rx="8" ry="7" />
+        <ellipse class="cat-eye" cx="517" cy="121" rx="16" ry="18" /><ellipse class="cat-eye" cx="560" cy="121" rx="15" ry="18" />
+        <circle class="ink" cx="523" cy="125" r="7.5" /><circle class="ink" cx="565" cy="125" r="7.5" />
+        <circle class="glint" cx="525.5" cy="122" r="2.4" /><circle class="glint" cx="567.5" cy="122" r="2.4" />
+        <!-- heavy lids, then brows -->
+        <path class="cat-lid" d="M499 117C500 98 524 96 534 119ZM544 119C552 96 575 98 577 117Z" />
+        <path class="cat-brow" d="M494 98L533 114M583 98L546 114" />
+        <path class="cat-mouth" d="M521 164C530 150 553 150 561 162" />
       </g>
     </svg>
   </div>

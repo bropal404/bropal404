@@ -2789,39 +2789,20 @@ html[data-nav='prev'] {
   stroke-linejoin: round;
 }
 .cat text {
-  fill: var(--fg);
-  stroke: none;
-  font: 400 60px/1 var(--font-chunk);
+  fill: #7fbf3f;
+  stroke-width: 13;
+  paint-order: stroke;
+  font: 400 118px/1 var(--font-chunk);
 }
 .cat .ink,
 .cat-feelers circle {
   fill: var(--fg);
   stroke: none;
 }
-.cat-hair {
-  stroke-width: 3.5;
-}
 .cat-shine {
   stroke: #f3ffd0;
   stroke-width: 6;
   opacity: 0.85;
-}
-.cat-shin {
-  stroke-width: 19;
-}
-.cat-shin.in {
-  stroke: #7fbf3f;
-  stroke-width: 10;
-}
-.cat-boot {
-  fill: var(--pen);
-  stroke-width: 4;
-}
-.cat-leg.far .cat-shin.in {
-  stroke: #37742a;
-}
-.cat-leg.far .cat-boot {
-  fill: #8c1708;
 }
 .cat-eye {
   fill: var(--card);
