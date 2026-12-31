@@ -1,19 +1,19 @@
 <p>
-<a href="https://bropal404.github.io"><img src="assets/card-head-4cc55c3250.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
+<a href="https://bropal404.github.io"><img src="assets/card-head-f728b07125.svg" alt="Gopal Kataria: ECE student at IIIT Hyderabad. I work on sequential change-point detection, interpretability with sparse autoencoders, and signal processing."></a><br>
 <a href="https://github.com/bropal404/forgetting-harry-potter"><img src="assets/card-pin0-8a464378bb.svg" alt="forgetting-harry-potter" width="33.3%"></a><a href="https://github.com/bropal404/indic-lm"><img src="assets/card-pin1-d544c1d0bb.svg" alt="indic-lm" width="33.3%"></a><a href="https://github.com/bropal404/dip-project"><img src="assets/card-pin2-e103089940.svg" alt="dip-project" width="33.3%"></a><br>
 <a href="https://github.com/search?q=author%3Abropal404+is%3Apr+is%3Amerged&amp;type=pullrequests"><img src="assets/card-pulse-b711255f8c.svg" alt="Contribution summary"></a><br>
-<a href="https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e"><img src="assets/card-push-4b0c7573b9.svg" alt="Last push: bropal404.github.io"></a>
+<a href="https://github.com/bropal404/bropal404.github.io/commit/bb2d0dfd94dc31e74f8dbbfcbb2533e7a6a38d6e"><img src="assets/card-push-29b488f67d.svg" alt="Last push: bropal404.github.io"></a>
 </p>
 
 <!--
 ```json
 {
-  "status": "debugging arc",
+  "status": "struggling with a deadline",
   "weather": {
     "location": "Hyderabad",
-    "temperature": "30°C",
-    "condition": "Sunny",
-    "icon": "sun"
+    "temperature": "24°C",
+    "condition": "Clear",
+    "icon": "moon"
   },
   "github": {
     "top_languages": [
@@ -26,7 +26,7 @@
     "language_share": {
       "Jupyter Notebook": 86.3,
       "Python": 6.8,
-      "HTML": 3.2,
+      "HTML": 3.1,
       "C": 1.2,
       "TypeScript": 0.7
     },
@@ -108,7 +108,7 @@
       "stars": 1
     }
   },
-  "updated": "2026-12-31 16:33 IST"
+  "updated": "2026-12-31 21:16 IST"
 }
 ```
 -->
