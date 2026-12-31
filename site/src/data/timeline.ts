@@ -83,7 +83,7 @@ export const site = {
     "I'm open to remote, part-time work (around 20 hours a week) until April 2027.",
   ],
   closing:
-    'Got something worth building? Connect...',
+    'Got something worth building? get in touch!',
   // Contact links. Values still wrapped in {{ }} are treated as unset and not rendered.
   contact: {
     cv: 'Gopal_Kataria_CV.pdf', // in public/; keep it free of private details
