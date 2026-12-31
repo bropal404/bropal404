@@ -2757,41 +2757,25 @@ html[data-nav='prev'] {
   }
 }
 
-/* A page that takes a while: the caterpillar leans in from the left and
-   marches on the spot, then backs out when the page arrives. */
+/* A page that takes a while: the caterpillar walks in from the left and
+   marches on the spot, all of it in view, then backs out when the page arrives. */
 .crawl {
-  --cat-w: clamp(330px, 40vw, 600px);
+  --cat-w: min(100vw - 40px, clamp(400px, 40vw, 600px));
   position: fixed;
   z-index: 90;
   bottom: 0;
-  left: calc(var(--cat-w) * -0.38);
+  left: 18px;
   width: var(--cat-w);
   pointer-events: none;
   view-transition-name: crawl;
-  animation: crawl-lean 300ms var(--ease-out);
+  animation: crawl-walk 600ms var(--ease-out);
+}
+::view-transition-old(crawl) {
+  animation: crawl-walk 300ms var(--ease) reverse both;
 }
 @keyframes crawl-walk {
   from {
     translate: calc(-100% - 30px) 0;
-  }
-}
-::view-transition-old(crawl) {
-  animation: crawl-lean 300ms var(--ease) reverse both;
-}
-@keyframes crawl-lean {
-  from {
-    translate: -70% 0;
-  }
-}
-/* Phones: there is room for all of it, so the whole word walks in. */
-@media (max-width: 719px) {
-  .crawl {
-    --cat-w: min(100vw - 40px, 400px);
-    left: 18px;
-    animation: crawl-walk 600ms var(--ease-out);
-  }
-  ::view-transition-old(crawl) {
-    animation: crawl-walk 300ms var(--ease) reverse both;
   }
 }
 .cat {
