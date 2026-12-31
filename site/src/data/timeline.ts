@@ -94,6 +94,27 @@ export const site = {
   },
 };
 
+/** Bits and pieces at the bottom of the About page (components/Desk.astro). */
+export const desk = {
+  title: 'Stuff on my desk',
+  certificate: {
+    title: 'Certificate of internship',
+    before: 'This certifies that',
+    after: 'taught a voice agent at [ixigo](https://www.ixigo.com/) to speak Hindi.',
+    seal: 'survived',
+    note: 'drawn by me, not the official one',
+    job: 'ixigo-tts', // role and dates come from this entry below
+  },
+  pending: {
+    title: 'Pending research',
+    items: [
+      { text: 'Notice when a transmitter switches modulation', done: true },
+      { text: 'Do it again, assuming nothing about the system' },
+      { text: 'Graduate', note: 'hopefully in 5 years' },
+    ],
+  },
+} as const;
+
 /** The folders: home page stack and the tabs on every other page, in order. */
 import type glyphs from '../lib/glyphs.json';
 export type GlyphName = keyof typeof glyphs;

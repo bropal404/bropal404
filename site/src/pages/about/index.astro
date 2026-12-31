@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
+import Desk from '../../components/Desk.astro';
 import Faces from '../../components/Faces.astro';
 import PageHead from '../../components/PageHead.astro';
 import RichText from '../../components/RichText.astro';
@@ -21,4 +22,5 @@ import { url } from '../../lib/url';
       <p><a class="btn" href={url(site.contact.cv)}>Read my CV <Arrow kind="to" /></a></p>
     </div>
   </div>
+  <Desk />
 </Base>

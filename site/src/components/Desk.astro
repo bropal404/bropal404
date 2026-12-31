@@ -1,0 +1,50 @@
+---
+// The bottom of the About page: things left lying on a desk. Copy is `desk`
+// in data/timeline.ts; the console shows a real commit, read at build time.
+import Burst from './Burst.astro';
+import Glyph from './Glyph.astro';
+import RichText from './RichText.astro';
+import { desk, entries, site } from '../data/timeline';
+import { latestCommit } from '../lib/latest-commit';
+
+const commit = await latestCommit();
+const job = entries.find((e) => e.id === desk.certificate.job)!;
+---
+
+<section class="desk" aria-labelledby="desk-h">
+  <h2 class="group" id="desk-h">{desk.title} <Glyph name="coffeeCup1" /></h2>
+  <div class="desk-top">
+    <div class="cert" data-reveal>
+      <h3>{desk.certificate.title}</h3>
+      <p>{desk.certificate.before}</p>
+      <p class="cert-name marker">{site.name}</p>
+      <p><RichText text={desk.certificate.after} /></p>
+      <p class="cert-job">{job.role}<br />{job.period}</p>
+      <Burst big={desk.certificate.seal} />
+      <p class="cert-note">{desk.certificate.note}</p>
+    </div>
+
+    <a class="term" href={commit.href} aria-label={`Latest commit on GitHub: ${commit.message}, in ${commit.repo}`} data-reveal>
+      <span class="term-bar"><i /><i /><i /><b>{commit.repo}</b></span>
+      <code>
+        <span class="typed">$ git add .</span>
+        <span class="typed">$ git commit -m "{commit.message}"</span>
+        <span>[{commit.branch} {commit.sha}]</span>
+        <span>{commit.files} {commit.files === 1 ? 'file' : 'files'} changed, <ins>+{commit.added}</ins> <del>-{commit.removed}</del></span>
+        <span class="typed">$ git push</span>
+      </code>
+    </a>
+
+    <div class="pending" data-reveal>
+      <h3>{desk.pending.title}</h3>
+      <ul role="list">
+        {desk.pending.items.map((t) => (
+          <li class:list={{ done: 'done' in t }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5L20 4L21 20L4 21Z" />{'done' in t && <path class="tick" d="M7 12L12 17L23 1" />}</svg>
+            <span>{t.text}{'note' in t && <small>({t.note})</small>}{'done' in t && <span class="sr">, done</span>}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
