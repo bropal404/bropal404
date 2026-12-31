@@ -1,12 +1,13 @@
 ---
-// The last folder, on every page: the closing line and contact links.
+// The last folder, on every page but Contact itself: the closing line and contact links.
 import ContactLinks from './ContactLinks.astro';
 import Glyph from './Glyph.astro';
 import { site } from '../data/timeline';
+import { url } from '../lib/url';
 ---
 
 <footer class="site-foot" id="contact" aria-labelledby="contact-h">
-  <h2 class="tab marker" id="contact-h">Contact</h2>
+  <h2 class="tab marker" id="contact-h"><a href={url('contact/')}><span class="folder-label">Contact</span></a></h2>
   <div class="foot-body">
     <div class="foot-in">
       <p class="closing">{site.closing} <Glyph name="send" /></p>

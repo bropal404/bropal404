@@ -175,9 +175,9 @@ const students = [58, 80, 102, 124];
         <g stroke="var(--a)">
           {lit.map((on, i) =>
             on ? (
-              <path class="cc" d={cellStripes(i)} />
+              <path class="cc" style={`--o:${(i % 8) + Math.floor(i / 8)}`} d={cellStripes(i)} />
             ) : (
-              <path class="cc" d={cellStripes(i)} opacity="0" data-loop />
+              <path class="cc" style={`--o:${(i % 8) + Math.floor(i / 8)}`} d={cellStripes(i)} opacity="0" data-loop />
             ),
           )}
         </g>

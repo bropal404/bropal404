@@ -154,11 +154,11 @@ const lmLoop: LoopDef = {
             transform: `translate(${x}px, ${y}px)`,
             opacity: i === 0 || i === PATH.length - 1 ? 0 : 1,
           })),
-          { duration: 760, easing: 'linear' },
+          { duration: 420, easing: 'linear' },
         );
-        yield 760;
+        yield 420;
         out.textContent += syl;
-        yield 120;
+        yield 60;
       }
       yield 1500;
       tween(out, { opacity: '0' }, 350);

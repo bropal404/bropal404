@@ -38,7 +38,7 @@ const person = {
     description: site.description,
     affiliation: { '@type': 'CollegeOrUniversity', name: 'IIIT Hyderabad', url: 'https://www.iiit.ac.in/' },
     knowsAbout: ['Change-point detection', 'Statistical signal processing', 'Machine learning', 'Speech synthesis'],
-    sameAs: [site.contact.github, site.contact.linkedin],
+    sameAs: contactLinks().filter((l) => l.key !== 'cv' && l.key !== 'email').map((l) => l.href),
   },
 };
 const favicon =
@@ -101,10 +101,10 @@ const favicon =
       {page !== 'home' && <Tabs current={page} />}
       <ul class="icons">
         {
-          contactLinks().map((l) => (
+          contactLinks().filter((l) => l.key !== 'scholar').map((l) => (
             <li>
               <a href={l.href} aria-label={l.label}>
-                {l.key === 'cv' ? <span class="cv-link">CV</span> : <Icon name={l.key} />}
+                {l.key === 'cv' ? <span class="cv-link">CV</span> : <Icon name={l.key as 'github'} />}
               </a>
             </li>
           ))
@@ -116,7 +116,7 @@ const favicon =
       <slot />
     </main>
 
-    <Footer />
+    {page !== 'contact' && <Footer />}
     <Caterpillar />
 
     <button type="button" class="to-top" aria-label="Scroll to top" hidden>
@@ -128,10 +128,14 @@ const favicon =
     <script>
       import { cleanupMotion, initMotion } from '../scripts/motion';
       import { destroyCusum, initCusum } from '../scripts/cusum';
+      import { destroyFootTab, initFootTab } from '../scripts/foot-tab';
+      import { sayHello } from '../scripts/hello';
       import { copyEmail } from '../scripts/copy';
       import { initFold } from '../scripts/fold';
       import { destroyArtZoom, initArtZoom } from '../scripts/art-zoom';
       import { destroyToTop, initToTop } from '../scripts/to-top';
+
+      sayHello();
 
       let initializedForSwap = false;
 
@@ -140,44 +144,76 @@ const favicon =
         initArtZoom();
         initToTop();
         initCusum();
+        initFootTab();
         initMotion(instantInView);
         copyEmail();
       };
 
-      // Between pages the caterpillar crawls by (components/Caterpillar.astro).
-      // Pages arrive almost at once, so it is given a moment to be seen; under
-      // reduced motion it only shows, still, when a page really is slow.
-      const CRAWL_MS = 900;
-      const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+      // Page switches are view transitions ("Switching pages" in site.css).
+      // This says which kind, and for a folder opening or closing, where the
+      // folder is and which label turns into the page title. The caterpillar only appears when a page is slow to load.
+      const root = document.documentElement;
+      const FOLDERS = 'a.folder, .site-foot h2 a'; // Contact is the footer
+      const hrefs = (sel: string) => [...document.querySelectorAll<HTMLAnchorElement>(sel)].map((a) => a.pathname);
+      let folderY = 0;
+      const linkFolder = (section: string) => {
+        document.querySelectorAll('.vt-title').forEach((el) => el.classList.remove('vt-title'));
+        const folder = [...document.querySelectorAll<HTMLAnchorElement>(FOLDERS)].find((a) => a.pathname === section);
+        if (folder) folderY = Math.min(innerHeight, Math.max(0, folder.getBoundingClientRect().top));
+        root.style.setProperty('--y', `${folderY}px`);
+        (folder?.querySelector('.folder-label') ?? document.querySelector('.page-head h1'))?.classList.add('vt-title');
+      };
+      const navKind = (from: string, to: string) => {
+        const sections = root.dataset.page === 'home' ? hrefs(FOLDERS) : hrefs('.tabs a');
+        const [i, j] = [sections.indexOf(from), sections.indexOf(to)];
+        if (i < 0 && j < 0) return '';
+        if (i < 0) return root.dataset.page === 'home' ? 'open' : '';
+        if (j < 0) return to === import.meta.env.BASE_URL ? 'close' : '';
+        return i === j ? '' : j > i ? 'next' : 'prev';
+      };
       const hideCrawl = () => document.querySelectorAll('body > .crawl').forEach((el) => el.remove());
       const showCrawl = () => {
-        hideCrawl();
         const t = document.querySelector<HTMLTemplateElement>('#crawl');
         if (t) document.body.append(t.content.cloneNode(true));
       };
       document.addEventListener('astro:before-preparation', (e) => {
         const load = e.loader;
         e.loader = async () => {
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const slow = setTimeout(showCrawl, 400);
+          hideCrawl();
+          const slow = setTimeout(showCrawl, 350);
+          try {
             await load();
+          } finally {
             clearTimeout(slow);
-            return;
           }
-          showCrawl();
-          await Promise.all([load(), wait(CRAWL_MS)]);
+          // the old page is captured right after this
+          const nav = navKind(e.from.pathname, e.to.pathname);
+          root.dataset.nav = nav;
+          if (nav === 'open') linkFolder(e.to.pathname);
+          else if (nav === 'close') linkFolder('');
         };
       });
-      document.addEventListener('astro:page-load', hideCrawl);
       addEventListener('pagehide', hideCrawl);
 
       document.addEventListener('astro:before-swap', (e) => {
+        const nav = root.dataset.nav ?? '';
+        const section = e.from.pathname;
         cleanupMotion();
         destroyArtZoom();
         destroyToTop();
         destroyCusum();
+        destroyFootTab();
         document.documentElement.style.scrollBehavior = 'auto';
         e.newDocument.documentElement.classList.add('js');
+        e.newDocument.documentElement.dataset.nav = nav;
+        document.addEventListener('astro:after-swap', () => {
+          if (nav === 'open' || nav === 'close') linkFolder(section);
+        }, { once: true });
+        const vt = e.viewTransition;
+        const done = () => {
+          document.querySelectorAll('.vt-title').forEach((el) => el.classList.remove('vt-title'));
+        };
+        vt.finished.then(done, done);
       });
 
       document.addEventListener('astro:after-swap', () => {

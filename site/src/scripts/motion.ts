@@ -24,7 +24,8 @@ function liveArt(root: ParentNode) {
 
 /** Illustrations draw themselves: outlines trace on stroke by stroke (in
  *  screen px, since strokes are non-scaling), dashed guides and dots pop in
- *  after, and the accent element is traced last. Runs once per drawing.
+ *  after, and the accent element is traced last. However many strokes there
+ *  are, the whole thing takes about 0.8 s. Runs once per drawing.
  *  Loop-only elements ([data-loop]) are skipped; when the last stroke lands
  *  the drawing gets [data-ready] and its loop (CSS or art-loops.ts) starts. */
 let drawObserver: IntersectionObserver | undefined;
@@ -41,24 +42,23 @@ function draw(svg: SVGSVGElement) {
   ].filter((el) => !el.closest('[data-loop], clipPath'));
   const isAccent = (el: Element) => el.closest('[stroke="var(--a)"]') !== null;
   const order = [...shapes.filter((el) => !isAccent(el)), ...shapes.filter(isAccent)];
-  let t = 280; // let the row's fade finish first
+  let t = 60;
+  const step = Math.min(50, 320 / order.length);
   let end = t;
   for (const el of order) {
     const cs = getComputedStyle(el);
     const stroked = cs.stroke !== 'none' && cs.strokeDasharray === 'none';
-    const accent = isAccent(el);
     if (stroked && typeof el.getTotalLength === 'function') {
       const len = Math.max(1, el.getTotalLength() * scale);
-      const dur = Math.min(1900, 700 + len * 1.4) * (accent ? 1.25 : 1);
+      const dur = Math.min(420, 220 + len * 0.4);
       el.animate(
         [
           { strokeDasharray: `${len} ${len}`, strokeDashoffset: len },
           { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 },
         ],
-        { duration: dur, delay: t + (accent ? 350 : 0), easing: EASE, fill: 'backwards' },
+        { duration: dur, delay: t, easing: EASE, fill: 'backwards' },
       );
-      end = Math.max(end, t + (accent ? 350 : 0) + dur);
-      t += accent ? 120 : Math.min(220, 90 + len * 0.15);
+      end = Math.max(end, t + dur);
     } else {
       // pop from the shape's own centre; hand transform-box back to CSS after
       el.style.transformBox = 'fill-box';
@@ -68,7 +68,7 @@ function draw(svg: SVGSVGElement) {
           { opacity: 0, transform: 'scale(0.2)' },
           { opacity: 1, transform: 'scale(1)' },
         ],
-        { duration: 620, delay: t, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' },
+        { duration: 280, delay: t, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' },
       ).finished.then(
         () => {
           el.style.transformBox = '';
@@ -76,9 +76,9 @@ function draw(svg: SVGSVGElement) {
         },
         () => {},
       );
-      end = Math.max(end, t + 620);
-      t += 22;
+      end = Math.max(end, t + 280);
     }
+    t += step;
   }
   svg.setAttribute('data-drawn', '');
   const id = window.setTimeout(() => {
@@ -109,7 +109,7 @@ function drawArt(root: ParentNode) {
         draw(e.target as SVGSVGElement);
       }
     },
-    { threshold: 0.35 },
+    { threshold: 0.15 },
   );
   arts.forEach((a) => drawObserver?.observe(a));
 }

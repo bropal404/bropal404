@@ -23,12 +23,12 @@ const paths: Record<Props['name'], string[]> = {
   ],
   terminal: ['M6 8L95 6L96 73L5 75ZM5 21L95 19M13 14H14M20 14H21', 'M16 34L26 42L16 50M34 52L52 51'],
   mic: ['M20 14C20 2 41 2 41 14L40 46C40 58 21 58 21 46ZM20 26H30M20 36H30', 'M9 40C8 74 53 74 52 39M31 66V90M16 92L46 90'],
-  branch: ['M24 104L26 6', 'M25 84C27 66 66 74 68 54L69 40C70 26 28 34 27 18', 'M20 18a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M62 48a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M19 86a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'],
+  branch: ['M24 104L26 6', 'M25 84C27 66 66 74 68 54L69 40C70 26 28 34 27 18', 'M19 86a6 6 0 1 0 12 0a6 6 0 1 0 -12 0', 'M62 48a6 6 0 1 0 12 0a6 6 0 1 0 -12 0', 'M20 18a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'],
   scribble: ['M4 40L62 28M14 46L52 38', 'M82 42L98 14L92 42L110 10L102 40L120 12L113 38L128 16L124 34L146 24'],
   clip: ['M9 18L9 50C9 62 23 62 23 50L23 14C23 2 5 2 5 14L5 52C5 70 27 70 27 52L27 22'],
 };
 ---
 
 <svg class:list={['doodle', `doodle-${name}`]} viewBox={box} aria-hidden="true" focusable="false">
-  {paths[name].map((d, i) => <path d={d} pathLength="1" style={`--i:${i}`} />)}
+  {paths[name].map((d, i) => <path d={d} pathLength="1" style={`--i:${i};--n:${i - 2}`} />)}
 </svg>

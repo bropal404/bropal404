@@ -362,6 +362,7 @@ html[data-page='home'] .foot-body {
   border-radius: var(--r-pill);
   background: var(--time);
   font: 400 15px/1 var(--font-chunk);
+  white-space: nowrap;
 }
 .icons {
   display: flex;
@@ -404,8 +405,10 @@ html[data-page='home'] .foot-body {
   font: 400 clamp(11px, 3.4vw, 15px)/1 var(--font-chunk);
 }
 .tabs .tab[aria-current] {
-  --tc: var(--bg) !important;
-  z-index: 1;
+  z-index: 1; /* keeps its colour; .page-head below carries it on */
+}
+.tabs li {
+  position: relative;
 }
 .tabs li:has([aria-current]) {
   z-index: 1;
@@ -429,6 +432,13 @@ html[data-page='home'] .foot-body {
   }
   .icons a {
     width: 40px;
+  }
+  .tabs ul {
+    padding: 0;
+  }
+  .tabs .tab {
+    --sh: 9px;
+    font-size: 10.5px;
   }
 }
 @media (min-width: 1024px) {
@@ -464,17 +474,49 @@ html[data-page='home'] .foot-body {
     height: 46px;
     padding-inline: var(--s-2);
     font-size: 16px;
-    transition: height var(--t-fast) var(--ease);
+    transform-origin: 50% 100%;
+    transition: scale var(--t-fast) var(--ease);
   }
+  /* Open and hovered tabs are the same size. Scaled, so the others stay put. */
   .tabs .tab[aria-current] {
-    height: 58px;
-    font-size: 23px;
+    margin-bottom: -1px; /* no hairline where it meets the page */
+    scale: 1.25;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .tabs {
+    margin-left: 32px;
+  }
+  .tabs ul {
+    gap: 28px;
+  }
+  .tabs .tab {
+    --sh: 19px;
+    padding-inline: 5px;
+    font-size: 15px;
   }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* grows in place, still tucked behind the tab it was behind */
   .tabs .tab:not([aria-current]):hover {
-    height: 52px;
+    scale: 1.25;
   }
+}
+
+/* The footer's Contact folder is on screen: drop the tab (scripts/foot-tab.ts). */
+.tab-contact {
+  clip-path: inset(-20px -40px 0);
+}
+.tab-contact .tab {
+  transition:
+    scale var(--t-fast) var(--ease),
+    translate var(--t-base) var(--ease),
+    visibility 0s;
+}
+html.at-contact .tab-contact .tab {
+  translate: 0 100%;
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--t-base);
 }
 
 /* ---------- Doodles, stickers, slips ---------- */
@@ -754,7 +796,7 @@ html[data-page='home'] .site-head {
 .folder {
   position: absolute;
   inset: 0 0 auto;
-  height: calc(var(--step) + var(--tab-h) + 48px);
+  height: calc(var(--step) + var(--tab-h) + 96px); /* reaches well under the next one, so lifting it on hover never shows a gap */
   color: var(--fg);
   pointer-events: none; /* the gap beside a tab belongs to the folder behind */
   transition: translate var(--t-base) var(--ease);
@@ -873,6 +915,22 @@ html[data-page='home'] .site-head {
     right: 98px;
     width: 112px;
     rotate: 16deg;
+    transition: rotate 200ms var(--ease), translate 200ms var(--ease);
+  }
+  .folder-extra .chips {
+    top: 36px;
+    right: 80px;
+    width: 66px;
+    overflow: visible;
+    fill: var(--card);
+    stroke: var(--fg);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .chips path {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
   }
   .folder-extra .doodle-branch {
     width: 92px;
@@ -896,6 +954,114 @@ html[data-page='home'] .site-head {
     rotate: -2deg;
   }
 }
+/* Timeline: the branch redraws itself and its commits land one by one.
+   Work: the shovel points at the sticker and jabs it, in and out along its
+   own shaft; the sticker shudders and sheds chips.
+   Projects: the card swings from its tape while a ripple crosses the cells. */
+@media (prefers-reduced-motion: no-preference) {
+  .folder:is(:hover, :focus-visible) .doodle-branch path {
+    animation: branch-draw 650ms var(--ease) calc(var(--i) * 160ms) backwards;
+  }
+  .folder:is(:hover, :focus-visible) .doodle-branch path:nth-child(n + 3) {
+    fill: var(--pen);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: commit-pop 1500ms var(--ease) calc(var(--n) * 220ms + 300ms) infinite backwards;
+  }
+  .folder:is(:hover, :focus-visible) .critter-shovel {
+    translate: -4px -6px;
+    rotate: -65deg;
+    animation: shovel-jab 560ms infinite;
+  }
+  .folder:is(:hover, :focus-visible) .burst {
+    animation: rock-hit 560ms infinite;
+  }
+  .folder:is(:hover, :focus-visible) .chips path {
+    animation: chip-fly 560ms infinite;
+  }
+  .folder:is(:hover, :focus-visible) .taped.slip {
+    transform-origin: 50% -5px;
+    animation: slip-swing 1500ms ease-in-out infinite;
+  }
+  .folder:is(:hover, :focus-visible) .art-codec .cc {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cell-ripple 1100ms ease-in-out calc(var(--o) * 45ms) infinite;
+  }
+}
+@keyframes branch-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes commit-pop {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.55);
+  }
+}
+/* All three share one clock: the point goes in at 0%. */
+@keyframes shovel-jab {
+  0%,
+  100% {
+    transform: translateY(5px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  55% {
+    transform: translateY(-22px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+}
+@keyframes rock-hit {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  10% {
+    transform: translate(5px, 2px) rotate(3deg);
+  }
+  24% {
+    transform: translate(-2px, 0) rotate(-2deg);
+  }
+}
+@keyframes chip-fly {
+  0% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  45% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(160deg);
+  }
+}
+@keyframes slip-swing {
+  25% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes cell-ripple {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.5);
+  }
+}
 .folder:focus-visible {
   translate: 0 -12px;
 }
@@ -905,7 +1071,15 @@ html[data-page='home'] .site-head {
 .page-head {
   display: grid;
   gap: var(--s-4);
+  margin-bottom: var(--s-6);
   padding-block: var(--s-6) var(--s-5);
+  /* the open folder: its colour runs the full width of the window */
+  background: var(--tc);
+  box-shadow: 0 0 0 100vmax var(--tc);
+  clip-path: inset(0 -100vmax);
+}
+.page-head mark {
+  --marker: var(--bg); /* yellow gets lost on the folder colours */
 }
 /* A dry-brush stroke under the title. */
 .brush {
@@ -969,6 +1143,172 @@ html[data-page='home'] .site-head {
 .card-meta,
 .role {
   font: 400 var(--fs-meta)/1.4 var(--font-mono);
+}
+
+/* Contact: a postcard whose stamps are the links. */
+.postcard {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 1080px;
+  padding: var(--s-4);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(22 21 19 / 0.18), 0 10px 28px rgb(22 21 19 / 0.12);
+}
+.postcard p {
+  color: var(--fg);
+}
+.postcard-msg {
+  max-width: 14ch;
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+}
+.postcard-side {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.postcard-to {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+.postcard-to > .hand,
+.postcard-mail {
+  width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--line-2);
+}
+.postcard-to > .hand {
+  font-size: 25px;
+  line-height: 1.2;
+}
+.postcard-mail {
+  font: 400 clamp(14px, 4vw, 18px)/1.5 var(--font-chunk);
+  overflow-wrap: anywhere;
+}
+.postcard-to .btn {
+  margin-top: var(--s-3);
+}
+.stamps {
+  --p: 12px; /* one perforation; a stamp is 8 by 10 of them */
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stamps li:nth-child(odd):not(.postmark) {
+  rotate: -2deg;
+}
+.stamps li:nth-child(even):not(.postmark) {
+  rotate: 2.5deg;
+}
+.stamps a {
+  display: block;
+  color: var(--fg);
+  background: none;
+  text-decoration: none;
+  filter: drop-shadow(0 0 0.6px rgb(22 21 19 / 0.7)) drop-shadow(0 2px 3px rgb(22 21 19 / 0.22));
+  transition: translate var(--t-base) var(--ease), rotate var(--t-base) var(--ease);
+}
+/* Paper with a row of half holes along each edge: holes are tiled everywhere,
+   then the middle is filled back in. */
+.stamp {
+  display: grid;
+  width: calc(var(--p) * 8);
+  height: calc(var(--p) * 10);
+  padding: calc(var(--p) * 0.72);
+  background: #fff;
+  --hole: calc(var(--p) * 0.28);
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--p)) calc(100% - var(--p)) no-repeat,
+    radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--p)) calc(100% - var(--p)) no-repeat,
+    radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p);
+}
+.stamp-face {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: 5px 3px 6px;
+  background: var(--tc);
+}
+.stamp-face small {
+  justify-self: end;
+  padding-right: 3px;
+  font: 400 10px/1 var(--font-mono);
+}
+.stamp-face .icon {
+  align-self: center;
+  width: 38px;
+  height: 38px;
+}
+.stamp-face b {
+  font: 400 14px/1 var(--font-chunk);
+}
+.postmark {
+  position: absolute;
+  z-index: 1;
+  top: 30px;
+  left: calc(var(--p) * 5.5);
+  width: min(190px, 44vw);
+  overflow: visible;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.6;
+  opacity: 0.42;
+  rotate: -9deg;
+  pointer-events: none;
+}
+.postmark text {
+  fill: var(--fg);
+  stroke: none;
+  font: 400 10px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.stamps a:focus-visible {
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stamps a:hover {
+    translate: 0 -8px;
+    rotate: -4deg;
+  }
+}
+@media (min-width: 720px) {
+  .postcard {
+    padding: var(--s-5);
+    rotate: -1deg;
+  }
+}
+@media (min-width: 960px) {
+  .postcard {
+    grid-template-columns: 1fr 1.25fr;
+    min-height: 440px;
+  }
+  .postcard-side {
+    align-content: space-between;
+    padding-left: var(--s-5);
+    border-left: 1.5px solid var(--line-2);
+  }
+  .stamps {
+    --p: 11px;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .postmark {
+    left: auto;
+    right: calc(var(--p) * 5);
+  }
+}
+@media (min-width: 1160px) {
+  .stamps {
+    --p: 13px;
+  }
 }
 
 /* The paper: full-width drawing, then title and summary side by side. */
@@ -1399,6 +1739,18 @@ html:not(.js) .js-only {
 .foot-body {
   padding: var(--s-4) var(--edge) var(--s-5);
   background: var(--tc);
+}
+.site-foot h2 a {
+  background: none;
+  text-decoration: none;
+}
+.site-foot .folder-label {
+  font-size: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-foot h2 a:hover .folder-label {
+    background-size: 100% 3px;
+  }
 }
 .closing {
   max-width: 24ch;
@@ -2040,167 +2392,245 @@ html:not(.js) .earlier-body,
   }
 }
 
-/* Switching pages: Astro ClientRouter + View Transitions API. The header
-   stays put while the page under it cross-fades. */
+/* Switching pages: Astro ClientRouter + View Transitions API. The script in
+   layouts/Base.astro sets html[data-nav] on both pages:
+   open / close   home and a section: the page rises out of its folder (whose
+                  top is at --y) and the label grows into the page title;
+                  going home drops it back into the stack
+   next / prev    between sections, by tab order: the header stays and the
+                  page under it slides out as the other slides in beside it
+   Anything else is a plain cross-fade. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-  @view-transition {
-    navigation: auto;
-  }
 }
-/* The next page is a sheet pulled up over this one; going back drops it again. */
-::view-transition {
-  background: var(--fg);
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease);
 }
-::view-transition-old(root) {
-  animation: vt-sink 520ms var(--ease) both;
+.vt-title {
+  view-transition-name: title;
 }
-::view-transition-new(root) {
-  animation: vt-sheet-up 520ms var(--ease) both;
+html:is([data-nav='next'], [data-nav='prev']) .site-head {
+  view-transition-name: head;
 }
-html[data-astro-transition='back']::view-transition-old(root) {
+/* one word travels and scales; cross-fading two would show a ghost */
+::view-transition-old(title) {
+  display: none;
+}
+::view-transition-new(title) {
+  width: auto;
+  height: 100%;
+  animation: none;
+}
+html:is([data-nav='open'], [data-nav='close']):not([data-page='home']) {
+  view-transition-name: page; /* so that root is always the home page */
+}
+html:is([data-nav='open'], [data-nav='close'])::view-transition-old(root),
+html:is([data-nav='open'], [data-nav='close'])::view-transition-new(root) {
+  animation: none;
+}
+html:is([data-nav='open'], [data-nav='close'])::view-transition-group(*) {
+  animation-duration: 480ms;
+}
+::view-transition-group(page) {
   z-index: 1;
-  animation: vt-sheet-up 420ms cubic-bezier(0.6, 0, 0.8, 0.3) reverse both;
 }
-html[data-astro-transition='back']::view-transition-new(root) {
-  animation: vt-sink 420ms var(--ease) reverse both;
+::view-transition-group(title) {
+  z-index: 2;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
+::view-transition-new(page) {
+  animation: vt-rise 480ms var(--ease) both, vt-show 160ms linear both;
 }
-@keyframes vt-sink {
-  to {
-    opacity: 0.55;
-    scale: 0.94;
-  }
+::view-transition-old(page) {
+  animation: vt-drop 480ms var(--ease) both, vt-hide 160ms linear 200ms both;
 }
-@keyframes vt-sheet-up {
+html:is([data-nav='next'], [data-nav='prev'])::view-transition-group(head) {
+  z-index: 1;
+}
+html:is([data-nav='next'], [data-nav='prev'])::view-transition-old(root) {
+  animation: vt-slide-out 460ms cubic-bezier(0.45, 0.05, 0.15, 1) both;
+}
+html:is([data-nav='next'], [data-nav='prev'])::view-transition-new(root) {
+  animation: vt-slide-in 460ms cubic-bezier(0.45, 0.05, 0.15, 1) both;
+}
+html[data-nav='next'] {
+  --dx: 100%;
+  --dx-out: -100%;
+}
+html[data-nav='prev'] {
+  --dx: -100%;
+  --dx-out: 100%;
+}
+@keyframes vt-rise {
   from {
-    translate: 0 100%;
-    clip-path: inset(0 round 48px 48px 0 0);
+    translate: 0 var(--y, 40vh);
   }
+}
+@keyframes vt-drop {
   to {
-    clip-path: inset(0 round 0);
+    translate: 0 var(--y, 40vh);
+  }
+}
+@keyframes vt-hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide-out {
+  to {
+    translate: var(--dx-out) 0;
+  }
+}
+@keyframes vt-slide-in {
+  from {
+    translate: var(--dx) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
-/* Between pages: a sheet of paper with a caterpillar on it, spelling
-   "loading" (components/Caterpillar.astro). Each letter carries its piece of
-   green underline; a hump runs through them from tail to head. */
+/* A page that takes a while: the caterpillar leans in from the left and
+   marches on the spot, then backs out when the page arrives. */
 .crawl {
-  --leaf: #6fb53d;
+  --cat-w: clamp(330px, 40vw, 600px);
   position: fixed;
   z-index: 90;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
-  background: radial-gradient(rgb(22 21 19 / 0.09) 22%, transparent 24%) 0 0 / 16px 16px, var(--bg);
-  animation: crawl-in 240ms var(--ease-out) backwards;
+  bottom: 0;
+  left: calc(var(--cat-w) * -0.38);
+  width: var(--cat-w);
+  pointer-events: none;
+  view-transition-name: crawl;
+  animation: crawl-lean 300ms var(--ease-out);
+}
+::view-transition-old(crawl) {
+  animation: crawl-lean 300ms var(--ease) reverse both;
+}
+@keyframes crawl-lean {
+  from {
+    translate: -70% 0;
+  }
 }
 .cat {
-  display: flex;
-  align-items: flex-end;
-  width: max-content;
-  color: var(--fg);
-  font: 400 clamp(52px, 8vw, 92px)/1 var(--font-chunk);
-  animation: cat-crawl 3200ms linear -640ms infinite;
-}
-.cat-seg {
-  position: relative;
-  padding: 0 0.05em 0.36em;
-}
-.cat-seg,
-.cat-head {
-  animation: cat-hump 480ms ease-in-out calc(var(--i) * -135ms) infinite alternate;
-}
-/* the underline */
-.cat-seg::after {
-  content: '';
-  position: absolute;
-  inset: auto -0.07em 0.09em;
-  height: 0.21em;
-  border-radius: 0.11em;
-  background: var(--leaf);
-}
-/* two little feet */
-.cat-seg::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 28%;
-  width: 44%;
-  height: 0.14em;
-  border: solid var(--fg);
-  border-width: 0 0.045em;
-}
-.cat-head {
-  width: 0.95em;
-  margin: 0 0 0.02em -0.08em;
+  display: block;
+  width: 100%;
   overflow: visible;
   fill: none;
   stroke: var(--fg);
-  stroke-width: 3.5;
+  stroke-width: 5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.cat-head .cat-face {
-  fill: var(--leaf);
+.cat text {
+  fill: var(--fg);
+  stroke: none;
+  font: 400 60px/1 var(--font-chunk);
 }
-.cat-head .ink {
+.cat .ink,
+.cat-feelers circle {
   fill: var(--fg);
   stroke: none;
 }
-.cat-head .cat-brow {
-  stroke-width: 5;
+.cat-hair {
+  stroke-width: 3.5;
 }
-/* a grumble, muttered on and off */
-.cat-head .cat-huff {
-  stroke-width: 2.6;
+.cat-shine {
+  stroke: #f3ffd0;
+  stroke-width: 6;
+  opacity: 0.85;
+}
+.cat-shin {
+  stroke-width: 19;
+}
+.cat-shin.in {
+  stroke: #7fbf3f;
+  stroke-width: 10;
+}
+.cat-boot {
+  fill: var(--pen);
+  stroke-width: 4;
+}
+.cat-leg.far .cat-shin.in {
+  stroke: #37742a;
+}
+.cat-leg.far .cat-boot {
+  fill: #8c1708;
+}
+.cat-eye {
+  fill: var(--card);
+  stroke-width: 4;
+}
+.cat .glint {
+  fill: var(--card);
+  stroke: none;
+}
+.cat-lid {
+  fill: #7fbf3f;
+  stroke-width: 4;
+}
+.cat-brow {
+  stroke-width: 9;
+}
+.cat-blush {
+  fill: var(--about);
+  stroke: none;
+  opacity: 0.75;
+}
+/* A wave runs from tail to head: bodies rise and stretch, legs step under
+   them. Boots stay on the ground because legs are not part of the wave. */
+.cat-seg {
   transform-box: fill-box;
-  transform-origin: left bottom;
-  animation: cat-huff 520ms ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  animation: cat-hump 230ms ease-in-out calc(var(--i) * -90ms) infinite alternate;
 }
-.crawl-ground {
-  width: 100%;
-  height: 12px;
-  fill: none;
-  stroke: var(--fg);
-  stroke-width: 3;
+.cat-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: cat-step 230ms ease-in-out calc(var(--i) * -90ms) infinite alternate;
 }
-@media (prefers-reduced-motion: reduce) {
-  .cat {
-    justify-self: center;
-  }
+.cat-leg.far {
+  animation-delay: calc(var(--i) * -90ms - 230ms);
 }
-@keyframes crawl-in {
-  from {
-    translate: 0 100%;
-  }
-}
-@keyframes cat-crawl {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100vw);
-  }
-}
-@keyframes cat-huff {
-  from {
-    opacity: 0.35;
-    scale: 0.7;
-    rotate: -10deg;
-  }
+.cat-feelers {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cat-feel 230ms ease-in-out -60ms infinite alternate;
 }
 @keyframes cat-hump {
-  30% {
-    transform: none;
+  from {
+    transform: translateY(3px) scale(1.03, 0.97);
   }
   to {
-    transform: translateY(-0.42em);
+    transform: translateY(-17px) scale(0.97, 1.03);
+  }
+}
+@keyframes cat-step {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(-20deg);
+  }
+}
+@keyframes cat-feel {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-7deg) scaleY(0.94);
   }
 }
 
@@ -2498,7 +2928,7 @@ html.loading body > :not(.loader) :is(*, *::before, *::after) {
   html.intro .folders li:nth-child(5) .folder { animation-delay: 280ms; }
   .doodle:not(.doodle-clip) path {
     stroke-dasharray: 1;
-    animation: redraw 1100ms var(--ease) calc(200ms + var(--i) * 110ms) backwards;
+    animation: redraw 600ms var(--ease) calc(80ms + var(--i) * 45ms) backwards;
   }
 }
 @keyframes folder-up {

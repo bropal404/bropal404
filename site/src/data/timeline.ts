@@ -78,7 +78,7 @@ export const site = {
   status: 'open to remote, part-time work', // handwritten on the home page
   about: [
     "At [SPCRC](https://spcrc.iiit.ac.in/), I study how to detect changes in communication signals when the underlying distributions are unknown. That led to a [research paper](https://arxiv.org/abs/2610.14208), and I'm now exploring a setup where we assume nothing about the system.",
-    'At [ixigo](https://www.ixigo.com/), I fine-tuned a Hindi/Hinglish speech model that begins speaking in around 140 ms.',
+    'At [ixigo](https://www.ixigo.com/), I fine-tuned a Hindi/Hinglish speech model that begins speaking in around 140 ms. Made sure it spoke fluent Hindi, fluent flight numbers, and city names like "Thiruvananthapuram", without any added latency.',
     'Outside research, I spend a lot of time with Linux and open source, and occasionally far too long configuring something that probably worked perfectly well already.',
     "I'm open to remote, part-time work (around 20 hours a week) until April 2027.",
   ],
@@ -89,6 +89,7 @@ export const site = {
     cv: 'Gopal_Kataria_CV.pdf', // in public/; keep it free of private details
     github: 'https://github.com/bropal404',
     linkedin: 'https://www.linkedin.com/in/gopalkataria',
+    scholar: 'https://scholar.google.com/citations?user=_9Fs8YAAAAAJ',
     email: 'gopal.kataria@research.iiit.ac.in',
   },
 };
@@ -97,7 +98,7 @@ export const site = {
 import type glyphs from '../lib/glyphs.json';
 export type GlyphName = keyof typeof glyphs;
 
-export type FolderKey = 'research' | 'projects' | 'work' | 'timeline' | 'about';
+export type FolderKey = 'research' | 'projects' | 'work' | 'timeline' | 'about' | 'contact';
 export interface Folder {
   key: FolderKey; // also the page's address
   label: string;
@@ -158,6 +159,17 @@ export const folders: Folder[] = [
     blurb: 'Language models, an image codec, file sharing and a shell, ==many of them from scratch==.',
     note: 'built these',
     glyphs: ['puzzle', 'chip', 'rocket'],
+  },
+  {
+    // on the home page this one is the footer (components/Footer.astro)
+    key: 'contact',
+    label: 'Contact',
+    fill: 'var(--contact)',
+    title: 'Contact',
+    hint: 'Email, GitHub, LinkedIn',
+    blurb: "I'm open to ==remote, part-time work== until April 2027.",
+    note: 'say hi',
+    glyphs: ['send', 'message', 'coffeeCup1'],
   },
 ];
 

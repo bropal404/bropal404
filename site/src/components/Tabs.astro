@@ -1,6 +1,6 @@
 ---
 // Folder tabs across the top of every page except home: plain links, the
-// current one is paper-coloured so it joins the page below it.
+// current one is taller and joins the page head, which has the same colour.
 import { folders } from '../data/timeline';
 import { url } from '../lib/url';
 
@@ -14,7 +14,7 @@ const { current } = Astro.props;
   <ul>
     {
       folders.map((f) => (
-        <li>
+        <li class={`tab-${f.key}`}>
           <a
             class="tab"
             href={url(`${f.key}/`)}

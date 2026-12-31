@@ -11,7 +11,7 @@ interface Props {
 const f = folders.find((x) => x.key === Astro.props.page)!;
 ---
 
-<header class="page-head">
+<header class="page-head" style={`--tc:${f.fill}`}>
   <h1 class="marker brush">{f.title}</h1>
   <p class="scrawl" aria-hidden="true">
     <span class="hand">{f.note}</span>

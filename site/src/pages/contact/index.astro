@@ -1,0 +1,60 @@
+---
+// Contact: a postcard already addressed to Gopal. Its stamps are the links.
+// The footer is left out here, since it says the same thing.
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Icon from '../../components/Icon.astro';
+import PageHead from '../../components/PageHead.astro';
+import { site } from '../../data/timeline';
+import { contactLinks } from '../../lib/contact';
+
+const { email } = site.contact;
+const stamps = {
+  cv: { label: 'My CV', note: 'PDF', fill: 'var(--about)' },
+  github: { label: 'GitHub', note: 'code', fill: 'var(--proj)' },
+  linkedin: { label: 'LinkedIn', note: 'work', fill: 'var(--research)' },
+  scholar: { label: 'Scholar', note: 'papers', fill: 'var(--time)' },
+};
+const links = contactLinks().flatMap((l) => (l.key === 'email' ? [] : [{ ...stamps[l.key], key: l.key, href: l.href, name: l.label }]));
+---
+
+<Base page="contact" title={`Contact | ${site.name}`} description={`Get in touch with ${site.name}: email, GitHub, LinkedIn, Google Scholar and CV.`}>
+  <PageHead page="contact" />
+  <section class="postcard" aria-label="Postcard to Gopal">
+    <p class="postcard-msg hand">{site.closing}</p>
+    <div class="postcard-side">
+      <ul class="stamps">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-label={l.name}>
+                <span class="stamp">
+                  <span class="stamp-face" style={`--tc:${l.fill}`}>
+                    <small>{l.note}</small>
+                    <Icon name={l.key} />
+                    <b>{l.label}</b>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="postmark" role="presentation">
+          <svg viewBox="0 0 190 70" aria-hidden="true" focusable="false">
+            <circle cx="35" cy="35" r="32" /><circle cx="35" cy="35" r="26" />
+            <text x="35" y="33" text-anchor="middle">IIIT</text><text x="35" y="45" text-anchor="middle">HYD</text>
+            {[17, 29, 41, 53].map((y) => <path d={`M70 ${y}q10 -8 20 0t20 0t20 0t20 0t20 0t20 0`} />)}
+          </svg>
+        </li>
+      </ul>
+      <div class="postcard-to">
+        <p class="hand">To: {site.name}</p>
+        <p class="hand">SPCRC, IIIT Hyderabad</p>
+        <p class="postcard-mail">
+          <a href={`mailto:${email}`} data-copy={email}><span class="email-text" aria-live="polite">{email}</span></a>
+        </p>
+        <a class="btn" href={`mailto:${email}`}>Write to me <Arrow kind="to" /></a>
+      </div>
+    </div>
+  </section>
+</Base>

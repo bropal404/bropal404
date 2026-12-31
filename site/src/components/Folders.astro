@@ -14,7 +14,7 @@ import Glyph from './Glyph.astro';
 <nav aria-label="Pages">
   <ol class="folders">
     {
-      folders.map((f) => (
+      folders.filter((f) => f.key !== 'contact').map((f) => (
         <li>
           <a class="folder" href={url(`${f.key}/`)} style={`--tc:${f.fill}`}>
             <span class="folder-tab tab" />
@@ -40,6 +40,11 @@ import Glyph from './Glyph.astro';
                 <>
                   <Critter name="shovel" />
                   <Burst big="140 ms" small="first audio" />
+                  <svg class="chips" viewBox="0 0 40 40" focusable="false">
+                    {[[-9, -20], [-1, -25], [-17, -13], [-7, 18], [3, 21]].map(([x, y], i) => (
+                      <path d={['M16 17L23 15L22 23Z', 'M17 16L24 19L18 23Z', 'M17 17L23 18L20 23Z', 'M18 17L22 16L23 21L18 22Z', 'M17 18L23 16L21 22Z'][i]} style={`--dx:${x}px;--dy:${y}px`} />
+                    ))}
+                  </svg>
                 </>
               )}
               {f.key === 'timeline' && <Doodle name="branch" />}
