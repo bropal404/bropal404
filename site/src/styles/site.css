@@ -1980,6 +1980,15 @@ html:not(.js) .js-only {
   padding: 16px var(--s-3) 10px;
   font-size: clamp(42px, 5.4vw, 74px);
 }
+/* on the home page it carries on the stack's left, right, left */
+html[data-page='home'] .site-foot .tab {
+  margin-left: 30%;
+}
+@media (max-width: 359px) {
+  html[data-page='home'] .site-foot .tab {
+    margin-left: 28%;
+  }
+}
 .foot-body {
   padding: var(--s-4) var(--edge) var(--s-5);
   background: var(--tc);
