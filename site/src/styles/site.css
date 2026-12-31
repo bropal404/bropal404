@@ -859,6 +859,31 @@ html[data-page='home'] .site-head {
   left: calc(var(--x) + var(--w) - 34px);
   font-size: 36px;
 }
+/* Phones: a folder is as tall as its text plus some air, so the next one
+   never covers the line under the name, even when that line wraps. */
+@media (max-width: 719px) {
+  .hello {
+    padding-bottom: 60px;
+  }
+  .folders li {
+    height: auto;
+  }
+  .folder {
+    position: relative;
+    display: block;
+    height: auto;
+  }
+  .folder-body {
+    bottom: calc(-96px - var(--tab-h)); /* still reaches under the next one */
+  }
+  .folder-text {
+    position: relative;
+    inset: auto;
+    margin: 0 var(--edge) 0 calc(var(--x) + 6px);
+    padding: 16px 0 34px;
+    gap: 10px;
+  }
+}
 @media (max-width: 359px) {
   .folders li:nth-child(even) {
     --x: 28%;
